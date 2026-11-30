@@ -1,12 +1,12 @@
 # Progress & Status
 
-_Last updated: 2026-11-26_
+_Last updated: 2026-11-29_
 
 ## Status / next
 
 **Standards:** last compliance review 2026-11-26: meets the standard apart from 2 small gaps (a `project-conventions` line behind ADR-1024, a stale next step), both fixed the same day ([journal 40](journal/2026-11-26-1-compliance-review-and-its-fixes-40.md)); the 11-01 gap is closed ([note](compliance/2026-11-26.md)). Stance review 2026-11-01, due by 2026-12-01.
 
-**▶ 2026-11-26 (1): compliance review, two docs fixes** ([journal 40](journal/2026-11-26-1-compliance-review-and-its-fixes-40.md)). The `project-conventions` line from ADR-1024 taken; `main` fast-forwarded to `origin/main` (`52c4db6`); no Kiro agent (Ryan: Kiro is court-only). On branch `compliance-2026-11-26`. **Next:** merge that branch (a PR, since `main` is protected). Then the engine waits on the-lot's dance-screens playtest (`#review`, `#solve4`, `#review2`, `#voice-test`), which names the next engine work. Renovate #17/#20 rebase and merge themselves; #34 (vitest 5.1.2) conflicts and Renovate will rebase it.
+**▶ 2026-11-26 (1): compliance review, two docs fixes** ([journal 40](journal/2026-11-26-1-compliance-review-and-its-fixes-40.md)). The `project-conventions` line from ADR-1024 taken; `main` fast-forwarded to `origin/main` (`52c4db6`); no Kiro agent (Ryan: Kiro is court-only). Merged as #35 (`6c97567`). **Next:** the engine waits on the-lot's dance-screens playtest (`#review`, `#solve4`, `#review2`, `#voice-test`), which names the next engine work. Renovate has since merged #17, #20 and #34 (vitest 5.1.2), among others; `main` is at `d276804`.
 
 **▶ 2026-11-22 (1): ADR-1024 from the template, an explicit `deny.toml`** ([journal 39](journal/2026-11-22-1-adr-1024-explicit-deny-toml-39.md)). The ADR and the template's `deny.toml` (`unmaintained = "all"`), on branch `adr-1024-explicit-deny-toml`, PR set to auto-merge (*Allow auto-merge* on since 11-22). Merged as `29ecdde`; #15 (cargo-deny-action v2.1.3) merged too.
 
