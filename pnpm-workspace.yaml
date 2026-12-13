@@ -80,6 +80,11 @@ overrides:
   # until license-checker moved to 5.0.1, the-lot's version); 14 brings minimatch 11 (fixed).
   "glob@13": ">=14.0.2 <15" # GHSA-3g3m-2fjr-6pw4
 
+  # 2026-12-12 (ADR-1025): tar via license-checker → @npmcli/arborist → pacote / node-gyp, 22 advisories
+  # (21 high), all clear at 8.0.2, published 2026-11-28, so the age gate stays on. It crosses a major, as
+  # the-lot's does: the licence check in CI is what shows license-checker still runs. Dev-path only.
+  "tar@7": ">=8.0.2 <9" # GHSA-25mm-r35j-6hgm, -mhqm-9wj8-w7r4, -jmj2-9c5q-vw73, -7c32-79xj-j3jp and 18 more
+
 auditConfig:
   # Governs `pnpm audit` only. CI also runs osv-scanner, which reads its own ignores from
   # osv-scanner.toml — the same posture in a second format. Change one, change the other.
