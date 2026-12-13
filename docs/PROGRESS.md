@@ -1,10 +1,12 @@
 # Progress & Status
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-12-12_
 
 ## Status / next
 
 **Standards:** last compliance review 2026-11-26: meets the standard apart from 2 small gaps (a `project-conventions` line behind ADR-1024, a stale next step), both fixed the same day ([journal 40](journal/2026-11-26-1-compliance-review-and-its-fixes-40.md)); the 11-01 gap is closed ([note](compliance/2026-11-26.md)). Stance review 2026-11-01, due by 2026-12-01.
+
+**▶ 2026-12-12 (1): ADR-1025 from the template, and the minimatch and tar fixes** ([journal 41](journal/2026-12-12-1-adr-1025-and-the-tar-fix-41.md)). A security fix waits out the one-day age gate unless we're exposed and it's urgent. minimatch 11.0.12 (lockfile) and tar 8.1.7 (bounded override) clear the advisories that had `main` red and Renovate's #45 to #51 blocked. **Next:** merge the PR; the engine still waits on the-lot's dance playtest.
 
 **▶ 2026-11-26 (1): compliance review, two docs fixes** ([journal 40](journal/2026-11-26-1-compliance-review-and-its-fixes-40.md)). The `project-conventions` line from ADR-1024 taken; `main` fast-forwarded to `origin/main` (`52c4db6`); no Kiro agent (Ryan: Kiro is court-only). Merged as #35 (`6c97567`). **Next:** the engine waits on the-lot's dance-screens playtest (`#review`, `#solve4`, `#review2`, `#voice-test`), which names the next engine work. Renovate has since merged #17, #20 and #34 (vitest 5.1.2), among others; `main` is at `d276804`.
 
