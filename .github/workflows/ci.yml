@@ -255,7 +255,7 @@ jobs:
     # first (pnpm's own packages), so it passes while scanning none of the project's.
     # Reusable workflow, pinned to the commit SHA like every action here; the trailing
     # comment is its tag. Bump both together, deliberately.
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@b063649de1d90608953d3544d68935524358a428 # v2.8.1
 
   # Runs on every project, with or without a manifest: a secret can be committed to any repo.
   # Not a marketplace action: gitleaks-action needs a paid license on organisation accounts, and
