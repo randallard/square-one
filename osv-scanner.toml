@@ -19,4 +19,4 @@
 # checkable is a control that is not a control.
 #
 # Verify locally — this matches CI line for line:
-#   docker run --rm -v "$PWD:/src" -w /src ghcr.io/google/osv-scanner:v2.7.0 -r ./
+#   docker run --rm -v "$PWD:/src" -w /src ghcr.io/google/osv-scanner:v2.8.1 -r ./
