@@ -3,7 +3,7 @@
 2026-12-26 (2)
 
 Renovate's #57 (fast-check 4.11.1 → 5.0.1, a major) was red on type-aware lint. The stance review
-([2026-12-26](../reviews/2026-12-26-stance-review.md), finding 3) held it for a look. Two of 5.0.0's
+(2026-12-26, finding 3; in #67) held it for a look. Two of 5.0.0's
 breaking changes hit us (release notes: PR#7307 "Drop ability to default import from fast-check"; and
 `assert` is now declared `Promise<void>`, `lib/fast-check.d.ts:822`):
 
