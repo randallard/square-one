@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { orbit, pass, pullBy, PULL_BY_RELEASE } from "../src/blocks/index.js";
 import { centeredGap } from "../src/blocks/pass.js";
@@ -177,8 +177,8 @@ describe("🧪 Right and Left Thru, any bodies (property)", () => {
       ),
     );
 
-  it("gives every passing pair its clearance, and ends in facing couples at their own widths", () => {
-    fc.assert(
+  it("gives every passing pair its clearance, and ends in facing couples at their own widths", async () => {
+    await fc.assert(
       fc.property(sets, (set) => {
         const m = applyCallToFacingCouples("right-and-left-thru", set);
         const c = Math.max(0.3, set.clearance);

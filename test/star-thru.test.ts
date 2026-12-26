@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { checkChain, compose } from "../src/compose.js";
 import { positionOf } from "../src/couple.js";
@@ -60,8 +60,8 @@ describe("🧪 Star Thru — a facing pair becomes a couple (2026-10-29)", () =>
     expect(a2.position.y).toBeLessThan(b2.position.y);
   });
 
-  it("property: at any couple width, they finish that width apart on the pair's spots, centre unchanged", () => {
-    fc.assert(
+  it("property: at any couple width, they finish that width apart on the pair's spots, centre unchanged", async () => {
+    await fc.assert(
       fc.property(fc.double({ min: 0.2, max: 1.2, noNaN: true }), fc.constantFrom("a", "b"), (width, man) => {
         const shape = shapeOf({ width }, DEFAULT_PAIR_SHAPE);
         const { a, b, couple } = applyStarThru(man, shape);
