@@ -2,7 +2,7 @@
 # .github/workflows/ci.yml, which fails on *any* vulnerability — severity is not a
 # threshold there, unlike `pnpm audit --audit-level=high`).
 #
-# This file exists because pnpm-workspace.yaml's `auditConfig.ignoreGhsas` governs
+# This file exists because pnpm-workspace.yaml's `audit.ignore` governs
 # `pnpm audit` and nothing else. Two scanners, two config formats, one posture — keep
 # the reasoning here and there in sync.
 #
