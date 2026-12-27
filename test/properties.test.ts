@@ -5,7 +5,7 @@
  * named in `docs/spec/call-model.md` before any of this was implemented.
  */
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { nth } from "./helpers.js";
 import { describe, expect, it } from "vitest";
 import { armTurn, generateBlock, pass, slide, type CatalogCall } from "../src/blocks/index.js";
@@ -35,8 +35,8 @@ const anyBlock: fc.Arbitrary<CatalogCall> = fc.oneof(
 );
 
 describe("block invariants", () => {
-  it("every block's waypoints run from beat 0 to its beat count, monotonically", () => {
-    fc.assert(
+  it("every block's waypoints run from beat 0 to its beat count, monotonically", async () => {
+    await fc.assert(
       fc.property(anyBlock, (call) => {
         const m = generateBlock(call);
         const first = m.waypoints[0];
@@ -50,8 +50,8 @@ describe("block invariants", () => {
     );
   });
 
-  it("every block's final waypoint is its exit pose", () => {
-    fc.assert(
+  it("every block's final waypoint is its exit pose", async () => {
+    await fc.assert(
       fc.property(anyBlock, (call) => {
         const m = generateBlock(call);
         const last = m.waypoints[m.waypoints.length - 1];
@@ -62,8 +62,8 @@ describe("block invariants", () => {
     );
   });
 
-  it("roll direction agrees with the sign of the rotation", () => {
-    fc.assert(
+  it("roll direction agrees with the sign of the rotation", async () => {
+    await fc.assert(
       fc.property(anyBlock, (call) => {
         const m = generateBlock(call);
         expect(m.momentum.roll).toBe(turnOf(m.momentum.rotation));
@@ -71,8 +71,8 @@ describe("block invariants", () => {
     );
   });
 
-  it("grip spans lie inside the block's beat range and start before they end", () => {
-    fc.assert(
+  it("grip spans lie inside the block's beat range and start before they end", async () => {
+    await fc.assert(
       fc.property(anyBlock, (call) => {
         const m = generateBlock(call);
         for (const g of m.grips) {
@@ -84,8 +84,8 @@ describe("block invariants", () => {
     );
   });
 
-  it("arm-turn engages the named forearm from contact; pass and slide keep hands free", () => {
-    fc.assert(
+  it("arm-turn engages the named forearm from contact; pass and slide keep hands free", async () => {
+    await fc.assert(
       fc.property(armTurnParams, (params) => {
         const m = armTurn.generate(params);
         expect(m.grips).toHaveLength(1);
@@ -94,7 +94,7 @@ describe("block invariants", () => {
         expect(m.grips[0]?.from).toBe(1); // the contact beat
       }),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fc.oneof(passParams, slideParams), (params) => {
         const m =
           "side" in params ? slide.generate(params) : pass.generate(params);
@@ -115,10 +115,10 @@ describe("block invariants", () => {
     expect(motion.grips[0]?.to).toBe(8.5); // 1 + 8 − the step-out half beat
   });
 
-  it("non-rotating blocks cannot roll", () => {
+  it("non-rotating blocks cannot roll", async () => {
     // CALLERLAB lists Dosado and Pass Thru as cannot-roll calls, and this is the
     // structural reason: their blocks accumulate no rotation.
-    fc.assert(
+    await fc.assert(
       fc.property(fc.oneof(passParams, slideParams), (params) => {
         const m =
           "side" in params ? slide.generate(params) : pass.generate(params);
@@ -128,8 +128,8 @@ describe("block invariants", () => {
     );
   });
 
-  it("mirroring a block negates its x and its rotation", () => {
-    fc.assert(
+  it("mirroring a block negates its x and its rotation", async () => {
+    await fc.assert(
       fc.property(armTurnParams, (params) => {
         const left = armTurn.generate({ ...params, hand: "left" });
         const right = armTurn.generate({ ...params, hand: "right" });
@@ -143,8 +143,8 @@ describe("block invariants", () => {
     );
   });
 
-  it("arm-turn timing is linear in the fraction: a full turn is 8 beats", () => {
-    fc.assert(
+  it("arm-turn timing is linear in the fraction: a full turn is 8 beats", async () => {
+    await fc.assert(
       fc.property(armTurnParams, (params) => {
         expect(armTurn.beats(params)).toBeCloseTo(params.fraction * 8, 9);
       }),
@@ -155,8 +155,8 @@ describe("block invariants", () => {
 describe("composition invariants", () => {
   const chain = fc.array(anyBlock, { minLength: 1, maxLength: 6 });
 
-  it("a chain's beats are the sum of its blocks' beats", () => {
-    fc.assert(
+  it("a chain's beats are the sum of its blocks' beats", async () => {
+    await fc.assert(
       fc.property(chain, (blocks) => {
         const total = blocks.reduce((n, b) => n + generateBlock(b).beats, 0);
         expect(compose(blocks).beats).toBeCloseTo(total, 6);
@@ -164,16 +164,16 @@ describe("composition invariants", () => {
     );
   });
 
-  it("blocks meet: no chain built by composition has a positional gap", () => {
-    fc.assert(
+  it("blocks meet: no chain built by composition has a positional gap", async () => {
+    await fc.assert(
       fc.property(chain, (blocks) => {
         expect(checkChain(blocks)).toEqual([]);
       }),
     );
   });
 
-  it("a chain's waypoints are beat-monotonic across block boundaries", () => {
-    fc.assert(
+  it("a chain's waypoints are beat-monotonic across block boundaries", async () => {
+    await fc.assert(
       fc.property(chain, (blocks) => {
         const wps = compose(blocks).waypoints;
         for (let i = 1; i < wps.length; i += 1) {
@@ -183,10 +183,10 @@ describe("composition invariants", () => {
     );
   });
 
-  it("accumulated rotation is the sum of the blocks' rotations, unwrapped", () => {
+  it("accumulated rotation is the sum of the blocks' rotations, unwrapped", async () => {
     // F4 measures same-direction rotation *across* transitions, so this must not
     // collapse to a bearing in [0, 360).
-    fc.assert(
+    await fc.assert(
       fc.property(chain, (blocks) => {
         const total = blocks.reduce((n, b) => n + generateBlock(b).momentum.rotation, 0);
         expect(compose(blocks).momentum.rotation).toBeCloseTo(total, 6);
@@ -194,11 +194,11 @@ describe("composition invariants", () => {
     );
   });
 
-  it("embedding a motion at its own entry pose is the identity", () => {
+  it("embedding a motion at its own entry pose is the identity", async () => {
     // Not "at the origin": arm-turn's local frame is grip-centred, so its entry is
     // (0, -0.5). Alignment is on `entry`, which is what lets the two frame
     // conventions coexist in one chain.
-    fc.assert(
+    await fc.assert(
       fc.property(anyBlock, (call) => {
         const m = generateBlock(call);
         const e = embed(m, m.entry, 0);
@@ -210,8 +210,8 @@ describe("composition invariants", () => {
     );
   });
 
-  it("a chain's first waypoint is where the chain was told to start", () => {
-    fc.assert(
+  it("a chain's first waypoint is where the chain was told to start", async () => {
+    await fc.assert(
       fc.property(chain, (blocks) => {
         const m = compose(blocks, PAIR_A);
         expect(m.waypoints[0]?.x).toBeCloseTo(PAIR_A.position.x, 6);
@@ -220,10 +220,10 @@ describe("composition invariants", () => {
     );
   });
 
-  it("embedding preserves distances between consecutive waypoints", () => {
+  it("embedding preserves distances between consecutive waypoints", async () => {
     // Rotation and translation are rigid motions; a block placed into a square
     // must not stretch.
-    fc.assert(
+    await fc.assert(
       fc.property(anyBlock, fc.double({ min: -180, max: 180, noNaN: true }), (call, facing) => {
         const m = generateBlock(call);
         const e = embed(m, { position: { x: 3, y: -2 }, facing }, 0);
@@ -291,10 +291,10 @@ describe("call vectors from the specs", () => {
 });
 
 describe("stepper — the anchor invariant (ADR-0006 / ADR-0007)", () => {
-  it("with every coefficient off, the stepper reproduces the ideal path exactly", () => {
+  it("with every coefficient off, the stepper reproduces the ideal path exactly", async () => {
     // This is the structural anchor: ideal paths are not a second implementation,
     // they are this stepper degenerating. The test pins the degeneration.
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(anyBlock, { minLength: 1, maxLength: 5 }), (blocks) => {
         const motion = compose(blocks, PAIR_A);
         const perf = createPerformance({ motions: { a: motion }, coefficients: IDEAL });
@@ -349,8 +349,8 @@ describe("stepper — the anchor invariant (ADR-0006 / ADR-0007)", () => {
     expect(paths["a"]).toEqual(motion.waypoints);
   });
 
-  it("sampling never leaves the motion's beat range", () => {
-    fc.assert(
+  it("sampling never leaves the motion's beat range", async () => {
+    await fc.assert(
       fc.property(
         fc.array(anyBlock, { minLength: 1, maxLength: 4 }),
         fc.double({ min: -50, max: 50, noNaN: true }),
