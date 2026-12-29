@@ -1,6 +1,6 @@
 # Flow & variety evaluation
 
-_Status: draft (2026-07-24), companion to [`call-model.md`](call-model.md) Layer 4.
+_Status: draft (2026-07-24; what F2 to F6 are read from, 2026-12-29), companion to [`call-model.md`](call-model.md) Layer 4.
 Sources: the CALLERLAB **Choreographic Guidelines** (Choreographic Applications
 Committee, 1996 rev. 2004 — local copy in `reference/callerlab/`), the
 challengedance.org flow rules, and the CALLERLAB Teaching Resource's per-call
@@ -33,6 +33,34 @@ data, only bookkeeping.
 | F5 | **Sharp turns** — ≥90° of facing change within one or two steps requires strong turning force; less smooth than gradual | Choreo. Guidelines kinesiology | Facing delta per beat from waypoint facing data |
 | F6 | **Lateral-motion rule** — a dancer moving laterally (e.g. the dodger in Walk and Dodge) must not receive a call moving them opposite to that lateral motion | challengedance rule 2 | Compare end-of-call velocity vector to next call's initial velocity vector |
 | F7 | **Stops and stacking** — excessive stops break smoothness; "stacking" (next command before the previous action completes) clips timing | Guidelines chs. 2 | Sequence beat accounting vs. execution times from the timing charts |
+
+### What F2 to F6 are read from
+
+`src/turning.ts` (2026-12-29). `partsIn(set, danced, dancer)` is what one dancer does in a call, a `Part` for each step:
+
+- **`turns`**, in order: how far, more than nothing to the left, and round what: themselves, their partner, their couple, four of them, or
+  the set. How far comes from where the step starts and ends. Which way is a table by figure and by who they are in it.
+- **`hands`**, in the order used: which, whose, and whether it's let go of at least two beats before the step ends (`early`), by when it
+  ends (`end`), or not at all (`kept`). `ready` is a hand just used and ready again because of where it's left. A couple's inside
+  hands are `beside` and usually `kept`: that isn't a hand somebody has to get back.
+- **`flow`**: forward, back, left, right or still, as the step starts and as it ends.
+- **`open`**: which of those the definitions don't settle for this dancer. What's there is ours, and a review shouldn't judge it.
+
+| Open | Why |
+|---|---|
+| U-Turn Back, which way | toward their partner, unless they were already going the other way, which only the call before says |
+| The boys' turn in a Ladies Chain or Chain Down the Line | how much of it they do before she comes isn't stated |
+| Cloverleaf and Separate, how far | only that they turn away from each other first is stated; Cloverleaf isn't in the 2026 definitions |
+| Opening out from a Circle to a Line, all of it | they unwind, with no amounts given |
+| Which way she turns to start a Promenade | not looked up |
+| The pivot's `flow` in a Wheel and Deal or Ferris Wheel | whether they back up isn't stated |
+| Hands in a Half Sashay and Rollaway | not stated |
+| Backing out, and making room | ours altogether |
+
+**Checked** against published examples: the 540 degrees for the heads (each of two Couples Circulates and the Wheel and Deal between them is
+180, all to the right, and the Lead Right's own 90 isn't counted); the overflow example in [*Smooth Body Flow*](https://knowledge.callerlab.org/wp-content/uploads/2023/09/2023-09-30-SmoothBodyFlow-1994.pdf)
+(two couples turn twice as much as the other two); his right hand after a Star Thru and after a Right and Left Thru; and the boys backing up
+out of a Right and Left Thru. From one in seven of the positions the calls reach, every call's turns end facing the way the dance does.
 
 ## Variety rules (per-sequence, computable)
 
