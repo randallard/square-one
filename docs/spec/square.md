@@ -37,6 +37,19 @@ fewest calls that get everybody home.
 | Trade (boys, girls or centers) | waves, two-faced lines, tags | only two next to each other in the middle, by the hand they have |
 | Extend | Double Pass Thru, 1/4 tags, waves, 3/4 tags | on to the next of these, and out of the last to a Completed Double Pass Thru |
 | Double Pass Thru | Double Pass Thru, right-hand 1/4 tag | three passes: the centers, everybody, the other four |
+| Trade By | Trade By, right-hand 3/4 tag | the couples facing out normal. The centers pass, or go on out of their wave, while the outsides trade |
+| Zoom | Double Pass Thru | |
+| Pass the Ocean | heads, sides; facing lines | normal couples. Heads or sides make a tag |
+| Slide Thru | wherever there's a Star Thru, normal couples; two boys on the left of each facing line; heads or sides half-sashayed | |
+| Pass to the Center, Dive Thru | Eight Chain Thru | normal couples in the center |
+| Left Square Thru 1–4 | normal couples facing; heads or sides | |
+| Left Swing Thru | left-hand waves, Eight Chain Thru | |
+| Ferris Wheel, Couples Trade | two-faced lines | |
+| Lead Right, Lead Left | heads or sides at home | normal couples |
+| Veer Left, Veer Right | Eight Chain Thru; the two-faced line the other one makes | normal couples |
+| Box the Gnat | a boy facing a girl |  |
+| Half Sashay, Rollaway | couples | normal couples. They end the same |
+| U-Turn Back | anywhere but the circle | anybody, if it leaves a formation we name |
 | Bend the Line | two-faced lines, lines facing out | normal couples only from lines facing out |
 | Wheel and Deal | right-hand two-faced lines | normal couples |
 | Circulate: Boys, Girls | waves, two-faced lines | all four on the ends or all four in the centers (`"0"`, `"1/2"`) |
@@ -58,17 +71,23 @@ fewest calls that get everybody home.
   inverted square doing what they could from a squared set.
 - `dance` also does calls that can be danced but aren't standard, such as Centers Partner Trade from an Eight Chain Thru, for whoever asks by name.
 
+## Two things at once
+
+A step can say what the others do meanwhile, in `also`: a list of parts, each with its figure, hand, pairs and `alone`. They share the step's beats, and nobody is
+in two parts. Whoever the call's name is about is in the step itself: the centers passing in a Trade By, with the outsides' trade in `also`.
+
 ## What's checked
 
-From home these calls reach 6,464 different positions. The tests go through every one: each has something to call next, none is more
-than eight calls from home, a call for everybody ends where [standard-applications.md](standard-applications.md) says, and every
+From home these calls reach 13,376 different positions. The tests go through every one: each has something to call next, none is more
+than nine calls from home, a call for everybody ends where [standard-applications.md](standard-applications.md) says, and every
 Circulate keeps the formation. Random walks check that nobody shares a spot and that each step carries on from the last.
 
 How to read a set's formation, arrangement, sequence and relationship, and how far it is to an Allemande Left, is in [fasr.md](fasr.md).
 
-`wayHome` looks first at the positions that could be nearest home, by the fewest calls anybody could need from that formation
-(`AT_LEAST`), and at one of each four that are turns of each other. The tests check that bound over every position, and that the way found is the
-shortest, on one in 37. **A new call that's a shorter way home has to lower it**, and the test fails until it does.
+`wayHome` looks first at the positions that could be nearest home, and at one of each four that are turns of each other. How near they could be is
+worked out from the calls, the first time it's asked for: the same square with the girls not told apart has far fewer positions, so the distance of
+every one is known, and nobody can be nearer than that. `toAllemande` does the same without telling the boys apart either. The tests check that the way found
+is the shortest, on one in 37. On a desktop the first answer takes about a sixth of a second, and the rest about 15 ms, 50 at most.
 
 That check found some of our endings wrong. Touch a Quarter from an Eight Chain Thru ends in parallel waves, not columns.
 A half-sashayed Star Thru turns the other way out. Two were swapped: a Square Thru 4 from facing

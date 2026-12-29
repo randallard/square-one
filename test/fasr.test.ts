@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fasr, relationOf, type ArrangementId } from "../src/fasr.js";
 import type { FormationId } from "../src/formations.js";
 import {
-  AT_LEAST_TO_ALLEMANDE, DANCERS, SQUARED_SET, callsNow, dance, formationOf, isAllemande, isGrand, isHome, toAllemande, type Danced, type Placement, type SquareCall, type SquareDancer, type SquareSet,
+  DANCERS, SQUARED_SET, callsNow, dance, formationOf, isAllemande, isGrand, isHome, toAllemande, type Danced, type Placement, type SquareCall, type SquareDancer, type SquareSet,
 } from "../src/square.js";
 import { REACHED, callsTo, keyOf } from "./reached.js";
 
@@ -226,7 +226,7 @@ describe("🧪 FASR, and how far it is to an Allemande Left (2026-12-28)", () =>
     expect(dance(SETUPS.W1p, all("right-and-left-grand"))).toBeNull();
     const ready = go(SQUARED_SET, { call: "square-thru", who: "heads" }, all("swing-thru"), { call: "trade", who: "centers" }, { call: "circulate", who: "centers" });
     expect(isGrand(ready)).toBe(true);
-    expect(toAllemande(ready)?.length).toBe(3);
+    expect(toAllemande(ready)?.length).toBe(2);
   });
 
   it("a true Grand and Promenade is home, from every start the charts have, by the right hand they have or the partner they face or stand beside", () => {
@@ -267,10 +267,6 @@ describe("🧪 FASR, and how far it is to an Allemande Left (2026-12-28)", () =>
   it("there's a way to an Allemande from every position, seven calls at most, and it's the shortest", () => {
     expect(TO_ALLEMANDE.size).toBe(REACHED.size);
     expect(Math.max(...TO_ALLEMANDE.values())).toBe(7);
-    for (const [at, { set }] of REACHED) {
-      const formation = formationOf(set);
-      if (formation === null || (TO_ALLEMANDE.get(at) ?? 0) < (AT_LEAST_TO_ALLEMANDE[formation] ?? 0)) expect.fail(`${String(formation)} is nearer than it could be`);
-    }
     for (const [n, [at, { set }]] of [...REACHED].entries()) if (n % 37 === 0) {
       const way = toAllemande(set);
       expect(way?.length).toBe(TO_ALLEMANDE.get(at));

@@ -6,11 +6,7 @@ A call counts as danced when it can be called from at least one of its charted f
 
 ## Danced
 
-`pass-thru` `star-thru` `square-thru` `right-and-left-thru` `dosado` `california-twirl` `partner-trade` `allemande-left` `right-and-left-grand` `promenade` `ocean-wave` `touch-a-quarter` `swing-thru` `run` `trade` `bend-the-line` `wheel-and-deal` `circulate` `extend` `double-pass-thru`
-
-## 1. From couples, ending where we know already
-
-`trade-by` `zoom` `pass-the-ocean` `slide-thru` `pass-to-the-center` `left-square-thru` `left-swing-thru` `ferris-wheel` `couples-trade` `lead-right` `lead-left` `veer-left` `veer-right` `dive-thru` `box-the-gnat` `half-sashay` `rollaway` `u-turn-back`
+`pass-thru` `star-thru` `square-thru` `right-and-left-thru` `dosado` `california-twirl` `partner-trade` `allemande-left` `right-and-left-grand` `promenade` `ocean-wave` `touch-a-quarter` `swing-thru` `run` `trade` `bend-the-line` `wheel-and-deal` `circulate` `extend` `double-pass-thru` `trade-by` `zoom` `pass-the-ocean` `slide-thru` `pass-to-the-center` `left-square-thru` `left-swing-thru` `ferris-wheel` `couples-trade` `lead-right` `lead-left` `veer-left` `veer-right` `dive-thru` `box-the-gnat` `half-sashay` `rollaway` `u-turn-back`
 
 ## 2. Turning as a couple
 
@@ -30,6 +26,5 @@ A call counts as danced when it can be called from at least one of its charted f
 
 ## Formations and starts still missing
 
-- **Formations:** tidal waves and tidal lines, 1/4 lines and 1/4 boxes, inverted lines, circles, stars, thars, the Alamo ring.
+- **Formations:** tidal waves and tidal lines (Pass the Ocean and Extend from an Eight Chain Thru), 1/4 lines (Centers Veer Left) and 1/4 boxes, inverted lines, circles, stars, thars, the Alamo ring.
 - **Of the calls danced:** Touch a Quarter for the centers or from a square, Run by the centers of a tag's wave or by those facing out, Trade in columns, Trade by the ends of a tag's wave, Wheel and Deal from lines facing out, a left-hand Step to a Wave, Dosado to a Wave, and Promenade for heads, sides, boys or girls.
-- **Two things at once.** A step has one figure for everybody in it. Trade By has the outsides trade while the centers pass, so a step needs to hold both.
