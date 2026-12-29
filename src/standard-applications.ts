@@ -547,19 +547,19 @@ export const STANDARD_APPLICATIONS = {
     a("eight-chain-thru", `"4" (Normal Couple in center)`, { to: "double-pass-thru" }),
   ]),
   "single-hinge": mainstream(8, [
-    a("rh-parallel-waves", ALL, { to: "rh-columns" }),
-    a("lh-parallel-waves", ALL, { to: "lh-columns" }),
-    a("rh-columns", ALL),
-    a("lh-columns", ALL),
+    a("rh-parallel-waves", ALL, SAME),
+    a("lh-parallel-waves", ALL, SAME),
+    a("rh-columns", ALL, { to: "rh-tidal-wave" }),
+    a("lh-columns", ALL, { to: "lh-tidal-wave" }),
     a("rh-tidal-wave", ALL, { to: "rh-columns" }),
     a("lh-tidal-wave", ALL, { to: "lh-columns" }),
     a("rh-two-faced-lines", ALL, { who: "centers" }),
   ]),
   "couples-hinge": mainstream(8, [
-    a("rh-two-faced-lines", ZERO),
-    a("lh-two-faced-lines", ZERO),
-    a("rh-tidal-two-faced-line", ZERO),
-    a("lh-tidal-two-faced-line", ZERO),
+    a("rh-two-faced-lines", ZERO, { to: "rh-tidal-two-faced-line" }),
+    a("lh-two-faced-lines", ZERO, { to: "lh-tidal-two-faced-line" }),
+    a("rh-tidal-two-faced-line", ZERO, { to: "rh-two-faced-lines" }),
+    a("lh-tidal-two-faced-line", ZERO, { to: "lh-two-faced-lines" }),
   ]),
   "centers-in": mainstream(9, [a("completed-double-pass-thru", ALL, { to: "lines-facing-out" })]),
   "cast-off-three-quarters": mainstream(10, [
@@ -570,8 +570,8 @@ export const STANDARD_APPLICATIONS = {
     a("lh-parallel-waves", `"0", "1/2", "1" or "2" (not BBGG or GGBB)`),
   ]),
   "spin-the-top": mainstream(11, [
-    a("rh-parallel-waves", `"1/2" (Girls on ends, Boys in center)`, SAME),
-    a("rh-tidal-wave", `"1/2" (Two GBBG waves)`, { who: "each four" }),
+    a("rh-parallel-waves", `"1/2" (Girls on ends, Boys in center)`, { to: "rh-tidal-wave" }),
+    a("rh-tidal-wave", `"1/2" (Two GBBG waves)`, { who: "each four", to: "rh-parallel-waves" }),
     a("rh-tidal-wave", `"0" (GBBG wave in center)`, { who: "center four" }),
     a("rh-quarter-tag", `"1/2", "3" (GBBG wave in the center)`, { who: "the center wave" }),
   ]),
@@ -627,11 +627,11 @@ export const STANDARD_APPLICATIONS = {
     a("rh-two-faced-lines", "All Arrangements, but call directed only to the centers", { who: "centers" }),
   ]),
   recycle: mainstream(19, [
-    a("rh-parallel-waves", `"0" (Boys on ends, Girls in center)`),
+    a("rh-parallel-waves", `"0" (Boys on ends, Girls in center)`, { to: "eight-chain-thru" }),
     a("rh-quarter-tag", `"0" or "4" (center Wave is BGGB)`, { who: "the center wave" }),
     a("rh-three-quarter-tag", `"0" or "4" (center Wave is BGGB)`, { who: "the center wave" }),
-    a("rh-tidal-wave", `"0" (Two BGGB waves)`, { who: "each four" }),
-    a("lh-parallel-waves", `"0" (Girls on ends, Boys in center)`),
+    a("rh-tidal-wave", `"0" (Two BGGB waves)`, { who: "each four", to: "facing-lines" }),
+    a("lh-parallel-waves", `"0" (Girls on ends, Boys in center)`, { to: "eight-chain-thru" }),
   ]),
   // ── Mainstream: family members said in their own words (2026-10-30) ────────────────────────
   // 5a, Allemande Thar; 5b, Allemande Left to an Allemande Thar

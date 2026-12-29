@@ -193,6 +193,28 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "clover": case "separate":
       // Away from each other and on round the outside. That they turn that way first is all that's said.
       return { turns: turn(going(from, to, outward(before, dancer), true), part.figure === "clover" ? "four" : "set"), hands: [], flow: FORWARD, open: ["turns"] };
+    case "hinge": case "cast":
+      return { turns: turn(going(from, to, byHand), "partner"), hands: hand === null ? [] : [use(hand, "partner", "kept")], flow: FORWARD };
+    case "orbit":
+      return { turns: turn(going(from, to, -1), "four"), hands: [], flow: FORWARD };
+    case "couples-hinge":
+      return { turns: turn(going(from, to, byHand), "four"), hands: inside, flow: FORWARD };
+    case "cast-couple":
+      return { turns: turn(going(from, to, seen(from, { x: 0, y: 0 }).left > 0 ? -1 : 1), "couple"), hands: inside, flow: inner ? { start: "still", end: "still" } : FORWARD, ...(inner ? { open: ["flow"] as const } : {}) };
+    case "scoot":
+      return { turns: turn(going(from, to, byHand), "partner"), hands: hand === null ? [] : [use(hand, "partner", "kept")], flow: FORWARD };
+    case "flip":
+      return { turns: turn(going(from, to, seen(from, to).left > 0 ? 1 : -1), "four"), hands: [], flow: FORWARD };
+    case "fold": case "cross-fold":
+      return first ? { turns: turn(going(from, to, across > 0 ? 1 : -1), "partner"), hands: [], flow: FORWARD } : STILL;
+    case "cross-run":
+      if (!first) { const flow = moving(from, to); return { turns: [], hands: [], flow: { start: flow, end: flow } }; }
+      return { turns: turn(going(from, to, across > 0 ? 1 : -1), "partner"), hands: [], flow: FORWARD };
+    case "recycle":
+      // Round by the side the wave's hands are on. The end is halfway round when they get there; that the center's gone all the way is ours.
+      return { turns: turn(going(from, to, byHand, true), "four"), hands: other === undefined ? [] : [use(byHand === -1 ? (first ? "right" : "left") : first ? "left" : "right", "beside", "kept")], flow: FORWARD, ...(first ? {} : { open: ["turns"] as const }) };
+    case "step-in":
+      return { turns: [], hands: [], flow: FORWARD, open: ["hands"] };
     case "split":
       return { turns: [], hands: [], flow: FORWARD };
   }

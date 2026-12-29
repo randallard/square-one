@@ -11,9 +11,9 @@ distances on the grid. The eight spots of a squared set are also the eight place
 
 ## Formations
 
-`formationOf(set)` recognises twenty: squared set, inverted square, out-facing square, Eight Chain Thru, Trade By, Double Pass Thru,
-Completed Double Pass Thru, facing lines, lines facing out, parallel waves, two-faced lines and columns (each right- or left-handed), 1/4 and 3/4 tags (each by either hand), and the Right and Left Grand circle, whichever way round they are and
-whoever is where. Anything else is `null`, and a call that would end there isn't danced. Tidal waves and boxes come next.
+`formationOf(set)` recognises twenty-four: squared set, inverted square, out-facing square, Eight Chain Thru, Trade By, Double Pass Thru,
+Completed Double Pass Thru, facing lines, lines facing out, parallel waves, two-faced lines and columns (each right- or left-handed), 1/4 and 3/4 tags (each by either hand), tidal waves and tidal two-faced lines (each by either hand), and the Right and Left Grand circle, whichever way round they are and
+whoever is where. Anything else is `null`, and a call that would end there isn't danced. A tidal one is eight in one line, so the grid goes out to 7 each way. Boxes come next.
 
 ## Calls
 
@@ -65,13 +65,24 @@ fewest calls that get everybody home.
 | Circulate: Ends (`outsides`), Centers | waves, two-faced lines | |
 | Circulate: All Eight | two-faced lines; right-hand waves, boys on the ends; columns, not GGBB or BBGG | from columns it's Column Circulate |
 | Couples Circulate (`couples`) | two-faced lines | ends where All Eight does |
+| Hinge | waves, columns, tidal waves | a quarter by the hand they have. Parallel waves stay parallel waves; columns make a tidal wave, and it makes columns |
+| Couples Hinge | two-faced lines, tidal ones | normal couples. Side by side comes out end to end, and the other way about |
+| Scoot Back | right-hand waves; the centers of left-hand waves or right-hand two-faced lines | for everybody, those facing out are all boys or all girls |
+| Recycle | waves, right-hand tidal waves | the boys on the ends of a right-hand wave, the girls on a left-hand one's |
+| Spin the Top | right-hand waves, right-hand tidal waves | boys in the center of each wave |
+| Cast Off 3/4 | waves, columns, lines facing out | not two boys and then two girls. From lines each couple goes away from the middle of theirs |
+| Fold (boys, girls, `outsides`, centers) | waves, two-faced lines, lines facing out | boys or girls when they're all the ends, or all facing out of a right-hand wave |
+| Cross Fold | centers of waves; ends of right-hand waves or lines facing out | centers all boys or all girls; boys on the ends of the waves; in lines, two boys on the left of two girls |
+| Cross Run (centers) | waves | centers all boys or all girls, but not boys in right-hand waves |
+| Centers In | Completed Double Pass Thru | |
 | Promenade (home) | the circle | to the boy's home; all the way round if he's there |
 
 - **Circulate** is one place on: straight ahead, or for somebody facing out with no place ahead, half round to the other side, facing
   back in. Ends stay ends and centers stay centers, except in a column. It's refused if anyone would land on somebody standing still.
   Its step has no pairs: `alone` says who moves by themselves. Couples Circulate has its couples in `pairs`, the one on the left first.
-- **The Ocean Wave Rule** is only used for Right and Left Thru, the only call the charts list by it from parallel waves. Pass Thru and
-  Square Thru from a wave aren't standard, and aren't danced.
+- **The Ocean Wave Rule** is only used where the charts list a call by it: Right and Left Thru from right-hand waves, and that and Pass Thru from a right-hand
+  tidal wave. Pass Thru and Square Thru from parallel waves aren't standard, and aren't danced.
+- **After a Fold or a Cross Fold** the set is offset, and the next call would close it up. `after` is the formation it closes up to.
 - **Squared Set Convention:** heads or sides who don't finish facing the couples who stood still go back to the squared set spots. So do the
   centers of a Double Pass Thru or a Trade By who finish facing across the set, as after a Square Thru 4 or a Star Thru: the empty spots are theirs.
   CALLERLAB's call leaves them in the middle; backing out is ours.
@@ -92,8 +103,8 @@ which way, in `sweeps` on what it returns, and `callsNow(set, last)` offers it w
 
 ## What's checked
 
-From home these calls reach 13,888 different positions. The tests go through every one: each has something to call next, none is more
-than eight calls from home, a call for everybody ends where [standard-applications.md](standard-applications.md) says, and every
+From home these calls reach 15,936 different positions. The tests go through every one: each has something to call next, none is more
+than seven calls from home, a call for everybody ends where [standard-applications.md](standard-applications.md) says, and every
 Circulate keeps the formation. Random walks check that nobody shares a spot and that each step carries on from the last.
 
 How to read a set's formation, arrangement, sequence and relationship, and how far it is to an Allemande Left, is in [fasr.md](fasr.md).

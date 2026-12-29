@@ -265,9 +265,9 @@ describe("🧪 FASR, and how far it is to an Allemande Left (2026-12-28)", () =>
     }
   });
 
-  it("there's a way to an Allemande from every position, seven calls at most, and it's the shortest", () => {
+  it("there's a way to an Allemande from every position, six calls at most, and it's the shortest", () => {
     expect(TO_ALLEMANDE.size).toBe(REACHED.size);
-    expect(Math.max(...TO_ALLEMANDE.values())).toBe(7);
+    expect(Math.max(...TO_ALLEMANDE.values())).toBe(6);
     for (const [n, [at, { set }]] of [...REACHED].entries()) if (n % 37 === 0) {
       const way = toAllemande(set);
       expect(way?.length).toBe(TO_ALLEMANDE.get(at));

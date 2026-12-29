@@ -26,6 +26,8 @@ export type ArrangementId =
   | "boys-at-heads" | "girls-at-heads"
   // Tags with boys and girls in the wave: who's on its ends, and how the couples outside stand.
   | "wave-boys-on-ends-outsides-normal" | "wave-boys-on-ends-outsides-half-sashayed" | "wave-girls-on-ends-outsides-normal" | "wave-girls-on-ends-outsides-half-sashayed"
+  // Tidal waves and lines, where the inside four and the outside four aren't alike, or each two aren't the same way round.
+  | "boys-in-center-four" | "girls-in-center-four" | "boys-nearer-center" | "girls-nearer-center"
   | "alternating";
 /** CALLERLAB's number for the arrangement. */
 export type ArrangementNumber = "0" | "1/2" | "1" | "2" | "3" | "4";
@@ -70,6 +72,9 @@ const NUMBERED = {
   "rh-quarter-tag": TAG, "rh-three-quarter-tag": TAG,
   // The chart's "0" for a left-hand one has the boys in the center of the wave.
   "lh-quarter-tag": { "wave-girls-on-ends-outsides-normal": "0" }, "lh-three-quarter-tag": {},
+  // Of a tidal wave the charts say "0" and "1/2", each wave of it as a wave of its own; and of a line, the couples.
+  "rh-tidal-wave": { "boys-on-ends": "0", "girls-on-ends": "1/2" }, "lh-tidal-wave": {},
+  "rh-tidal-two-faced-line": COUPLES, "lh-tidal-two-faced-line": COUPLES,
   "rlg-circle": {},
 } as const satisfies Partial<Record<FormationId, Numbers>>;
 type Readable = keyof typeof NUMBERED;
@@ -127,6 +132,11 @@ function arrangementOf(set: SquareSet, formation: Readable): ArrangementId | nul
         [(key) => (wave(key) ? end(key) : left(key)), "wave-boys-on-ends-outsides-normal", "wave-girls-on-ends-outsides-half-sashayed"],
         [(key) => (wave(key) ? center(key) : left(key)), "wave-girls-on-ends-outsides-normal", "wave-boys-on-ends-outsides-half-sashayed"]);
     }
+    case "rh-tidal-wave": case "lh-tidal-wave": case "rh-tidal-two-faced-line": case "lh-tidal-two-faced-line": {
+      const far = (key: SquareDancer) => Math.abs(set[key].x + set[key].y);
+      const waves = formation.endsWith("wave");
+      return whose(waves ? [(key) => far(key) === 1 || far(key) === 7, "boys-on-ends", "girls-on-ends"] : couples, [(key) => far(key) < 4, "boys-in-center-four", "girls-in-center-four"], [(key) => far(key) % 4 === 1, "boys-nearer-center", "girls-nearer-center"]);
+    }
     case "rlg-circle":
       return "alternating";
   }
@@ -163,6 +173,14 @@ function girlWith(set: SquareSet, boy: SquareDancer, formation: Readable): Squar
     const mate = inWave(set, boy) ? DANCERS.find((key) => inWave(set, key) && set[key].x + set[key].y === near(set[boy].x + set[boy].y)) ?? null : besideOf(set, boy);
     if (mate === null || !isBoy(mate)) return mate;
     return inWave(set, boy) ? outsideFrom(set, boy, side) : DANCERS.find((key) => inWave(set, key) && outsideFrom(set, key, side) === boy) ?? null;
+  }
+  if (formation.includes("tidal")) {
+    // Beside him in his half of his own four, or if that's a boy, the same place in the other half.
+    const t = set[boy].x + set[boy].y;
+    const four = 4 * Math.sign(t);
+    const place = (long: number) => DANCERS.find((key) => set[key].x + set[key].y === four + long) ?? null;
+    const long = t - four;
+    return [place(near(long)), place(-long)].find((key) => key !== null && !isBoy(key)) ?? null;
   }
   const { x, y } = set[boy];
   const inX = DANCERS.some((key) => Math.abs(set[key].x) === 3);
