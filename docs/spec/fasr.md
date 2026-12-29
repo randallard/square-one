@@ -78,4 +78,4 @@ Over all 3,648 positions the calls reach:
 - Every true Allemande, then the Grand and Promenade, is home; and the boys and girls were both in sequence.
 - There's always a way to one, seven calls at most. That `toAllemande` finds the shortest is checked on one in 37.
 
-Seventeen of all8's named setups (`B1c`, `L4r`, `W2p`…) read as he names them, and six get-outs he lists end where an Allemande can be called.
+Seventeen of all8's named setups (`B1c`, `L4r`, `W2p`…) read as he names them, and five get-outs he lists end where an Allemande can be called.
