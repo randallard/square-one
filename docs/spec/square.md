@@ -11,9 +11,9 @@ distances on the grid. The eight spots of a squared set are also the eight place
 
 ## Formations
 
-`formationOf(set)` recognises ten: squared set, inverted square, out-facing square, Eight Chain Thru, Trade By, Double Pass Thru,
-Completed Double Pass Thru, facing lines, lines facing out, and the Right and Left Grand circle, whichever way round they are and
-whoever is where. Anything else is `null`, and a call that would end there isn't danced. Waves, columns and tags come next.
+`formationOf(set)` recognises sixteen: squared set, inverted square, out-facing square, Eight Chain Thru, Trade By, Double Pass Thru,
+Completed Double Pass Thru, facing lines, lines facing out, parallel waves, two-faced lines and columns (each right- or left-handed), and the Right and Left Grand circle, whichever way round they are and
+whoever is where. Anything else is `null`, and a call that would end there isn't danced. Tags, tidal waves and boxes come next.
 
 ## Calls
 
@@ -30,6 +30,13 @@ fewest calls that get everybody home.
 | Partner Trade, California Twirl | couples | the twirl needs him on the left |
 | Allemande Left | squared set, Eight Chain Thru, lines facing out | boys and girls alternating round the set |
 | Right and Left Grand | the circle, or home | from home they face their partner first |
+| Step to a Wave | Eight Chain Thru | right hands; each lane makes room for two side by side |
+| Touch a Quarter | Eight Chain Thru, facing lines | to parallel waves, and to columns |
+| Swing Thru | right-hand waves, Eight Chain Thru | from facing couples they step to a wave first (Facing Couples Rule) |
+| Run (boys or girls) | waves, two-faced lines, columns | round the one beside them in their own half |
+| Trade (boys, girls or centers) | waves, two-faced lines | only two next to each other in the middle, by the hand they have |
+| Bend the Line | two-faced lines, lines facing out | normal couples only from lines facing out |
+| Wheel and Deal | right-hand two-faced lines | normal couples |
 | Promenade (home) | the circle | to the boy's home; all the way round if he's there |
 
 - **Squared Set Convention:** heads or sides who don't finish facing the couples who stood still go back to the squared set spots.
@@ -40,7 +47,8 @@ fewest calls that get everybody home.
 
 ## What's checked
 
-From home these calls reach 288 different positions. Every one has something to call next, and none is more than six calls from
-home. Random walks check that nobody shares a spot, that each step carries on from the last, and that a call for everybody ends where
-[standard-applications.md](standard-applications.md) says. That check found two of our endings swapped: a Square Thru 4 from facing
+From home these calls reach 1,872 different positions. Every one has something to call next, and none is more than eleven calls from
+home (leaving out Right and Left Thru and California Twirl). Random walks check that nobody shares a spot, that each step carries on from the last, and that a call for everybody ends where
+[standard-applications.md](standard-applications.md) says. That check found some of our endings wrong. Touch a Quarter from an Eight Chain Thru ends in parallel waves, not columns.
+A half-sashayed Star Thru turns the other way out. Two were swapped: a Square Thru 4 from facing
 lines ends in a Trade By, and from an Eight Chain Thru in lines facing out.

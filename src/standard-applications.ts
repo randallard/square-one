@@ -255,7 +255,10 @@ export const STANDARD_APPLICATIONS = {
   "star-thru": basic(24, [
     a("squared-set", NORMAL, { who: HEADS, to: "double-pass-thru" }),
     a("facing-lines", "Any Arrangement where the active dancers are facing a dancer of the opposite gender", { to: "eight-chain-thru" }),
+    // Half-sashayed, they turn the other way out of it.
+    a("facing-lines", "Any Arrangement where the active dancers are facing a dancer of the opposite gender", { to: "trade-by" }),
     a("eight-chain-thru", "Any Arrangement where the active dancers are facing a dancer of the opposite gender", { to: "facing-lines" }),
+    a("eight-chain-thru", "Any Arrangement where the active dancers are facing a dancer of the opposite gender", { to: "lines-facing-out" }),
     a("double-pass-thru", "Any Arrangement where the active dancers are facing a dancer of the opposite gender", { who: "centers" }),
     a("trade-by", "Any Arrangement where the active dancers are facing a dancer of the opposite gender", { who: "centers" }),
     a("inverted-lines-ends-in", "Any Arrangement where the active dancers are facing a dancer of the opposite gender", { who: "those facing" }),
@@ -434,7 +437,7 @@ export const STANDARD_APPLICATIONS = {
   "touch-a-quarter": basic(47, [
     a("squared-set", NORMAL, { who: HEADS, to: "rh-quarter-box" }),
     a("facing-lines", ALL, { to: "rh-columns" }),
-    a("eight-chain-thru", ALL, { to: "rh-columns" }),
+    a("eight-chain-thru", ALL, { to: "rh-parallel-waves" }),
     a("rlg-circle", ALL, { to: "alamo-ring" }),
     a("double-pass-thru", ALL, { who: "those facing" }),
     a("trade-by", ALL, { who: "those facing" }),
