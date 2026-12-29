@@ -227,10 +227,14 @@ export const STANDARD_APPLICATIONS = {
   ]),
   circulate: basic(21, [
     // 21a, Boys / Girls / Ends / Centers Circulate
-    a("rh-two-faced-lines", ALL, { who: "boys, girls, ends or centers", ...SAME }),
-    a("lh-two-faced-lines", ALL, { who: "boys, girls, ends or centers", ...SAME }),
-    a("rh-parallel-waves", ALL, { who: "boys, girls, ends or centers", ...SAME }),
-    a("lh-parallel-waves", ALL, { who: "boys, girls, ends or centers", ...SAME }),
+    a("rh-two-faced-lines", `"0", "1/2" (four of the same gender in the center)`, { who: "boys or girls", ...SAME }),
+    a("rh-two-faced-lines", ALL, { who: "ends or centers", ...SAME }),
+    a("lh-two-faced-lines", `"0", "1/2" (four of the same gender in the center)`, { who: "boys or girls", ...SAME }),
+    a("lh-two-faced-lines", ALL, { who: "ends or centers", ...SAME }),
+    a("rh-parallel-waves", `"0", "1/2" (four of the same gender in the center)`, { who: "boys or girls", ...SAME }),
+    a("rh-parallel-waves", ALL, { who: "ends or centers", ...SAME }),
+    a("lh-parallel-waves", `"0", "1/2" (four of the same gender in the center)`, { who: "boys or girls", ...SAME }),
+    a("lh-parallel-waves", ALL, { who: "ends or centers", ...SAME }),
     // 21b, Couples Circulate; 21c, All Eight Circulate
     a("rh-two-faced-lines", ALL, { who: "couples or all eight", ...SAME }),
     a("lh-two-faced-lines", ALL, { who: "couples or all eight", ...SAME }),
