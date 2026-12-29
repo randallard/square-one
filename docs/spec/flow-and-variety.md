@@ -52,7 +52,8 @@ data, only bookkeeping.
 | The boys' turn in a Ladies Chain or Chain Down the Line | how much of it they do before she comes isn't stated |
 | Cloverleaf and Separate, how far | only that they turn away from each other first is stated; Cloverleaf isn't in the 2026 definitions |
 | Opening out from a Circle to a Line, all of it | they unwind, with no amounts given |
-| Which way she turns to start a Promenade | not looked up |
+| Which way she turns to start a Promenade | stated as her choice, "in a comfortable direction" |
+| Hands in a Promenade | left hands are joined in front; where the right ones go varies |
 | The pivot's `flow` in a Wheel and Deal or Ferris Wheel | whether they back up isn't stated |
 | Hands in a Half Sashay and Rollaway | not stated |
 | Backing out, and making room | ours altogether |

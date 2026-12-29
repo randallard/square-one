@@ -121,9 +121,9 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
       return { turns: turn(going(from, to, byHand, true), "four"), hands: first ? [use(arm, "partner", "end"), use(free, "beside", "kept")] : [use(arm, "beside", "kept")], flow: FORWARD };
     }
     case "promenade": {
-      // Four beats is a quarter of the way round. She turns in beside him first, the way they're both going, and they turn in at home.
+      // Four beats is a quarter of the way round. She turns in beside him first, whichever way is comfortable, and they turn in at home.
       const round = [...(isBoy(dancer) ? [] : turn(-180, "self")), ...turn(90 * ((step.to - step.from) / 4), "set"), ...turn(90, "self")];
-      return { turns: round, hands: [use("right", "partner", "end"), use("left", "partner", "end")], flow: FORWARD, ...(isBoy(dancer) ? {} : { open: ["turns"] as const }) };
+      return { turns: round, hands: [use("right", "partner", "end"), use("left", "partner", "end")], flow: FORWARD, open: isBoy(dancer) ? ["hands"] : ["turns", "hands"] };
     }
     case "back-out": case "make-room": {
       const flow = moving(from, to);
