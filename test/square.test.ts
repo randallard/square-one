@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
-  DANCERS, SQUARED_SET, callsNow, dance, dancerId, facingOf, formationOf, isHome, isStandard, slotOf, wayHome, type Danced, type SquareCall, type SquareSet,
+  AT_LEAST, DANCERS, SQUARED_SET, callsNow, dance, dancerId, facingOf, formationOf, isHome, isStandard, slotOf, wayHome, type Danced, type SquareCall, type SquareDancer, type SquareSet, type Who,
 } from "../src/square.js";
 import { formationsHolding } from "../src/formations.js";
 import { STANDARD_APPLICATIONS, type StandardApplication } from "../src/standard-applications.js";
@@ -33,6 +33,32 @@ const wander = (picks: readonly number[]): readonly { readonly from: SquareSet; 
     return [step];
   });
 };
+/** Couple 4 faces 360 at home and 0 when they've come back to it; it's the same way. */
+const keyOf = (set: SquareSet): string => DANCERS.map((k) => `${String(set[k].x)} ${String(set[k].y)} ${String(set[k].facing % 360)}`).join("|");
+interface Reached { readonly set: SquareSet; readonly now: readonly Danced[] }
+/** Every position the calls reach from home, and what can be called from each. */
+const REACHED: ReadonlyMap<string, Reached> = (() => {
+  const reached = new Map<string, Reached>();
+  const waiting: SquareSet[] = [SQUARED_SET];
+  for (let set = waiting.pop(); set !== undefined; set = waiting.pop()) {
+    if (reached.has(keyOf(set))) continue;
+    const now = callsNow(set);
+    reached.set(keyOf(set), { set, now });
+    waiting.push(...now.map((danced) => danced.after));
+  }
+  return reached;
+})();
+/** How many calls each of them is from home, worked back from home. */
+const FROM_HOME: ReadonlyMap<string, number> = (() => {
+  const before = new Map<string, string[]>();
+  for (const [from, { now }] of REACHED) for (const danced of now) before.set(keyOf(danced.after), [...(before.get(keyOf(danced.after)) ?? []), from]);
+  const far = new Map([[keyOf(SQUARED_SET), 0]]);
+  // A map is walked in the order things were put in, those put in on the way included.
+  for (const [at, calls] of far) for (const from of before.get(at) ?? []) if (!far.has(from)) far.set(from, calls + 1);
+  return far;
+})();
+const isCenter = (set: SquareSet, key: SquareDancer) => Math.abs(set[key].x) <= 1 && Math.abs(set[key].y) <= 1;
+const circulates = (set: SquareSet) => callsNow(set).filter((d) => d.call.call === "circulate").map((d) => d.call.who);
 const picks = fc.array(fc.nat(1000), { minLength: 1, maxLength: 14 });
 
 describe("🧪 the square of eight (2026-12-28)", () => {
@@ -168,20 +194,103 @@ describe("🧪 the square of eight (2026-12-28)", () => {
     for (const { call } of callsNow(circle)) expect(call.who).toBe("all");
   });
 
-  it("a call for everybody ends where CALLERLAB's definitions have it end", async () => {
-    await fc.assert(fc.property(picks, (list) => {
-      for (const { from, danced } of wander(list)) {
-        const at = formationOf(from);
-        const { call, who, count = 4 } = danced.call;
-        // The chart's promenade ends still promenading; ours is Promenade Home.
-        if (at === null || who !== "all" || count !== 4 || call === "promenade") continue;
-        const apps: readonly StandardApplication[] = STANDARD_APPLICATIONS[call].applications;
-        // The chart's own line for this formation, or the one for the smallest group that dances it.
-        const lines = apps.some((app) => app.from === at) ? apps.filter((app) => app.from === at) : apps.filter((app) => app.from !== "any" && formationsHolding(app.from).includes(at));
-        const ends = lines.flatMap((app) => (app.who === undefined && app.to !== undefined ? [app.to === "same" ? at : app.to] : []));
-        if (ends.length > 0) expect(ends, `${call} from ${at}`).toContain(danced.formation);
-      }
-    }), { numRuns: 500 });
+  it("a call for everybody ends where CALLERLAB's definitions have it end, from every position there is", () => {
+    for (const { set: from, now } of REACHED.values()) for (const danced of now) {
+      const at = formationOf(from);
+      const { call, who, count = 4 } = danced.call;
+      // The chart's promenade ends still promenading; ours is Promenade Home.
+      if (at === null || who !== "all" || count !== 4 || call === "promenade") continue;
+      const apps: readonly StandardApplication[] = STANDARD_APPLICATIONS[call].applications;
+      // The chart's own line for this formation, or the one for the smallest group that dances it.
+      const lines = apps.some((app) => app.from === at) ? apps.filter((app) => app.from === at) : apps.filter((app) => app.from !== "any" && formationsHolding(app.from).includes(at));
+      const ends = lines.flatMap((app) => (app.who === undefined && app.to !== undefined ? [app.to === "same" ? at : app.to] : []));
+      if (ends.length > 0 && !ends.includes(danced.formation)) expect.fail(`${call} from ${at} ended in ${danced.formation}, not ${ends.join(" or ")}`);
+    }
+  });
+
+  it("every Circulate, from every position, keeps the formation, and nobody lands on anybody", () => {
+    const seen = new Set<string>();
+    for (const { set, now } of REACHED.values()) for (const { call, after, formation, beats, steps } of now) {
+      if (call.call !== "circulate") continue;
+      seen.add(`${call.who} ${String(formationOf(set))}`);
+      const [step] = steps;
+      const moving = call.who === "couples" ? step?.pairs.flat() ?? [] : step?.alone ?? [];
+      const problems = [
+        formation !== formationOf(set) && "changed formation",
+        beats !== 4 && "isn't four beats",
+        new Set(DANCERS.map((k) => `${String(after[k].x)} ${String(after[k].y)}`)).size !== 8 && "two on one spot",
+        (call.who === "couples") !== (step?.alone === undefined) && "alone is for everybody but couples",
+        // Everybody who's called moves two along or across to the far side, turned about; nobody else does anything.
+        DANCERS.some((k) => {
+          const [a, b] = [set[k], after[k]];
+          if (!moving.includes(k)) return a !== b;
+          const rad = (a.facing * Math.PI) / 180;
+          const straight = b.facing === a.facing && b.x === a.x + 2 * Math.round(Math.cos(rad)) && b.y === a.y + 2 * Math.round(Math.sin(rad));
+          const round = Math.abs(b.facing - a.facing) === 180 && Math.abs(b.x) === Math.abs(a.x) && Math.abs(b.y) === Math.abs(a.y) && (b.x === a.x) !== (b.y === a.y);
+          return !straight && !round;
+        }) && "somebody went astray",
+        // From waves and two-faced lines the ends stay ends.
+        !(formation === "rh-columns" || formation === "lh-columns") && DANCERS.some((k) => isCenter(set, k) !== isCenter(after, k)) && "ends and centers mixed",
+      ].filter((p) => p !== false);
+      if (problems.length > 0) expect.fail(`${call.who} circulate from ${String(formationOf(set))}: ${problems.join(", ")}`);
+    }
+    const some = ["boys", "girls", "centers", "outsides"];
+    expect([...seen].sort()).toEqual([
+      ...["rh-parallel-waves", "lh-parallel-waves"].flatMap((f) => some.map((who) => `${who} ${f}`)), "all rh-parallel-waves",
+      ...["rh-two-faced-lines", "lh-two-faced-lines"].flatMap((f) => ["all", "couples", ...some].map((who) => `${who} ${f}`)), "all rh-columns",
+    ].sort());
+  });
+
+  it("four Circulates bring everybody back, and Couples Circulate ends where All Eight does", () => {
+    for (const lead of [[all("ocean-wave")], [all("swing-thru"), boys("run")], [all("star-thru"), all("touch-a-quarter")]]) {
+      const start = [heads("square-thru"), ...lead];
+      const round = lead.length === 2 && lead[1]?.call === "touch-a-quarter" ? 8 : 4;
+      expect(keyOf(end(go(...start, ...Array.from({ length: round }, () => all("circulate")))))).toBe(keyOf(end(go(...start))));
+    }
+    const lines = [heads("square-thru"), all("swing-thru"), boys("run")];
+    const couples = go(...lines, { call: "circulate", who: "couples" });
+    expect(end(couples)).toEqual(end(go(...lines, all("circulate"))));
+    // The one on the left first: the boy, because after Boys Run they're normal couples.
+    expect(couples.at(-1)?.steps[0]?.pairs.map(([left, right]) => [left.slice(1), right.slice(1)])).toEqual([["b", "g"], ["b", "g"], ["b", "g"], ["b", "g"]]);
+  });
+
+  it("Circulate is only offered in the arrangements the charts have", () => {
+    const touched = end(go(heads("square-thru"), all("touch-a-quarter")));
+    // Boys all facing one way and girls the other: ends and centers of both, so no Boys, and no All Eight.
+    expect(circulates(touched)).toEqual(["centers", "outsides"]);
+    // The boys would land on girls who are standing still.
+    for (const who of ["boys", "girls"] as const) expect(dance(touched, { call: "circulate", who })).toBeNull();
+    // All Eight can still be danced by whoever asks.
+    expect(dance(touched, all("circulate"))?.formation).toBe("rh-parallel-waves");
+    const wave = end(go(heads("square-thru"), all("ocean-wave")));
+    expect(circulates(wave)).toEqual(["all", "centers", "outsides", "boys", "girls"]);
+    const columns = end(go(heads("square-thru"), all("star-thru"), all("touch-a-quarter")));
+    expect(circulates(columns)).toEqual(["all"]);
+    // Two boys behind two girls: trade a boy and a girl in each column.
+    const swapped = (a: SquareDancer, b: SquareDancer, set: SquareSet): SquareSet => ({ ...set, [a]: set[b], [b]: set[a] });
+    const longways = Math.abs(columns["1b"].x) === 3 || DANCERS.some((k) => Math.abs(columns[k].x) === 3);
+    const inOrder = [-1, 1].map((short) => DANCERS.filter((k) => (longways ? columns[k].y : columns[k].x) === short).sort((a, b) => (longways ? columns[a].x - columns[b].x : columns[a].y - columns[b].y)));
+    const twos = inOrder.reduce((set, [, second, third]) => (second === undefined || third === undefined ? set : swapped(second, third, set)), columns);
+    expect(formationOf(twos)).toBe("rh-columns");
+    expect(circulates(twos)).toEqual([]);
+    for (const who of ["couples", "centers", "boys"] as const satisfies readonly Who[]) expect(dance(columns, { call: "circulate", who })).toBeNull();
+    expect(dance(wave, { call: "circulate", who: "couples" })).toBeNull();
+    expect(dance(end(go(heads("square-thru"))), all("circulate"))).toBeNull();
+    expect(dance(end(go(heads("square-thru"))), { call: "pass-thru", who: "couples" })).toBeNull();
+  });
+
+  it("the Ocean Wave Rule: Right and Left Thru from a right-hand wave is the one from facing couples, and only that", () => {
+    const [box, wave] = [[heads("square-thru")], [heads("square-thru"), all("ocean-wave")]];
+    const danced = go(...wave, all("right-and-left-thru")).at(-1);
+    expect(danced?.after).toEqual(end(go(...box, all("right-and-left-thru"))));
+    expect(danced?.steps.map((s) => [s.figure, s.hand, s.from, s.to])).toEqual([["pull-by", "right", 0, 2], ["courtesy-turn", "left", 2, 6]]);
+    // Right hands with whoever they already have by the right.
+    expect(danced?.steps[0]?.pairs).toEqual(go(...wave).at(-1)?.steps[0]?.pairs);
+    for (const { set, now } of REACHED.values()) if (formationOf(set) === "rh-parallel-waves") {
+      const boysOnEnds = DANCERS.every((k) => isCenter(set, k) === k.endsWith("g"));
+      if (now.some((d) => d.call.call === "right-and-left-thru") !== boysOnEnds) expect.fail(keyOf(set));
+    }
+    for (const call of ["pass-thru", "square-thru"] as const) expect(dance(end(go(...wave)), all(call))).toBeNull();
   });
 
   it("offers only what's standard, and still dances the rest for whoever asks", () => {
@@ -212,15 +321,34 @@ describe("🧪 the square of eight (2026-12-28)", () => {
     }), { numRuns: 300 });
   });
 
-  it("there's always something to call next, and always a way home", async () => {
-    await fc.assert(fc.property(picks, (list) => {
-      const last = wander(list).at(-1);
-      if (last === undefined) return;
-      expect(callsNow(last.danced.after).length).toBeGreaterThan(0);
-      const way = wayHome(last.danced.after);
-      expect(way, formationOf(last.danced.after) ?? "").not.toBeNull();
-      expect(isHome(way?.at(-1)?.after ?? last.danced.after)).toBe(true);
-    }), { numRuns: 60 });
+  it("there's always something to call next, and always a way home, from every position there is", () => {
+    expect(REACHED.size).toBe(3648);
+    expect(FROM_HOME.size).toBe(REACHED.size);
+    expect(Math.max(...FROM_HOME.values())).toBe(9);
+    for (const { now } of REACHED.values()) if (now.length === 0) expect.fail("a dead end");
+  });
+
+  it("nobody's nearer home than their formation says anybody could be, so the way home is the shortest there is", () => {
+    for (const [at, { set }] of REACHED) {
+      const formation = formationOf(set);
+      const least = formation === null ? undefined : AT_LEAST[formation];
+      if (least === undefined || (FROM_HOME.get(at) ?? 0) < least) expect.fail(`${String(formation)} is ${String(FROM_HOME.get(at))} from home`);
+    }
+    // One in every 37, so that all sorts come up.
+    for (const [n, [at, { set }]] of [...REACHED].entries()) if (n % 37 === 0) {
+      const way = wayHome(set);
+      expect(way?.length).toBe(FROM_HOME.get(at));
+      let now = set;
+      for (const danced of way ?? []) now = dance(now, danced.call)?.after ?? now;
+      expect(isHome(now)).toBe(true);
+    }
+  });
+
+  it("finds a way home without the calls it's told to leave out", () => {
+    const from = end(go(heads("square-thru"), all("ocean-wave")));
+    const way = wayHome(from, 12, (d) => d.call.call !== "right-and-left-thru" && d.call.call !== "circulate");
+    expect(way?.map((d) => d.call.call)).not.toContain("circulate");
+    expect(isHome(way?.at(-1)?.after ?? from)).toBe(true);
   });
 
   it("gives up looking for a way home when it's told to", () => {

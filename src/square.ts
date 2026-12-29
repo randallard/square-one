@@ -131,7 +131,13 @@ const SHAPES: readonly (readonly [FormationId, readonly Placement[]])[] = [
   ["rh-columns", lines(180, 0)],
   ["lh-columns", lines(0, 180)],
 ];
-const print = (places: readonly Placement[]): string => places.map((p) => `${String(p.x)} ${String(p.y)} ${String(normaliseDeg(p.facing))}`).sort().join("|");
+/** A placement as one character: on the grid, out to 3 each way, facing one of eight ways. Anything else is a space. */
+function mark({ x, y, facing }: Placement): string {
+  const eighth = normaliseDeg(facing) / 45;
+  const onGrid = Number.isInteger(x) && Number.isInteger(y) && Math.abs(x) <= 3 && Math.abs(y) <= 3 && Number.isInteger(eighth);
+  return onGrid ? String.fromCharCode(48 + ((x + 3) * 7 + y + 3) * 8 + eighth) : " ";
+}
+const print = (places: readonly Placement[]): string => places.map(mark).sort().join("");
 const quarter = (p: Placement): Placement => ({ x: -p.y, y: p.x, facing: normaliseDeg(p.facing + 90) });
 const KNOWN: ReadonlyMap<string, FormationId> = new Map(SHAPES.flatMap(([id, places]) => {
   const up = [places, places.map(quarter)];
@@ -169,14 +175,17 @@ export function formationOf(set: SquareSet): FormationId | null {
 
 // ── Calls ────────────────────────────────────────────────────────────────────────────────────
 
-/** Who a call is to. `all` is everyone, and the rest are half the set. */
-export type Who = "all" | "heads" | "sides" | "centers" | "outsides" | "boys" | "girls";
+/**
+ * Who a call is to. `all` is everyone, `couples` is everyone in twos (Couples Circulate only), and the rest are half the set.
+ * In a line or a wave the ends are the `outsides`.
+ */
+export type Who = "all" | "couples" | "heads" | "sides" | "centers" | "outsides" | "boys" | "girls";
 /** The calls danced here, by {@link STANDARD_APPLICATIONS}' ids. */
 export type SquareCallId =
   | "pass-thru" | "star-thru" | "square-thru" | "right-and-left-thru" | "california-twirl" | "partner-trade" | "dosado"
   | "allemande-left" | "right-and-left-grand" | "promenade"
   // `ocean-wave` is Step to a Wave, the first of its family.
-  | "ocean-wave" | "touch-a-quarter" | "swing-thru" | "run" | "trade" | "bend-the-line" | "wheel-and-deal";
+  | "ocean-wave" | "touch-a-quarter" | "swing-thru" | "run" | "trade" | "bend-the-line" | "wheel-and-deal" | "circulate";
 export interface SquareCall {
   readonly call: SquareCallId;
   readonly who: Who;
@@ -193,11 +202,15 @@ export interface CallStep {
     /** The first of each pair runs round the second, who steps across into their place. */
     | "run"
     /** Couples, each as one: a quarter in to the middle of their line, or half round it. */
-    | "bend" | "wheel";
+    | "bend" | "wheel"
+    /** One place on round the set, each by themselves ({@link CallStep.alone}) or as a couple, the one on the left first in the pair. */
+    | "circulate";
   /** The hand both of them give, for a pull by, an arm turn or anything in a wave. */
   readonly hand: Hand;
-  /** Who does it with whom. Somebody who isn't in a pair stands still. */
+  /** Who does it with whom. Somebody who isn't in a pair, or {@link alone}, stands still. */
   readonly pairs: readonly (readonly [SquareDancer, SquareDancer])[];
+  /** Who moves by themselves, with nobody. Left out when nobody does. */
+  readonly alone?: readonly SquareDancer[];
   readonly from: number;
   readonly to: number;
   /** Where that leaves everybody. */
@@ -218,7 +231,7 @@ const move = (set: SquareSet, moved: Moved): SquareSet => ({ ...set, ...moved })
 const isCenter = (p: Placement): boolean => Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1;
 /** Who's called, or null if the words don't name four people here. */
 function called(set: SquareSet, who: Who): readonly SquareDancer[] | null {
-  if (who === "all") return DANCERS;
+  if (who === "all" || who === "couples") return DANCERS;
   if (who === "boys" || who === "girls") return DANCERS.filter((key) => isBoy(key) === (who === "boys"));
   // Heads are whoever's standing where couples 1 and 3 do: after an Allemande from the wrong corner a girl can be in another couple.
   if (who === "heads" || who === "sides") return DANCERS.filter((key) => (Math.abs(set[key].y) === 3) === (who === "heads"));
@@ -270,7 +283,7 @@ function backOut(set: SquareSet, keys: readonly SquareDancer[], acrossY: boolean
   return out ? move(set, Object.fromEntries(keys.map((key) => [key, { ...set[key], ...(acrossY ? { y: 3 * set[key].y } : { x: 3 * set[key].x }) }]))) : set;
 }
 
-interface Draft { readonly figure: CallStep["figure"]; readonly hand?: Hand; readonly pairs: Pairs; readonly beats: number; readonly after: SquareSet }
+interface Draft { readonly figure: CallStep["figure"]; readonly hand?: Hand; readonly pairs: Pairs; readonly alone?: readonly SquareDancer[]; readonly beats: number; readonly after: SquareSet }
 
 /** Square Thru: pull by with whoever's facing, and turn a quarter in, `count` times without the last turn. */
 function squareThru(set: SquareSet, keys: readonly SquareDancer[], count: number): readonly Draft[] | null {
@@ -332,6 +345,16 @@ function toWaves(set: SquareSet): SquareSet {
       : { ...p, x: Math.sign(p.x), y: 2 * p.y + left.y };
   });
 }
+/** {@link toWaves} undone: everybody steps back from a right-hand wave to face the one they had by the right hand. */
+function fromWaves(set: SquareSet): SquareSet {
+  return each((key) => {
+    const p = set[key];
+    const way = ahead(p) ?? { x: 0, y: 0 };
+    return way.x === 0
+      ? { ...p, x: (p.x + way.y) / 2, y: 2 * Math.sign(p.y) - way.y }
+      : { ...p, x: 2 * Math.sign(p.x) - way.x, y: (p.y - way.x) / 2 };
+  });
+}
 /** Swing Thru, from right-hand waves: half by the right, then the centers half by the left. */
 function swingThru(set: SquareSet): readonly Draft[] | null {
   const byRight = pairsBy(DANCERS, (key) => nextTo(set, key).find((other) => handTo(set, key, other) === "right") ?? null);
@@ -376,6 +399,29 @@ function wheel(set: SquareSet): SquareSet {
   });
 }
 
+/**
+ * One place on along the circulate path: up to the next spot ahead, or, for somebody facing out with none ahead, across to the
+ * other end (or the other center, or the other column) and facing back in.
+ */
+function onward(set: SquareSet, key: SquareDancer): Placement | null {
+  const p = set[key];
+  const way = ahead(p);
+  if (way === null) return null;
+  const [x, y] = [p.x + 2 * way.x, p.y + 2 * way.y];
+  if (DANCERS.some((other) => set[other].x === x && set[other].y === y)) return { ...p, x, y };
+  return at(way.x === 0 ? { x: -p.x, y: p.y } : { x: p.x, y: -p.y }, p.facing + 180);
+}
+/** Circulate, for whoever's called. Null when somebody would land on a dancer who's standing still. */
+function circulate(set: SquareSet, keys: readonly SquareDancer[]): SquareSet | null {
+  const moved: Moved = {};
+  for (const key of keys) {
+    const to = onward(set, key);
+    if (to === null || !keys.some((other) => set[other].x === to.x && set[other].y === to.y)) return null;
+    moved[key] = to;
+  }
+  return move(set, moved);
+}
+
 /** Everybody's place round the set, for the calls that go to the circle: two in each quarter, boys and girls in turn. */
 function round(set: SquareSet): Slots | null {
   const slots = new Map<SquareDancer, number>();
@@ -403,6 +449,7 @@ function drafts(set: SquareSet, { call, who, count = 4 }: SquareCall): readonly 
   // Heads and sides are how you call half a square, whichever way they face; centers and outsides, half of the others.
   const inSquare = fromHome || formation === "inverted-square" || formation === "out-facing-square";
   if ((who === "heads" || who === "sides") !== (inSquare && who !== "all")) return null;
+  if (who === "couples" && call !== "circulate") return null;
 
   if (call === "allemande-left") {
     // Definition 6, cases 1 and 2: from an Eight Chain Thru they're facing already; from the others they turn to face first.
@@ -485,9 +532,19 @@ function drafts(set: SquareSet, { call, who, count = 4 }: SquareCall): readonly 
     return [call === "bend-the-line" ? { figure: "bend", pairs, beats: 4, after: bend(set) } : { figure: "wheel", pairs, beats: 4, after: wheel(set) }];
   }
 
+  if (call === "circulate") {
+    // Couples only from two-faced lines, where everybody has one; a column only all together.
+    if (!(inLines || (inWaves && who !== "couples") || (COLUMNS.has(formation) && who === "all"))) return null;
+    const after = circulate(set, keys);
+    const pairs = who === "couples" ? couples(set, keys) : [];
+    if (after === null || pairs === null) return null;
+    return [{ figure: "circulate", pairs: pairs.map(([a, b]) => (onLeftOf(set, a, b) ? [a, b] : [b, a])), ...(who === "couples" ? {} : { alone: keys }), beats: 4, after }];
+  }
+
   // Everything else starts with somebody face to face. In a square, that's across the set, and only for the four who were called.
   if (inSquare && who === "all") return null;
-  const near = inSquare ? comeIn(set, keys) : set;
+  // The Ocean Wave Rule: from a right-hand wave, Right and Left Thru goes as if they'd stepped back to face each other. The only one the charts list.
+  const near = inSquare ? comeIn(set, keys) : call === "right-and-left-thru" && who === "all" && formation === "rh-parallel-waves" ? fromWaves(set) : set;
   const acrossY = who === "heads";
   const pairs = facingPairs(near, keys);
   if (pairs === null) return null;
@@ -523,16 +580,20 @@ export function dance(set: SquareSet, call: SquareCall): Danced | null {
   const list = drafts(set, call);
   if (list === null) return null;
   let beat = 0;
-  const steps = list.map(({ figure, hand = "none", pairs, beats, after }): CallStep => { const from = beat; beat += beats; return { figure, hand, pairs, from, to: beat, after }; });
+  const steps = list.map(({ figure, hand = "none", pairs, alone, beats, after }): CallStep => {
+    const from = beat;
+    beat += beats;
+    return { figure, hand, pairs, ...(alone === undefined ? {} : { alone }), from, to: beat, after };
+  });
   const after = steps.at(-1)?.after ?? set;
   const formation = formationOf(after);
   return formation === null ? null : { call, steps, beats: beat, after, formation };
 }
 
-const WHO = ["all", "heads", "sides", "centers", "outsides", "boys", "girls"] as const satisfies readonly Who[];
+const WHO = ["all", "couples", "heads", "sides", "centers", "outsides", "boys", "girls"] as const satisfies readonly Who[];
 const CALLS_HERE = [
   "pass-thru", "star-thru", "square-thru", "right-and-left-thru", "dosado", "california-twirl", "partner-trade", "allemande-left", "right-and-left-grand", "promenade",
-  "ocean-wave", "touch-a-quarter", "swing-thru", "run", "trade", "bend-the-line", "wheel-and-deal",
+  "ocean-wave", "touch-a-quarter", "swing-thru", "run", "trade", "bend-the-line", "wheel-and-deal", "circulate",
 ] as const satisfies readonly SquareCallId[];
 const COUNTS = [1, 2, 3, 4] as const;
 
@@ -550,35 +611,87 @@ const standardFrom = new Map<FormationId, readonly SquareCall[]>();
 function sayings(formation: FormationId): readonly SquareCall[] {
   const known = standardFrom.get(formation);
   if (known !== undefined) return known;
-  const list = WHO.flatMap((who) => CALLS_HERE.filter((call) => isStandard(call, formation)).flatMap((call): readonly SquareCall[] =>
+  const list = WHO.flatMap((who) => CALLS_HERE.filter((call) => isStandard(call, formation) && (who !== "couples" || call === "circulate")).flatMap((call): readonly SquareCall[] =>
     (call === "square-thru" ? COUNTS.map((count) => ({ call, who, count })) : [{ call, who }])));
   standardFrom.set(formation, list);
   return list;
+}
+
+/**
+ * Whether who's where fits the arrangements the charts give Circulate: Boys or Girls only when all four are ends or all four are
+ * centers (`"0"` and `"1/2"`), All Eight from waves only right-handed with the boys on the ends (`"0"`), and a column with no two boys behind two girls, or in front of them (`"1"` and `"2"`). Two-faced lines are all arrangements.
+ */
+function circulateFits(set: SquareSet, formation: FormationId, who: Who): boolean {
+  if (who === "boys" || who === "girls") return new Set(DANCERS.filter(isBoy).map((key) => isCenter(set[key]))).size === 1;
+  if (WAVES.has(formation)) return who !== "all" || (formation === "rh-parallel-waves" && DANCERS.every((key) => isCenter(set[key]) !== isBoy(key)));
+  if (!COLUMNS.has(formation)) return true;
+  // Behind each other in twos, front half and back half: that's GGBB or BBGG if each two are alike and the twos aren't.
+  const inX = alongX(set);
+  const at = (long: number, short: number) => DANCERS.find((key) => (inX ? set[key].x : set[key].y) === long && (inX ? set[key].y : set[key].x) === short);
+  return ![-1, 1].some((short) => {
+    const boys = [-3, -1, 1, 3].map((long) => { const key = at(long, short); return key !== undefined && isBoy(key); });
+    return boys[0] === boys[1] && boys[2] === boys[3] && boys[1] !== boys[2];
+  });
 }
 
 /** Every standard call from here, danced. {@link dance} will do some that aren't standard, for whoever asks it by name. */
 export function callsNow(set: SquareSet): readonly Danced[] {
   const formation = formationOf(set);
   if (formation === null) return [];
-  return sayings(formation).flatMap((call) => dance(set, call) ?? []);
+  return sayings(formation).flatMap((call) => (call.call === "circulate" && !circulateFits(set, formation, call.who) ? [] : dance(set, call) ?? []));
 }
 
-const key = (set: SquareSet): string => DANCERS.map((k) => `${String(set[k].x)} ${String(set[k].y)} ${String(set[k].facing)}`).join("|");
-/** The fewest calls that get everybody home from here, or null if none within `most` does: a get-out. `may` leaves out calls you don't want. */
+/** The set turned a quarter, and everybody's number with it: couple 1 stands where couple 2 would have. Home stays home. */
+const turnedSet = (set: SquareSet): SquareSet => ({
+  "1b": quarter(set["4b"]), "1g": quarter(set["4g"]), "2b": quarter(set["1b"]), "2g": quarter(set["1g"]),
+  "3b": quarter(set["2b"]), "3g": quarter(set["2g"]), "4b": quarter(set["3b"]), "4g": quarter(set["3g"]),
+});
+/** The same for a set and the three it turns into, which are all as far from home. */
+function key(set: SquareSet): string {
+  let least = "";
+  let now = set;
+  for (let n = 0; n < 4; n++) {
+    const marks = DANCERS.map((k) => mark(now[k])).join("");
+    if (n === 0 || marks < least) least = marks;
+    now = turnedSet(now);
+  }
+  return least;
+}
+/**
+ * The fewest calls that could get anybody home from a formation, whoever is where; a formation not here could be one. Measured over
+ * every position the calls reach, and the tests check it still holds: a new call that's a shorter way home has to lower it.
+ */
+export const AT_LEAST: Readonly<Partial<Record<FormationId, number>>> = {
+  "squared-set": 0, "rlg-circle": 1, "inverted-square": 1, "out-facing-square": 1, "eight-chain-thru": 2, "lines-facing-out": 2,
+  "double-pass-thru": 3, "completed-double-pass-thru": 3, "trade-by": 3, "facing-lines": 3,
+  "rh-parallel-waves": 3, "rh-two-faced-lines": 3, "rh-columns": 3, "lh-parallel-waves": 4, "lh-two-faced-lines": 4,
+};
+/**
+ * The fewest calls that get everybody home from here, or null if none within `most` does: a get-out. `may` leaves out calls you
+ * don't want; it has to treat heads and sides alike, because only one of each four sets that are turns of each other is looked at.
+ * The sets that could be nearest home are looked at first (A*).
+ */
 export function wayHome(set: SquareSet, most = 12, may: (danced: Danced) => boolean = () => true): readonly Danced[] | null {
-  if (isHome(set)) return [];
-  const seen = new Set([key(set)]);
-  let edge: { readonly at: SquareSet; readonly by: readonly Danced[] }[] = [{ at: set, by: [] }];
-  for (let n = 0; n < most; n++) {
-    const next: typeof edge = [];
-    for (const { at: here, by } of edge) for (const danced of callsNow(here).filter(may)) {
-      if (isHome(danced.after)) return [...by, danced];
+  interface Reached { readonly at: SquareSet; readonly key: string; readonly by: readonly Danced[] }
+  const start = key(set);
+  /** The fewest calls to each set so far. */
+  const fewest = new Map([[start, 0]]);
+  /** What's been reached, by the fewest calls the whole way could take. */
+  const waiting: Reached[][] = Array.from({ length: most + 1 }, () => []);
+  waiting[0]?.push({ at: set, key: start, by: [] });
+  for (const [total, list] of waiting.entries()) for (let here = list.pop(); here !== undefined; here = list.pop()) {
+    if (isHome(here.at)) return here.by;
+    const calls = here.by.length + 1;
+    // Reached again since, in fewer.
+    if (fewest.get(here.key) !== calls - 1) continue;
+    for (const danced of callsNow(here.at)) {
+      const whole = Math.max(total, calls + (AT_LEAST[danced.formation] ?? 1));
+      if (whole > most || !may(danced)) continue;
       const k = key(danced.after);
-      if (seen.has(k)) continue;
-      seen.add(k);
-      next.push({ at: danced.after, by: [...by, danced] });
+      if ((fewest.get(k) ?? Infinity) <= calls) continue;
+      fewest.set(k, calls);
+      waiting[whole]?.push({ at: danced.after, key: k, by: [...here.by, danced] });
     }
-    edge = next;
   }
   return null;
 }
