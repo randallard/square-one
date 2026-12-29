@@ -19,3 +19,4 @@ export * from "./stepper.js";
 export * from "./formations.js";
 export * from "./standard-applications.js";
 export * from "./square.js";
+export * from "./fasr.js";

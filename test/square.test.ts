@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   AT_LEAST, DANCERS, SQUARED_SET, callsNow, dance, dancerId, facingOf, formationOf, isHome, isStandard, slotOf, wayHome, type Danced, type SquareCall, type SquareDancer, type SquareSet, type Who,
 } from "../src/square.js";
+import { REACHED, callsTo, keyOf } from "./reached.js";
 import { formationsHolding } from "../src/formations.js";
 import { STANDARD_APPLICATIONS, type StandardApplication } from "../src/standard-applications.js";
 
@@ -33,30 +34,8 @@ const wander = (picks: readonly number[]): readonly { readonly from: SquareSet; 
     return [step];
   });
 };
-/** Couple 4 faces 360 at home and 0 when they've come back to it; it's the same way. */
-const keyOf = (set: SquareSet): string => DANCERS.map((k) => `${String(set[k].x)} ${String(set[k].y)} ${String(set[k].facing % 360)}`).join("|");
-interface Reached { readonly set: SquareSet; readonly now: readonly Danced[] }
-/** Every position the calls reach from home, and what can be called from each. */
-const REACHED: ReadonlyMap<string, Reached> = (() => {
-  const reached = new Map<string, Reached>();
-  const waiting: SquareSet[] = [SQUARED_SET];
-  for (let set = waiting.pop(); set !== undefined; set = waiting.pop()) {
-    if (reached.has(keyOf(set))) continue;
-    const now = callsNow(set);
-    reached.set(keyOf(set), { set, now });
-    waiting.push(...now.map((danced) => danced.after));
-  }
-  return reached;
-})();
 /** How many calls each of them is from home, worked back from home. */
-const FROM_HOME: ReadonlyMap<string, number> = (() => {
-  const before = new Map<string, string[]>();
-  for (const [from, { now }] of REACHED) for (const danced of now) before.set(keyOf(danced.after), [...(before.get(keyOf(danced.after)) ?? []), from]);
-  const far = new Map([[keyOf(SQUARED_SET), 0]]);
-  // A map is walked in the order things were put in, those put in on the way included.
-  for (const [at, calls] of far) for (const from of before.get(at) ?? []) if (!far.has(from)) far.set(from, calls + 1);
-  return far;
-})();
+const FROM_HOME = callsTo(isHome);
 const isCenter = (set: SquareSet, key: SquareDancer) => Math.abs(set[key].x) <= 1 && Math.abs(set[key].y) <= 1;
 const circulates = (set: SquareSet) => callsNow(set).filter((d) => d.call.call === "circulate").map((d) => d.call.who);
 const picks = fc.array(fc.nat(1000), { minLength: 1, maxLength: 14 });

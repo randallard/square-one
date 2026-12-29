@@ -1,0 +1,81 @@
+# FASR, and how far it is to an Allemande Left
+
+_Status: 🧪 draft (2026-12-28), exploratory, no ADR. Code: `src/fasr.ts`, and `toAllemande` in `src/square.ts`. This is the FASR part
+of [call-model.md](call-model.md)'s Layer 2, read from a set in [square.md](square.md)._
+
+`fasr(set)` says what a caller reads off a square: formation, arrangement, sequence and relationship. It's worked out from where the
+eight are and stored nowhere. It's null from a formation we don't name, or a set that isn't the same turned half round.
+
+## Where the definitions come from
+
+CALLERLAB's program documents use arrangement numbers and don't define sequence or relationship. The definitions here follow Rich Reel's
+[all8.com](https://all8.com/sd/calling/fasr.htm), who marks what is CALLERLAB's and what is his own.
+
+| | CALLERLAB's, as all8 reports it | all8's | Ours |
+|---|---|---|---|
+| Arrangement | the numbers, for the formations below that have all six | the rest of his numbers, which we don't use | the names |
+| Sequence | in or out, for the boys and the girls | how to go round: an "O", counterclockwise | by angle from the middle |
+| Relationship | the four words, and one reference pair in four formations with normal arrangement | the other girl in the same quarter of the set, for other arrangements | one for every boy, in every formation |
+
+## Arrangement
+
+| Formation | 0 | 1/2 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|---|
+| Eight Chain Thru, Trade By, Double Pass Thru, Completed Double Pass Thru | normal-couples | half-sashayed-couples | boys-outside | girls-outside | outsides-normal | outsides-half-sashayed |
+| Facing lines | normal-couples | half-sashayed-couples | boys-on-left | girls-on-left | girls-on-ends | boys-on-ends |
+| Right-hand two-faced lines | normal-couples | half-sashayed-couples | boys-facing-out | girls-facing-out | out-facers-normal | out-facers-half-sashayed |
+| Right-hand waves | boys-on-ends | girls-on-ends | girls-facing-out | boys-facing-out | out-facing-ends-girls | out-facing-ends-boys |
+| Right-hand columns | girls-lead-alternating | boys-lead-alternating | girls-in-front | boys-in-front | boys-on-ends | girls-on-ends |
+
+- `outsides-normal` means the outside couples are normal and the centers half-sashayed; `out-facers-normal` is the same for the couples facing out.
+- `boys-on-left` is the couple on the left of each line. `out-facing-ends-girls` is the end facing out and the dancer beside them.
+- **`number` is null where CALLERLAB has none:** the grand circle (`alternating`), left-hand columns, and anything but 0 and 1/2 in lines
+  facing out and left-hand two-faced lines and waves. Their 0 and 1/2 are in its Standard Applications (a left-hand wave's 0 is
+  girls on the ends). Squares only have 0 and 1/2.
+
+## Sequence
+
+**Round the set** is counterclockwise by angle from the middle, whichever way anybody faces. In sequence is 1, 2, 3, 4, whoever comes first.
+
+## Relationship
+
+One for each boy: the girl he's **with**, and who she is to him. His corner is one couple back from his own, his right-hand lady one on.
+
+| Formation | With |
+|---|---|
+| Lines, two-faced lines, waves | the one beside him in his half of the line; in a wave, his mini-wave |
+| Eight Chain Thru | who he faces |
+| Trade By, Double Pass Thru, Completed Double Pass Thru, squares | beside him in his couple |
+| Columns | who he has by the hand, across the column |
+| Grand circle | who he faces |
+
+If that's another boy, it's the girl the other way in his quarter of the set. Every girl is with one boy.
+
+**The four aren't always the same.** Often two are one thing and two another, so there's no one word for the set; CALLERLAB's single
+letter takes one reference boy.
+
+- Squares, the grand circle, lines, two-faced lines and Eight Chain Thru: they differ when only the boys or only the girls are in sequence.
+- Trade By, both Double Pass Thrus and right-hand columns: the other way round. They differ when both are in sequence or both out, and
+  match when only one is. A Trade By ready for an Allemande Left has two boys with their corner and two with their right-hand lady.
+- Waves go with the lines, or with the columns, depending on the arrangement.
+
+In a **Double Pass Thru**, all8's letter isn't about couples, so it can differ from ours.
+
+## How far to an Allemande Left
+
+`isAllemande(set)`: Allemande Left can be called now, every boy has his own corner, and the Right and Left Grand starts with his own partner. `dance`
+does an Allemande with anybody's corner, which gets nobody home. CALLERLAB's applications allow that too, but say experienced dancers expect their
+original corner unless the caller tells them otherwise.
+
+`toAllemande(set, most, may)` is the fewest calls until then, without counting the Allemande and the Grand. `[]` is now, and home counts. It
+uses `wayHome`'s search, with one more saving: it doesn't matter which couple is called number 1.
+
+## What's checked
+
+Over all 3,648 positions the calls reach:
+
+- `fasr` reads every one, and its arrangement and number agree with all8's diagrams, transcribed separately in the test. So do the ones no call reaches yet.
+- Every true Allemande, then the Grand and Promenade, is home; and the boys and girls were both in sequence.
+- There's always a way to one, seven calls at most. That `toAllemande` finds the shortest is checked on one in 37.
+
+Seventeen of all8's named setups (`B1c`, `L4r`, `W2p`…) read as he names them, and six get-outs he lists end where an Allemande can be called.

@@ -102,7 +102,7 @@ export function besideOf(set: SquareSet, key: SquareDancer): SquareDancer | null
   return (beside.length > 1 ? beside.find((other) => across(set[other]) * across(me) > 0) : beside[0]) ?? null;
 }
 /** Is `key` on the left of `other`, their neighbour? The beau's place (ADR-0012). */
-function onLeftOf(set: SquareSet, key: SquareDancer, other: SquareDancer): boolean {
+export function onLeftOf(set: SquareSet, key: SquareDancer, other: SquareDancer): boolean {
   const way = ahead(set[key]);
   return way !== null && (set[key].x - set[other].x) * -way.y + (set[key].y - set[other].y) * way.x > 0;
 }
@@ -368,6 +368,18 @@ function swingThru(set: SquareSet): readonly Draft[] | null {
     { figure: "wave-turn", hand: "left", pairs: byLeft, beats: 3, after: halfRound(half, byLeft) },
   ];
 }
+/**
+ * Left-hand waves with the girls on the ends, ready for an Allemande Left with whoever they have by the left: each pair whose boy
+ * isn't already the one further round counterclockwise has traded, so that he goes on that way. Any other wave as it was.
+ */
+function handsLeft(set: SquareSet): SquareSet {
+  const pairs = pairsBy(DANCERS, (key) => nextTo(set, key).find((other) => handTo(set, key, other) === "left") ?? null);
+  if (pairs === null || !DANCERS.every((key) => isCenter(set[key]) === isBoy(key))) return set;
+  return halfRound(set, pairs.filter(([a, b]) => {
+    const [boy, girl] = isBoy(a) ? [set[a], set[b]] : [set[b], set[a]];
+    return boy.x * girl.y - boy.y * girl.x > 0;
+  }));
+}
 /** Lines of four along x (or y): which way they run, and each dancer's place along the line and which line they're in. */
 const alongX = (set: SquareSet): boolean => DANCERS.some((key) => Math.abs(set[key].x) === 3);
 const place = (inX: boolean, long: number, line: number, facing: Degrees): Placement => at(inX ? { x: long, y: line } : { x: line, y: long }, facing);
@@ -422,15 +434,18 @@ function circulate(set: SquareSet, keys: readonly SquareDancer[]): SquareSet | n
   return move(set, moved);
 }
 
-/** Everybody's place round the set, for the calls that go to the circle: two in each quarter, boys and girls in turn. */
-function round(set: SquareSet): Slots | null {
+/**
+ * Everybody's place round the set, for the calls that go to the circle: two in each quarter, boys and girls in turn. `on` moves
+ * everybody that many places further round, for a formation whose pairs aren't the two in a quarter.
+ */
+function round(set: SquareSet, on: 0 | 1 = 0): Slots | null {
   const slots = new Map<SquareDancer, number>();
   const angle = (p: Placement) => (Math.atan2(p.y, p.x) * 180) / Math.PI;
   for (const key of DANCERS) {
     const quarterOf = Math.floor(normaliseDeg(angle(set[key]) - 180) / 90);
     const mates = DANCERS.filter((k) => Math.floor(normaliseDeg(angle(set[k]) - 180) / 90) === quarterOf);
     const past = mates.filter((k) => normaliseDeg(angle(set[k]) - 180) < normaliseDeg(angle(set[key]) - 180)).length;
-    const slot = (2 * quarterOf + past + 7) % 8;
+    const slot = (2 * quarterOf + past + 7 + on) % 8;
     if (mates.length !== 2 || slot % 2 !== (isBoy(key) ? 0 : 1)) return null;
     slots.set(key, slot);
   }
@@ -453,8 +468,9 @@ function drafts(set: SquareSet, { call, who, count = 4 }: SquareCall): readonly 
 
   if (call === "allemande-left") {
     // Definition 6, cases 1 and 2: from an Eight Chain Thru they're facing already; from the others they turn to face first.
-    if (who !== "all" || !(["squared-set", "eight-chain-thru", "lines-facing-out"] as readonly FormationId[]).includes(formation)) return null;
-    const slots = round(set);
+    if (who !== "all" || !(["squared-set", "eight-chain-thru", "lines-facing-out", "trade-by", "lh-parallel-waves"] as readonly FormationId[]).includes(formation)) return null;
+    // From a Trade By the centers turn who they face, and the outsides the one beside them.
+    const slots = round(formation === "lh-parallel-waves" ? handsLeft(set) : set, formation === "trade-by" ? 1 : 0);
     const pairs = slots && pairsBy(DANCERS, (key) => bySlot(slots, slots[key] + (isBoy(key) ? -1 : 1)));
     return slots === null || pairs === null ? null : [{ figure: "arm-turn", hand: "left", pairs, beats: 8, after: circled(slots) }];
   }
@@ -657,21 +673,40 @@ function key(set: SquareSet): string {
   }
   return least;
 }
+/** The same for a set however it's turned, and whichever couple is called number 1: all that matters is who is whose. */
+function whoseKey(set: SquareSet): string {
+  let least = "";
+  let now = set;
+  for (let n = 0; n < 4; n++) {
+    const marks = DANCERS.map((k) => mark(now[k])).join("");
+    // Two characters a couple, so each start is a couple further on.
+    for (let from = 0; from < 8; from += 2) {
+      const these = marks.slice(from) + marks.slice(0, from);
+      if (least === "" || these < least) least = these;
+    }
+    now = turnedSet(now);
+  }
+  return least;
+}
 /**
  * The fewest calls that could get anybody home from a formation, whoever is where; a formation not here could be one. Measured over
  * every position the calls reach, and the tests check it still holds: a new call that's a shorter way home has to lower it.
  */
 export const AT_LEAST: Readonly<Partial<Record<FormationId, number>>> = {
   "squared-set": 0, "rlg-circle": 1, "inverted-square": 1, "out-facing-square": 1, "eight-chain-thru": 2, "lines-facing-out": 2,
-  "double-pass-thru": 3, "completed-double-pass-thru": 3, "trade-by": 3, "facing-lines": 3,
-  "rh-parallel-waves": 3, "rh-two-faced-lines": 3, "rh-columns": 3, "lh-parallel-waves": 4, "lh-two-faced-lines": 4,
+  "trade-by": 2, "lh-parallel-waves": 2, "double-pass-thru": 3, "completed-double-pass-thru": 3, "facing-lines": 3,
+  "rh-parallel-waves": 3, "rh-two-faced-lines": 3, "lh-two-faced-lines": 3, "rh-columns": 3,
 };
-/**
- * The fewest calls that get everybody home from here, or null if none within `most` does: a get-out. `may` leaves out calls you
- * don't want; it has to treat heads and sides alike, because only one of each four sets that are turns of each other is looked at.
- * The sets that could be nearest home are looked at first (A*).
- */
-export function wayHome(set: SquareSet, most = 12, may: (danced: Danced) => boolean = () => true): readonly Danced[] | null {
+/** What a search is after. */
+interface Goal {
+  readonly reached: (set: SquareSet) => boolean;
+  /** The fewest calls it could take from a formation, whoever is where. */
+  readonly atLeast: Readonly<Partial<Record<FormationId, number>>>;
+  /** The same for sets that are as far from it as each other. */
+  readonly key: (set: SquareSet) => string;
+}
+/** The fewest calls to a goal, or null if none within `most` gets there. The sets that could be nearest it are looked at first (A*). */
+function fewestCalls(set: SquareSet, { reached, atLeast, key }: Goal, most: number, may: (danced: Danced) => boolean): readonly Danced[] | null {
   interface Reached { readonly at: SquareSet; readonly key: string; readonly by: readonly Danced[] }
   const start = key(set);
   /** The fewest calls to each set so far. */
@@ -680,12 +715,12 @@ export function wayHome(set: SquareSet, most = 12, may: (danced: Danced) => bool
   const waiting: Reached[][] = Array.from({ length: most + 1 }, () => []);
   waiting[0]?.push({ at: set, key: start, by: [] });
   for (const [total, list] of waiting.entries()) for (let here = list.pop(); here !== undefined; here = list.pop()) {
-    if (isHome(here.at)) return here.by;
+    if (reached(here.at)) return here.by;
     const calls = here.by.length + 1;
     // Reached again since, in fewer.
     if (fewest.get(here.key) !== calls - 1) continue;
     for (const danced of callsNow(here.at)) {
-      const whole = Math.max(total, calls + (AT_LEAST[danced.formation] ?? 1));
+      const whole = Math.max(total, calls + (atLeast[danced.formation] ?? 0));
       if (whole > most || !may(danced)) continue;
       const k = key(danced.after);
       if ((fewest.get(k) ?? Infinity) <= calls) continue;
@@ -694,4 +729,41 @@ export function wayHome(set: SquareSet, most = 12, may: (danced: Danced) => bool
     }
   }
   return null;
+}
+
+/**
+ * The fewest calls that get everybody home from here, or null if none within `most` does: a get-out. `may` leaves out calls you
+ * don't want; it has to treat heads and sides alike, because only one of each four sets that are turns of each other is looked at.
+ */
+export function wayHome(set: SquareSet, most = 12, may: (danced: Danced) => boolean = () => true): readonly Danced[] | null {
+  return fewestCalls(set, { reached: isHome, atLeast: AT_LEAST, key }, most, may);
+}
+
+/**
+ * Whether Allemande Left, Right and Left Grand can be called now and is right: every boy has his own corner for the Allemande, and
+ * his own partner for the Grand, whom he meets again at the end of it.
+ */
+export function isAllemande(set: SquareSet): boolean {
+  const formation = formationOf(set);
+  if (formation === null || !isStandard("allemande-left", formation)) return false;
+  const allemande = dance(set, { call: "allemande-left", who: "all" });
+  const grand = allemande && dance(allemande.after, { call: "right-and-left-grand", who: "all" });
+  /** Every pair is a boy and the girl so many couples on from him. */
+  const all = (pairs: Pairs | undefined, on: number) => pairs?.length === 4 && pairs.every(([a, b]) => {
+    const [boy, girl] = isBoy(a) ? [a, b] : [b, a];
+    return isBoy(boy) && !isBoy(girl) && (coupleOf(boy) + on) % 4 === coupleOf(girl) % 4;
+  });
+  return all(allemande?.steps[0]?.pairs, 3) && all(grand?.steps[0]?.pairs, 0);
+}
+/** {@link AT_LEAST}, for {@link toAllemande}: one from anywhere an Allemande Left can't be called. A formation not here could be there already. */
+export const AT_LEAST_TO_ALLEMANDE: Readonly<Partial<Record<FormationId, number>>> = {
+  "rlg-circle": 1, "inverted-square": 1, "out-facing-square": 1, "double-pass-thru": 1, "completed-double-pass-thru": 1, "facing-lines": 1,
+  "rh-parallel-waves": 1, "rh-two-faced-lines": 1, "lh-two-faced-lines": 1, "rh-columns": 1,
+};
+/**
+ * The fewest calls until {@link isAllemande}, not counting the Allemande and the Grand: none if it can be called now, null if nothing
+ * within `most` gets there. `may` as for {@link wayHome}.
+ */
+export function toAllemande(set: SquareSet, most = 12, may: (danced: Danced) => boolean = () => true): readonly Danced[] | null {
+  return fewestCalls(set, { reached: isAllemande, atLeast: AT_LEAST_TO_ALLEMANDE, key: whoseKey }, most, may);
 }

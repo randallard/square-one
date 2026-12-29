@@ -28,7 +28,7 @@ fewest calls that get everybody home.
 | Square Thru 1–4 | normal couples facing | each four turns in to its own middle |
 | Right and Left Thru | normal couples facing; right-hand waves, boys on the ends | from a wave, as if they had stepped back to face (Ocean Wave Rule) |
 | Partner Trade, California Twirl | couples | the twirl needs him on the left |
-| Allemande Left | squared set, Eight Chain Thru, lines facing out | boys and girls alternating round the set |
+| Allemande Left | squared set, Eight Chain Thru, Trade By, lines facing out, left-hand waves with the girls on the ends | normal couples. From a Trade By the centers turn who they face and the outsides the one beside them; from a wave, who they have by the left hand |
 | Right and Left Grand | the circle, or home | from home they face their partner first |
 | Step to a Wave | Eight Chain Thru | right hands; each lane makes room for two side by side |
 | Touch a Quarter | Eight Chain Thru, facing lines | to parallel waves, and to columns |
@@ -59,6 +59,8 @@ fewest calls that get everybody home.
 From home these calls reach 3,648 different positions. The tests go through every one: each has something to call next, none is more
 than nine calls from home, a call for everybody ends where [standard-applications.md](standard-applications.md) says, and every
 Circulate keeps the formation. Random walks check that nobody shares a spot and that each step carries on from the last.
+
+How to read a set's formation, arrangement, sequence and relationship, and how far it is to an Allemande Left, is in [fasr.md](fasr.md).
 
 `wayHome` looks first at the positions that could be nearest home, by the fewest calls anybody could need from that formation
 (`AT_LEAST`), and at one of each four that are turns of each other. The tests check that bound over every position, and that the way found is the

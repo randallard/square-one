@@ -35,6 +35,9 @@ lists, checklists, pictograms): <https://knowledge.callerlab.org/programdocument
   <https://www.ceder.net/oldcalls/view.php?what=clb&style=book>
 - **all8.com caller theory** — FASR notation and resolution:
   <https://www.all8.com/sd/calling/fasr.htm>, <http://www.all8.com/sd/calling/resolve.htm>
+- **all8.com diagrams** — the six arrangements of every formation, and named setups with everybody's number
+  ([fasr.md](fasr.md) is checked against both): <https://all8.com/sd/calling/arrngdia.htm>,
+  <https://all8.com/sd/calling/getoutd.htm>
 - **challengedance.org flow rules** — the six formal rules of flow/variety
   (point-of-rotation, lateral motion, continuous-direction, rotation reversal,
   formation-shape and focus-of-attention change):
