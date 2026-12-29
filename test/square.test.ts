@@ -91,6 +91,69 @@ describe("🧪 the square of eight (2026-12-28)", () => {
     expect(formations(go(heads("square-thru"), all("star-thru"), all("star-thru")))).toEqual(["eight-chain-thru", "facing-lines", "eight-chain-thru"]);
   });
 
+  const boys = (call: SquareCall["call"]): SquareCall => ({ call, who: "boys" });
+  const girls = (call: SquareCall["call"]): SquareCall => ({ call, who: "girls" });
+
+  it("Square Thru 4, Swing Thru, Boys Run, Bend the Line: waves, two-faced lines, facing lines with partners sorted", () => {
+    const danced = go(heads("square-thru"), all("swing-thru"), boys("run"), all("bend-the-line"));
+    expect(formations(danced)).toEqual(["eight-chain-thru", "rh-parallel-waves", "rh-two-faced-lines", "facing-lines"]);
+    // Two beats to step to the wave, then half by the right and half by the left.
+    expect(danced[1]?.steps.map((s) => [s.figure, s.hand, s.pairs.length, s.from, s.to])).toEqual([["step-to-wave", "right", 4, 0, 2], ["wave-turn", "right", 4, 2, 5], ["wave-turn", "left", 2, 5, 8]]);
+    // Normal couples again: every boy can Star Thru with the girl he faces.
+    expect(dance(end(danced), all("star-thru"))?.formation).toBe("eight-chain-thru");
+  });
+
+  it("Swing Thru, Boys Run, Wheel and Deal is couples facing, with normal couples", () => {
+    const danced = go(heads("square-thru"), all("swing-thru"), boys("run"), all("wheel-and-deal"));
+    expect(danced.at(-1)?.formation).toBe("eight-chain-thru");
+    expect(dance(end(danced), all("right-and-left-thru"))).not.toBeNull();
+  });
+
+  it("Touch a Quarter: waves from an Eight Chain Thru, columns from facing lines, right hands with whoever you faced", () => {
+    const box = go(heads("square-thru"));
+    expect(formations(go(heads("square-thru"), all("touch-a-quarter")))).toContain("rh-parallel-waves");
+    const columns = [heads("square-thru"), all("star-thru"), all("touch-a-quarter")];
+    expect(formations(go(...columns, girls("run")))).toEqual(["eight-chain-thru", "facing-lines", "rh-columns", "eight-chain-thru"]);
+    expect(go(...columns, boys("run")).at(-1)?.formation).toBe("trade-by");
+    const [before, after] = [end(box), end(go(heads("square-thru"), all("touch-a-quarter")))];
+    for (const key of DANCERS) expect((before[key].facing - after[key].facing + 360) % 360).toBe(90);
+  });
+
+  it("Step to a Wave is everyone's right hand, the girls in the middle, and a Swing Thru carries on from it", () => {
+    const wave = end(go(heads("square-thru"), all("ocean-wave")));
+    expect(formationOf(wave)).toBe("rh-parallel-waves");
+    for (const key of DANCERS) expect(Math.abs(wave[key].x) + Math.abs(wave[key].y)).toBe(key.endsWith("g") ? 2 : 4);
+    expect(end(go(heads("square-thru"), all("ocean-wave"), all("swing-thru")))).toEqual(end(go(heads("square-thru"), all("swing-thru"))));
+  });
+
+  it("two Trades are nothing, nor are two Runs by the same people, and a trade is by the hand they have", () => {
+    for (const lead of [[], [boys("run")]]) {
+      const start = [heads("square-thru"), all("swing-thru"), ...lead];
+      const from = end(go(...start));
+      const who = lead.length === 0 ? boys : girls;
+      const [once, twice] = go(...start, who("trade"), who("trade")).slice(-2);
+      expect(once?.steps[0]?.hand).toBe(lead.length === 0 ? "left" : "right");
+      expect(twice?.after).toEqual(from);
+      expect(dance(from, (lead.length === 0 ? girls : boys)("trade"))).toBeNull();
+    }
+    const start = [heads("square-thru"), all("touch-a-quarter")];
+    expect(callsNow(end(go(...start))).map((d) => `${d.call.who} ${d.call.call}`)).toEqual(expect.arrayContaining(["boys run", "girls run", "all swing-thru", "centers trade"]));
+  });
+
+  it("only mixed couples Run, only normal ones Wheel and Deal, and nobody Swings Thru from a left-hand wave", () => {
+    const waves = end(go(heads("square-thru"), all("swing-thru")));
+    expect(dance(waves, { call: "run", who: "centers" })).toBeNull();
+    const sashayed = end(go(heads("square-thru"), all("swing-thru"), girls("run")));
+    expect(formationOf(sashayed)).toBe("lh-two-faced-lines");
+    expect(callsNow(sashayed).map((d) => d.call.call)).not.toContain("wheel-and-deal");
+    expect(dance(sashayed, all("bend-the-line"))?.formation).toBe("facing-lines");
+    // Boys in the middle and girls on the ends, left hands: every facing turned about.
+    const at = (key: (typeof DANCERS)[number]) => ({ ...waves[key], facing: (waves[key].facing + 180) % 360 });
+    const left = { "1b": at("1b"), "1g": at("1g"), "2b": at("2b"), "2g": at("2g"), "3b": at("3b"), "3g": at("3g"), "4b": at("4b"), "4g": at("4g") };
+    expect(formationOf(left)).toBe("lh-parallel-waves");
+    expect(dance(left, all("swing-thru"))).toBeNull();
+  });
+
   it("only what fits: no grand from lines, no allemande after a Star Thru, nothing for half of a circle", () => {
     const lines = end(go(heads("square-thru"), all("star-thru")));
     expect(dance(lines, all("right-and-left-grand"))).toBeNull();
