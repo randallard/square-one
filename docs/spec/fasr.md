@@ -59,7 +59,8 @@ letter takes one reference boy.
   match when only one is. A Trade By ready for an Allemande Left has two boys with their corner and two with their right-hand lady.
 - Waves go with the lines, or with the columns, depending on the arrangement.
 
-In a **Double Pass Thru**, all8's letter isn't about couples, so it can differ from ours.
+In a **Double Pass Thru**, all8's letter isn't about couples, so it can differ from ours: after Heads Star Thru he has "right-hand", who each
+boy faces after Centers Pass Thru, where ours has two opposites and two partners.
 
 ## How far to an Allemande Left
 
