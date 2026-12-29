@@ -288,8 +288,9 @@ export const STANDARD_APPLICATIONS = {
   "square-thru": basic(30, [
     a("squared-set", NORMAL, { who: HEADS, to: "eight-chain-thru" }),
     a("inverted-square", "Normal Couples facing in", { who: "the couples facing in" }),
-    a("facing-lines", ZERO, { to: "lines-facing-out" }),
-    a("eight-chain-thru", ZERO, { to: "trade-by" }),
+    // All four hands: three quarter turns, so they end facing across the way they started.
+    a("facing-lines", ZERO, { to: "trade-by" }),
+    a("eight-chain-thru", ZERO, { to: "lines-facing-out" }),
     a("double-pass-thru", "Normal Couples in the center", { who: "centers" }),
     a("trade-by", "Normal Couples in the center", { who: "centers" }),
     a("facing-couples", "Normal Couples facing", { who: "the facing normal couples" }),
@@ -476,7 +477,7 @@ export const STANDARD_APPLICATIONS = {
   ]),
   "left-square-thru": basic(30, [
     a("squared-set", NORMAL, { who: HEADS, to: "eight-chain-thru" }),
-    a("eight-chain-thru", ZERO, { to: "trade-by" }),
+    a("eight-chain-thru", ZERO, { to: "lines-facing-out" }),
   ]),
   // Added in 2021; CALLERLAB lists these as likely, not yet Standard.
   "reverse-wheel-around": basic(33, [
