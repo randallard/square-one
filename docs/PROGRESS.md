@@ -1,10 +1,12 @@
 # Progress & Status
 
-_Last updated: 2026-12-26_
+_Last updated: 2026-12-28_
 
 ## Status / next
 
 **Standards:** last compliance review 2026-12-26: mostly compliant, 3 gaps (stance review 55 days old, template ADRs 1026–1035 not taken, a stale next step and OSV local command), all three closed on branch `compliance-2026-12-26` ([note](compliance/2026-12-26.md), [journal 42](journal/2026-12-26-1-compliance-and-stance-review-42.md)). Stance review [2026-12-26](reviews/2026-12-26-stance-review.md), next due 2027-01-25. fast-check 5 fixed on #57 (no default import; every `fc.assert` awaited; journal 43 there), green, waiting to merge. `pnpm-workspace.yaml` uses `audit.ignore` now (pnpm 13 drops `auditConfig`); the `project-conventions` line that names the key follows the template.
+
+**▶ 2026-12-28 (1): THE SQUARE OF EIGHT, RELEASED AS `0.12.0`** ([journal 44](journal/2026-12-28-1-any-call-after-any-other-44.md), [spec](spec/square.md)). On branch `set-of-eight`: `src/square.ts` keeps where all eight dancers are, recognises ten formations, dances ten calls from any of them, and says what can be called next and the shortest way home. Two swapped Square Thru endings in `STANDARD_APPLICATIONS` corrected. 286 tests; all gates clean. Ryan said yes to committing and releasing; the tag is `v0.12.0`, and the-lot re-pins to it. **Next:** waves, starting with Touch a Quarter and Swing Thru.
 
 **▶ 2026-12-12 (1): ADR-1025 from the template, and the minimatch and tar fixes** ([journal 41](journal/2026-12-12-1-adr-1025-and-the-tar-fix-41.md)). A security fix waits out the one-day age gate unless we're exposed and it's urgent. minimatch 11.0.12 (lockfile) and tar 8.1.7 (bounded override) clear the advisories that had `main` red and Renovate's #45 to #51 blocked. Merged as #52 (`db51b20`). **Next:** the engine still waits on the-lot's dance playtest.
 
