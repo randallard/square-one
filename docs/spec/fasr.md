@@ -88,6 +88,10 @@ Promenade Home from the end of it. Partners alone aren't enough: out of sequence
 It's true at home, and on the circle after a true Allemande, as well as from the setups that need no Allemande. `toAllemande` doesn't
 count it, and never goes through a Grand: finishing and starting again from home isn't on the way to an Allemande.
 
+## Towards either
+
+`towardsGrand(set, most, may)`: every call that's one nearer to a true Allemande or a true Grand, whichever's nearer, each with the fewest that follow. `[]` when there's only the finish left.
+
 ## What's checked
 
 Over all 15,936 positions the calls reach:
