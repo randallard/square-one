@@ -35,7 +35,7 @@ CALLERLAB's program documents use arrangement numbers and don't define sequence 
   has a 0, with the boys in the center.
 - **`number` is null where CALLERLAB has none:** the grand circle (`alternating`), left-hand columns, and anything but 0 and 1/2 in lines
   facing out and left-hand two-faced lines and waves. Their 0 and 1/2 are in its Standard Applications (a left-hand wave's 0 is
-  girls on the ends). Squares only have 0 and 1/2; with two couples normal and two not they're `heads-normal` or `heads-half-sashayed`, or
+  girls on the ends). Squares only have 0 and 1/2; with two boys and two girls together they're `boys-at-heads` or `girls-at-heads`, and with two couples normal and two not `heads-normal` or `heads-half-sashayed`, or
   `out-facers-…` in an inverted square.
 
 ## Sequence
@@ -50,7 +50,7 @@ One for each boy: the girl he's **with**, and who she is to him. His corner is o
 |---|---|
 | Lines, two-faced lines, waves | the one beside him in his half of the line; in a wave, his mini-wave |
 | Eight Chain Thru | who he faces |
-| Trade By, Double Pass Thru, Completed Double Pass Thru, squares | beside him in his couple |
+| Trade By, Double Pass Thru, Completed Double Pass Thru, squares | beside him in his couple; in a square with two boys together, the girl next round the corner from him |
 | Columns | who he has by the hand, across the column |
 | Tags | outside, beside him in his couple; in the wave, the one in his half of it. With all boys or all girls in the wave, the one in his lane that an Extend goes to |
 | Grand circle | who he faces |
@@ -87,7 +87,7 @@ count it, and never goes through a Grand: finishing and starting again from home
 
 ## What's checked
 
-Over all 13,376 positions the calls reach:
+Over all 13,888 positions the calls reach:
 
 - `fasr` reads every one, and its arrangement and number agree with all8's diagrams, transcribed separately in the test. So do the ones no call reaches yet.
 - Every true Allemande, then the Grand and Promenade, is home; and the boys and girls were both in sequence.

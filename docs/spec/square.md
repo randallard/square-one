@@ -50,6 +50,15 @@ fewest calls that get everybody home.
 | Box the Gnat | a boy facing a girl |  |
 | Half Sashay, Rollaway | couples | normal couples. They end the same |
 | U-Turn Back | anywhere but the circle | anybody, if it leaves a formation we name |
+| Courtesy Turn, Wheel Around | couples facing out; Wheel Around the centers of a Double Pass Thru too | normal couples |
+| Ladies Chain, Flutterwheel, Reverse Flutterwheel | heads or sides, facing lines; Ladies Chain an Eight Chain Thru and centers too | normal couples. `girls` from home is Four Ladies Chain |
+| Sweep a Quarter | straight after a Flutterwheel, Reverse Flutterwheel, Wheel and Deal or another Sweep; the centers after a Ferris Wheel | see below |
+| Chain Down the Line | right-hand two-faced lines, left-hand waves | girls in the center |
+| Circle to a Line | Eight Chain Thru | normal couples |
+| First Couple Go Left, Next Couple Go Right (`way` for the other) | Completed Double Pass Thru | normal couples |
+| Cloverleaf | Completed Double Pass Thru; whoever's facing out of an inverted square or a Trade By | four go behind the ones who stood still, who move up; out of a Trade By they go to the empty sides, and the centers back to theirs |
+| Separate, around 1 or 2 (`count`) | whoever's facing out of an inverted square; the outsides of a Trade By, around 1 | to a line, or `into: "middle"` for normal couples in an inverted square |
+| Split Two | the centers of an Eight Chain Thru | |
 | Bend the Line | two-faced lines, lines facing out | normal couples only from lines facing out |
 | Wheel and Deal | right-hand two-faced lines | normal couples |
 | Circulate: Boys, Girls | waves, two-faced lines | all four on the ends or all four in the centers (`"0"`, `"1/2"`) |
@@ -76,10 +85,15 @@ fewest calls that get everybody home.
 A step can say what the others do meanwhile, in `also`: a list of parts, each with its figure, hand, pairs and `alone`. They share the step's beats, and nobody is
 in two parts. Whoever the call's name is about is in the step itself: the centers passing in a Trade By, with the outsides' trade in `also`.
 
+## A call that goes on from the last
+
+Sweep a Quarter circles the way the call before it was turning, and is improper after one that wasn't. Nothing in a set says which, so `dance` puts who can sweep, and
+which way, in `sweeps` on what it returns, and `callsNow(set, last)` offers it when it's given that. Without `last` it's never there, so no way home uses it.
+
 ## What's checked
 
-From home these calls reach 13,376 different positions. The tests go through every one: each has something to call next, none is more
-than nine calls from home, a call for everybody ends where [standard-applications.md](standard-applications.md) says, and every
+From home these calls reach 13,888 different positions. The tests go through every one: each has something to call next, none is more
+than eight calls from home, a call for everybody ends where [standard-applications.md](standard-applications.md) says, and every
 Circulate keeps the formation. Random walks check that nobody shares a spot and that each step carries on from the last.
 
 How to read a set's formation, arrangement, sequence and relationship, and how far it is to an Allemande Left, is in [fasr.md](fasr.md).

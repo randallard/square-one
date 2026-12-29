@@ -22,6 +22,8 @@ export type ArrangementId =
   | "girls-lead-alternating" | "boys-lead-alternating" | "girls-in-front" | "boys-in-front"
   // Squares with two couples normal and two not.
   | "heads-normal" | "heads-half-sashayed"
+  // And with two boys together, two girls next to them.
+  | "boys-at-heads" | "girls-at-heads"
   // Tags with boys and girls in the wave: who's on its ends, and how the couples outside stand.
   | "wave-boys-on-ends-outsides-normal" | "wave-boys-on-ends-outsides-half-sashayed" | "wave-girls-on-ends-outsides-normal" | "wave-girls-on-ends-outsides-half-sashayed"
   | "alternating";
@@ -104,9 +106,9 @@ function arrangementOf(set: SquareSet, formation: Readable): ArrangementId | nul
   const couples = [left, "normal-couples", "half-sashayed-couples"] as const;
   switch (formation) {
     case "squared-set": case "out-facing-square":
-      return whose(couples, [(key) => left(key) === (Math.abs(set[key].y) === 3), "heads-normal", "heads-half-sashayed"]);
+      return whose(couples, [(key) => left(key) === (Math.abs(set[key].y) === 3), "heads-normal", "heads-half-sashayed"], [(key) => Math.abs(set[key].y) === 3, "boys-at-heads", "girls-at-heads"]);
     case "inverted-square":
-      return whose(couples, [(key) => left(key) === out(key), "out-facers-normal", "out-facers-half-sashayed"]);
+      return whose(couples, [(key) => left(key) === out(key), "out-facers-normal", "out-facers-half-sashayed"], [out, "boys-facing-out", "girls-facing-out"]);
     case "eight-chain-thru": case "trade-by": case "double-pass-thru": case "completed-double-pass-thru":
       return whose(couples, [end, "boys-outside", "girls-outside"], [(key) => left(key) === end(key), "outsides-normal", "outsides-half-sashayed"]);
     case "facing-lines": case "lines-facing-out":
@@ -149,7 +151,12 @@ function girlWith(set: SquareSet, boy: SquareDancer, formation: Readable): Squar
     const angle = (key: SquareDancer) => (Math.atan2(set[key].y, set[key].x) - Math.atan2(set[boy].y, set[boy].x) + 4 * Math.PI) % (2 * Math.PI);
     return DANCERS.filter((key) => !isBoy(key)).sort((a, b) => angle(a) - angle(b))[0] ?? null;
   }
-  if (formation === "squared-set" || formation === "inverted-square" || formation === "out-facing-square") return besideOf(set, boy);
+  if (formation === "squared-set" || formation === "inverted-square" || formation === "out-facing-square") {
+    const beside = besideOf(set, boy);
+    if (beside === null || !isBoy(beside)) return beside;
+    const { x, y } = set[boy];
+    return DANCERS.find((key) => set[key].x === Math.sign(x) * Math.abs(y) && set[key].y === Math.sign(y) * Math.abs(x)) ?? null;
+  }
   if (formation.endsWith("quarter-tag")) {
     const side = formation.startsWith("lh-") ? -1 : 1;
     // Beside him in a couple, or the one he has in his half of the wave; or, if everybody in the wave's the same, between the wave and the couple in its lane.

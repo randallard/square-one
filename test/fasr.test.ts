@@ -177,10 +177,11 @@ describe("🧪 FASR, and how far it is to an Allemande Left (2026-12-28)", () =>
     }
   });
 
-  it("reads a square with two couples normal and two half-sashayed", () => {
+  it("reads a square with two couples normal and two half-sashayed, or two boys and two girls together", () => {
     const found = new Set([...REACHED.values()].flatMap(({ set }) => { const read = fasr(set); return read !== null && read.number === null && /square/.test(read.formation) ? [`${read.formation} ${read.arrangement}`] : []; }));
     expect([...found].sort()).toEqual([
-      "inverted-square out-facers-half-sashayed", "inverted-square out-facers-normal", "out-facing-square heads-half-sashayed", "out-facing-square heads-normal", "squared-set heads-half-sashayed", "squared-set heads-normal",
+      "inverted-square boys-facing-out", "inverted-square girls-facing-out", "inverted-square out-facers-half-sashayed", "inverted-square out-facers-normal", "out-facing-square boys-at-heads", "out-facing-square girls-at-heads", "out-facing-square heads-half-sashayed", "out-facing-square heads-normal",
+      "squared-set boys-at-heads", "squared-set girls-at-heads", "squared-set heads-half-sashayed", "squared-set heads-normal",
     ]);
   });
 
@@ -272,7 +273,7 @@ describe("🧪 FASR, and how far it is to an Allemande Left (2026-12-28)", () =>
       expect(way?.length).toBe(TO_ALLEMANDE.get(at));
       expect(isAllemande(go(set, ...(way ?? []).map((d) => d.call)))).toBe(true);
     }
-  });
+  }, 30_000);
 
   it("is none when it can be called now, home included, and leaves out what it's told to", () => {
     expect(toAllemande(SQUARED_SET)).toEqual([]);

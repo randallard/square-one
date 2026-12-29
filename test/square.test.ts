@@ -436,10 +436,110 @@ describe("🧪 the square of eight (2026-12-28)", () => {
     expect(from && step?.[0]?.pairs.flat().every((k) => isCenter(from.set, k))).toBe(true);
   });
 
+  it("a Flutterwheel is a Right and Left Thru and a Ladies Chain, a Reverse Flutterwheel is a Ladies Chain, and a Split Two is a Pass Thru", () => {
+    const after = (set: SquareSet, ...calls: readonly SquareCall[]) => calls.reduce<SquareSet | null>((now, call) => now && (dance(now, call)?.after ?? null), set);
+    const same: Readonly<Record<string, readonly SquareCall["call"][]>> = {
+      "flutterwheel": ["right-and-left-thru", "ladies-chain"], "reverse-flutterwheel": ["ladies-chain"], "wheel-around": ["reverse-wheel-around"],
+    };
+    const seen = new Map<string, number>();
+    for (const { set, now } of REACHED.values()) for (const { call, after: to } of now) {
+      const other = call.call === "split-two" ? after(set, all("pass-thru")) : same[call.call] && after(set, ...(same[call.call] ?? []).map((id) => ({ call: id, who: call.who })));
+      if (other === undefined) continue;
+      if (other === null || keyOf(other) !== keyOf(to)) expect.fail(`${call.who} ${call.call} from ${keyOf(set)}`);
+      seen.set(call.call, (seen.get(call.call) ?? 0) + 1);
+    }
+    expect([...seen.keys()].sort()).toEqual(["flutterwheel", "reverse-flutterwheel", "split-two", "wheel-around"]);
+  });
+
+  /** A line facing in, read from its left. */
+  const lineOf = (set: SquareSet, key: SquareDancer): string => {
+    const { x, y, facing } = set[key];
+    const rad = (facing * Math.PI) / 180;
+    const [lx, ly] = [-Math.round(Math.sin(rad)), Math.round(Math.cos(rad))];
+    return DANCERS.filter((k) => set[k].facing % 360 === facing % 360 && (set[k].x - x) * ly === (set[k].y - y) * lx).sort((a, b) => (set[b].x - set[a].x) * lx + (set[b].y - set[a].y) * ly).join(" ");
+  };
+  // These five are worked through by hand from the definitions.
+  it("Heads Lead Right and Circle to a Line puts couples 1 and 2 in one line, him on the left end", () => {
+    const danced = go(heads("lead-right"), all("circle-to-a-line"));
+    expect(formations(danced)).toEqual(["eight-chain-thru", "facing-lines"]);
+    expect([lineOf(end(danced), "1b"), lineOf(end(danced), "3b")]).toEqual(["1b 1g 2b 2g", "3b 3g 4b 4g"]);
+    expect(danced.at(-1)?.beats).toBe(8);
+  });
+
+  it("Heads Pass Thru and Separate: round one they squeeze in, round two they hook on, or either way they come into the middle", () => {
+    const from = (count: 1 | 2, into?: "middle") => { const danced = go(heads("pass-thru"), { call: "separate", who: "heads", count, ...(into === undefined ? {} : { into }) }); return [danced.at(-1)?.formation, danced.at(-1)?.beats, lineOf(end(danced), "4b"), lineOf(end(danced), "1b")]; };
+    expect(from(1)).toEqual(["facing-lines", 6, "4b 1b 3g 4g", "4b 1b 3g 4g"]);
+    expect(from(2)).toEqual(["facing-lines", 8, "3g 4b 4g 1b", "3g 4b 4g 1b"]);
+    expect(from(1, "middle")).toEqual(["double-pass-thru", 6, "4b 4g", "1b 3g"]);
+    expect(from(2, "middle")).toEqual(["squared-set", 10, "4b 4g", "1b 1g"]);
+  });
+
+  it("Heads Square Thru, Split Two and Separate Around One is lines with the ones who separated on the ends", () => {
+    const danced = go(heads("square-thru"), { call: "split-two", who: "centers" }, { call: "separate", who: "outsides", count: 1 });
+    expect(formations(danced)).toEqual(["eight-chain-thru", "trade-by", "facing-lines"]);
+    expect(lineOf(end(danced), "4b")).toBe("3g 4b 4g 1b");
+  });
+
+  it("Chain Down the Line gives each boy the girl from the other end's middle, facing the other couple", () => {
+    // From here, that's everybody's corner: who each boy faced before the Swing Thru.
+    const danced = go(heads("square-thru"), all("swing-thru"), { call: "run", who: "boys" }, all("chain-down-the-line"));
+    expect(danced.at(-1)?.formation).toBe("facing-lines");
+    expect(fasr(end(danced))?.arrangement).toBe("normal-couples");
+    expect(fasr(end(danced))?.relationship.map((r) => r.is)).toEqual(["corner", "corner", "corner", "corner"]);
+  });
+
+  it("a Double Pass Thru, First Couple Left, Next Right keeps the two couples who set off together in one line, and the first is on their left", () => {
+    const danced = (way: "left" | "right") => go(heads("star-thru"), all("double-pass-thru"), { call: "first-couple-go-left", who: "all", way });
+    const [left, right] = [end(danced("left")), end(danced("right"))];
+    const before = end(danced("left").slice(0, 2));
+    const first = DANCERS.filter((k) => !isCenter(before, k));
+    for (const set of [left, right]) for (const k of DANCERS) expect(lineOf(set, k).split(" ").sort()).toEqual(DANCERS.filter((o) => before[o].facing === before[k].facing).sort());
+    // Facing back, what was their left is their right.
+    for (const k of first) { expect(lineOf(left, k).split(" ").indexOf(k)).toBeGreaterThan(1); expect(lineOf(right, k).split(" ").indexOf(k)).toBeLessThan(2); }
+  });
+
+  it("a Cloverleaf brings the leaders in to the center, each beside somebody from the other end", () => {
+    let seen = 0;
+    for (const { set, now } of REACHED.values()) for (const { call, after } of now) if (call.call === "cloverleaf" && call.who === "all") {
+      seen++;
+      for (const k of DANCERS) {
+        const beside = DANCERS.find((o) => o !== k && after[o].facing % 360 === after[k].facing % 360 && isCenter(after, o) === isCenter(after, k));
+        if (isCenter(after, k) === isCenter(set, k) || beside === undefined || (set[beside].facing - set[k].facing) % 360 === 0) expect.fail(`${k} in ${keyOf(set)}`);
+      }
+    }
+    expect(seen).toBe(768);
+    // By the outsides of a Trade By, it's the empty sides they come in to.
+    expect(formations(go(heads("square-thru"), all("pass-thru"), { call: "cloverleaf", who: "outsides" })).at(-1)).toBe("squared-set");
+  });
+
+  it("Four Ladies Chain gives every boy his opposite, and twice is home", () => {
+    const chain = { call: "ladies-chain", who: "girls" } as const;
+    expect(fasr(end(go(chain)))?.relationship.map((r) => r.is)).toEqual(["opposite", "opposite", "opposite", "opposite"]);
+    expect(isHome(end(go(chain, chain)))).toBe(true);
+  });
+
+  it("Sweep a Quarter is only there straight after a call that's still turning, the way it was turning", () => {
+    const sweepsAfter = (...calls: readonly SquareCall[]) => { const last = go(...calls).at(-1); return last === undefined ? [] : callsNow(last.after, last).filter((d) => d.call.call === "sweep-a-quarter").map((d) => [d.call.who, d.call.way, d.formation, d.beats]); };
+    expect(sweepsAfter(heads("flutterwheel"))).toEqual([["heads", "left", "double-pass-thru", 2]]);
+    expect(sweepsAfter(heads("reverse-flutterwheel"))).toEqual([["heads", "right", "double-pass-thru", 2]]);
+    expect(sweepsAfter(heads("ladies-chain"))).toEqual([]);
+    const wheel = [heads("square-thru"), all("swing-thru"), { call: "run", who: "boys" }] as const;
+    expect(sweepsAfter(...wheel, all("wheel-and-deal"))).toEqual([["all", "left", "facing-lines", 2]]);
+    expect(sweepsAfter(...wheel, all("ferris-wheel"))).toEqual([["centers", "left", "squared-set", 4]]);
+    // Two are half round, which for facing couples is a Right and Left Thru.
+    for (const way of ["left", "right"] as const) {
+      const sweep = { call: "sweep-a-quarter", who: "all", way } as const;
+      const lines = [heads("lead-right"), all("circle-to-a-line")] as const;
+      expect(keyOf(end(go(...lines, sweep, sweep)))).toBe(keyOf(end(go(...lines, all("right-and-left-thru")))));
+    }
+    expect(callsNow(SQUARED_SET).some((d) => d.call.call === "sweep-a-quarter")).toBe(false);
+    expect(dance(SQUARED_SET, heads("sweep-a-quarter"))).toBeNull();
+  });
+
   it("there's always something to call next, and always a way home, from every position there is", () => {
-    expect(REACHED.size).toBe(13_376);
+    expect(REACHED.size).toBe(13_888);
     expect(FROM_HOME.size).toBe(REACHED.size);
-    expect(Math.max(...FROM_HOME.values())).toBe(9);
+    expect(Math.max(...FROM_HOME.values())).toBe(8);
     for (const { now } of REACHED.values()) if (now.length === 0) expect.fail("a dead end");
   });
 
@@ -452,7 +552,7 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       for (const danced of way ?? []) now = dance(now, danced.call)?.after ?? now;
       expect(isHome(now)).toBe(true);
     }
-  });
+  }, 30_000);
 
   it("finds a way home without the calls it's told to leave out", () => {
     const from = end(go(heads("square-thru"), all("ocean-wave")));
