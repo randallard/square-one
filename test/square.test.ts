@@ -303,7 +303,7 @@ describe("🧪 the square of eight (2026-12-28)", () => {
   it("there's always something to call next, and always a way home, from every position there is", () => {
     expect(REACHED.size).toBe(3648);
     expect(FROM_HOME.size).toBe(REACHED.size);
-    expect(Math.max(...FROM_HOME.values())).toBe(9);
+    expect(Math.max(...FROM_HOME.values())).toBe(8);
     for (const { now } of REACHED.values()) if (now.length === 0) expect.fail("a dead end");
   });
 

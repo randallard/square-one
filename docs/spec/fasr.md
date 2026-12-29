@@ -71,12 +71,21 @@ original corner unless the caller tells them otherwise.
 `toAllemande(set, most, may)` is the fewest calls until then, without counting the Allemande and the Grand. `[]` is now, and home counts. It
 uses `wayHome`'s search, with one more saving: it doesn't matter which couple is called number 1.
 
+## Ready for a Right and Left Grand
+
+`isGrand(set)`: Right and Left Grand can be called now, everybody's first hand is their own partner's, and the couples are in order, so that they can
+Promenade Home from the end of it. Partners alone aren't enough: out of sequence, the Grand can be danced and nobody gets home.
+
+It's true at home, and on the circle after a true Allemande, as well as from the setups that need no Allemande. `toAllemande` doesn't
+count it, and never goes through a Grand: finishing and starting again from home isn't on the way to an Allemande.
+
 ## What's checked
 
 Over all 3,648 positions the calls reach:
 
 - `fasr` reads every one, and its arrangement and number agree with all8's diagrams, transcribed separately in the test. So do the ones no call reaches yet.
 - Every true Allemande, then the Grand and Promenade, is home; and the boys and girls were both in sequence.
-- There's always a way to one, seven calls at most. That `toAllemande` finds the shortest is checked on one in 37.
+- Every true Grand, then the Promenade, is home, from each start the charts have.
+- There's always a way to an Allemande, seven calls at most. That `toAllemande` finds the shortest is checked on one in 37.
 
-Seventeen of all8's named setups (`B1c`, `L4r`, `W2p`…) read as he names them, and five get-outs he lists end where an Allemande can be called.
+Nineteen of all8's named setups (`B1c`, `L4r`, `W2p`…) read as he names them, and five get-outs he lists end where an Allemande can be called.

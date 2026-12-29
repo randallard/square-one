@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { fasr, relationOf, type ArrangementId } from "../src/fasr.js";
 import type { FormationId } from "../src/formations.js";
 import {
-  AT_LEAST_TO_ALLEMANDE, DANCERS, SQUARED_SET, callsNow, dance, formationOf, isAllemande, isHome, toAllemande, type Danced, type Placement, type SquareCall, type SquareDancer, type SquareSet,
+  AT_LEAST_TO_ALLEMANDE, DANCERS, SQUARED_SET, callsNow, dance, formationOf, isAllemande, isGrand, isHome, toAllemande, type Danced, type Placement, type SquareCall, type SquareDancer, type SquareSet,
 } from "../src/square.js";
 import { REACHED, callsTo, keyOf } from "./reached.js";
 
-const TO_ALLEMANDE = callsTo(isAllemande);
+const TO_ALLEMANDE = callsTo(isAllemande, (danced) => danced.call.call !== "right-and-left-grand");
 const WAY = { ">": 0, "^": 90, "<": 180, v: 270 } as const;
 const isWay = (c: string): c is keyof typeof WAY => c in WAY;
 const wayOf = (c: string): number => { if (!isWay(c)) throw new Error(`which way is ${c}?`); return WAY[c]; };
@@ -34,6 +34,8 @@ const SETUPS = {
   "5L2p": drawn(["4g >", "1b <"], ["4b >", "1g <"], ["3g >", "2b <"], ["3b >", "2g <"]),
   W1p: drawn(["3b >", "2b >"], ["3g <", "2g <"], ["4g >", "1g >"], ["4b <", "1b <"]),
   W2p: drawn(["4b >", "1b >"], ["4g <", "1g <"], ["3g >", "2g >"], ["3b <", "2b <"]),
+  "5W1p": drawn(["3g >", "2g >"], ["3b <", "2b <"], ["4b >", "1b >"], ["4g <", "1g <"]),
+  "5W2p": drawn(["4g >", "1g >"], ["4b <", "1b <"], ["3b >", "2b >"], ["3g <", "2g <"]),
   F1p: drawn(["3b >", "2b >"], ["3g >", "2g >"], ["4g <", "1g <"], ["4b <", "1b <"]),
   P1c: drawn(["3g v", "3b v"], ["4g v", "2b v"], ["4b ^", "2g ^"], ["1b ^", "1g ^"]),
   P2r: drawn(["3g v", "3b v"], ["2g v", "4b v"], ["2b ^", "4g ^"], ["1b ^", "1g ^"]),
@@ -177,6 +179,42 @@ describe("🧪 FASR, and how far it is to an Allemande Left (2026-12-28)", () =>
       if (fasr(grand)?.relationship.some((r) => r.is !== "partner") !== false) expect.fail(keyOf(set));
     }
     expect([...from].sort()).toEqual(["eight-chain-thru", "lh-parallel-waves", "lines-facing-out", "squared-set", "trade-by"]);
+  });
+
+  it("Right and Left Grand is there straight away where all8 has it: sashayed waves in order, and Girls Run from a Touch a Quarter", () => {
+    expect(isGrand(SETUPS["5W1p"])).toBe(true);
+    expect(isGrand(go(SETUPS.L1p, all("touch-a-quarter"), { call: "run", who: "girls" }))).toBe(true);
+    // Partners, but the couples are out of order: it can be danced, and there's no promenading home from it.
+    expect(dance(SETUPS["5W2p"], all("right-and-left-grand"))).not.toBeNull();
+    expect(isGrand(SETUPS["5W2p"])).toBe(false);
+    // Somebody else's partner; and no Grand at all from a wave with the boys on the ends.
+    expect(isGrand(SETUPS.B1c)).toBe(false);
+    expect(dance(SETUPS.W1p, all("right-and-left-grand"))).toBeNull();
+    const ready = go(SQUARED_SET, { call: "square-thru", who: "heads" }, all("swing-thru"), { call: "trade", who: "centers" }, { call: "circulate", who: "centers" });
+    expect(isGrand(ready)).toBe(true);
+    expect(toAllemande(ready)?.length).toBe(3);
+  });
+
+  it("a true Grand and Promenade is home, from every start the charts have, by the right hand they have or the partner they face or stand beside", () => {
+    const from = new Map<string, number>();
+    for (const { set, now } of REACHED.values()) {
+      const formation = formationOf(set) ?? "";
+      const grand = now.find((d: Danced) => d.call.call === "right-and-left-grand");
+      if (isGrand(set)) {
+        from.set(formation, (from.get(formation) ?? 0) + 1);
+        const read = fasr(set);
+        if (!isHome(go(set, all("right-and-left-grand"), all("promenade"))) || read?.sequence.boys !== true || !read.sequence.girls) expect.fail(keyOf(set));
+      }
+      if (grand === undefined || formation === "squared-set" || formation === "rlg-circle") continue;
+      if (grand.beats !== 10 || grand.steps.map((s) => s.hand).join() !== "right,left,right,left") expect.fail(keyOf(set));
+      for (const [a, b] of grand.steps[0]?.pairs ?? []) {
+        const near = Math.abs(set[a].x - set[b].x) + Math.abs(set[a].y - set[b].y) === 2;
+        const turned = Math.abs(set[a].facing - set[b].facing) % 360 === 180;
+        const facing = formation === "eight-chain-thru" || formation === "rh-parallel-waves" || (formation === "trade-by" && isCenter(set, a));
+        if (!near || turned !== facing) expect.fail(`${a} and ${b} in ${keyOf(set)}`);
+      }
+    }
+    expect(Object.fromEntries([...from].sort())).toEqual({ "eight-chain-thru": 8, "lines-facing-out": 8, "rh-parallel-waves": 8, "rlg-circle": 4, "squared-set": 4, "trade-by": 8 });
   });
 
   it("from a Trade By the centers turn who they face and the outsides the one beside them; in a left-hand wave, the hand they have", () => {
