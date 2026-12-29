@@ -11,9 +11,9 @@ distances on the grid. The eight spots of a squared set are also the eight place
 
 ## Formations
 
-`formationOf(set)` recognises sixteen: squared set, inverted square, out-facing square, Eight Chain Thru, Trade By, Double Pass Thru,
-Completed Double Pass Thru, facing lines, lines facing out, parallel waves, two-faced lines and columns (each right- or left-handed), and the Right and Left Grand circle, whichever way round they are and
-whoever is where. Anything else is `null`, and a call that would end there isn't danced. Tags, tidal waves and boxes come next.
+`formationOf(set)` recognises twenty: squared set, inverted square, out-facing square, Eight Chain Thru, Trade By, Double Pass Thru,
+Completed Double Pass Thru, facing lines, lines facing out, parallel waves, two-faced lines and columns (each right- or left-handed), 1/4 and 3/4 tags (each by either hand), and the Right and Left Grand circle, whichever way round they are and
+whoever is where. Anything else is `null`, and a call that would end there isn't danced. Tidal waves and boxes come next.
 
 ## Calls
 
@@ -30,11 +30,13 @@ fewest calls that get everybody home.
 | Partner Trade, California Twirl | couples | the twirl needs him on the left |
 | Allemande Left | squared set, Eight Chain Thru, Trade By, lines facing out, left-hand waves with the girls on the ends | normal couples. From a Trade By the centers turn who they face and the outsides the one beside them; from a wave, who they have by the left hand |
 | Right and Left Grand | the circle, or home; half-sashayed couples in an Eight Chain Thru, Trade By or lines facing out; right-hand waves with the boys in the center | with who they face, or the one beside them if they face nobody, or who they have by the right. From home they face their partner first |
-| Step to a Wave | Eight Chain Thru | right hands; each lane makes room for two side by side |
+| Step to a Wave | Eight Chain Thru; the centers of a Double Pass Thru or Trade By | right hands; each lane makes room for two side by side. The centers make one wave across the set, a 1/4 or 3/4 tag |
 | Touch a Quarter | Eight Chain Thru, facing lines | to parallel waves, and to columns |
-| Swing Thru | right-hand waves, Eight Chain Thru | from facing couples they step to a wave first (Facing Couples Rule) |
+| Swing Thru | right-hand waves, Eight Chain Thru; the centers of a right-hand tag, Double Pass Thru or Trade By | from facing couples they step to a wave first (Facing Couples Rule) |
 | Run (boys or girls) | waves, two-faced lines, columns | round the one beside them in their own half |
-| Trade (boys, girls or centers) | waves, two-faced lines | only two next to each other in the middle, by the hand they have |
+| Trade (boys, girls or centers) | waves, two-faced lines, tags | only two next to each other in the middle, by the hand they have |
+| Extend | Double Pass Thru, 1/4 tags, waves, 3/4 tags | on to the next of these, and out of the last to a Completed Double Pass Thru |
+| Double Pass Thru | Double Pass Thru, right-hand 1/4 tag | three passes: the centers, everybody, the other four |
 | Bend the Line | two-faced lines, lines facing out | normal couples only from lines facing out |
 | Wheel and Deal | right-hand two-faced lines | normal couples |
 | Circulate: Boys, Girls | waves, two-faced lines | all four on the ends or all four in the centers (`"0"`, `"1/2"`) |
@@ -48,15 +50,17 @@ fewest calls that get everybody home.
   Its step has no pairs: `alone` says who moves by themselves. Couples Circulate has its couples in `pairs`, the one on the left first.
 - **The Ocean Wave Rule** is only used for Right and Left Thru, the only call the charts list by it from parallel waves. Pass Thru and
   Square Thru from a wave aren't standard, and aren't danced.
-- **Squared Set Convention:** heads or sides who don't finish facing the couples who stood still go back to the squared set spots.
+- **Squared Set Convention:** heads or sides who don't finish facing the couples who stood still go back to the squared set spots. So do the
+  centers of a Double Pass Thru or a Trade By who finish facing across the set, as after a Square Thru 4 or a Star Thru: the empty spots are theirs.
+  CALLERLAB's call leaves them in the middle; backing out is ours.
 - **Heads are whoever stands where couples 1 and 3 do**, not a dancer's number: after a corner progression a girl is in another couple.
-- **Two the charts don't list** are offered as standard: a Grand from home ("face your partner"), and the couples facing in on an
+- **Three the charts don't list** are offered as standard: Extend from any 3/4 tag, not only when it leaves normal couples, because some of the others lead nowhere else; a Grand from home ("face your partner"), and the couples facing in on an
   inverted square doing what they could from a squared set.
 - `dance` also does calls that can be danced but aren't standard, such as Centers Partner Trade from an Eight Chain Thru, for whoever asks by name.
 
 ## What's checked
 
-From home these calls reach 3,648 different positions. The tests go through every one: each has something to call next, none is more
+From home these calls reach 6,464 different positions. The tests go through every one: each has something to call next, none is more
 than eight calls from home, a call for everybody ends where [standard-applications.md](standard-applications.md) says, and every
 Circulate keeps the formation. Random walks check that nobody shares a spot and that each step carries on from the last.
 

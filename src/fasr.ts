@@ -20,6 +20,10 @@ export type ArrangementId =
   | "boys-facing-out" | "girls-facing-out" | "out-facers-normal" | "out-facers-half-sashayed" | "out-facing-ends-boys" | "out-facing-ends-girls"
   // Columns, from the front.
   | "girls-lead-alternating" | "boys-lead-alternating" | "girls-in-front" | "boys-in-front"
+  // Squares with two couples normal and two not.
+  | "heads-normal" | "heads-half-sashayed"
+  // Tags with boys and girls in the wave: who's on its ends, and how the couples outside stand.
+  | "wave-boys-on-ends-outsides-normal" | "wave-boys-on-ends-outsides-half-sashayed" | "wave-girls-on-ends-outsides-normal" | "wave-girls-on-ends-outsides-half-sashayed"
   | "alternating";
 /** CALLERLAB's number for the arrangement. */
 export type ArrangementNumber = "0" | "1/2" | "1" | "2" | "3" | "4";
@@ -45,6 +49,10 @@ export interface Fasr {
 type Numbers = Readonly<Partial<Record<ArrangementId, ArrangementNumber>>>;
 const COUPLES: Numbers = { "normal-couples": "0", "half-sashayed-couples": "1/2" };
 const TWO_BY_TWO: Numbers = { ...COUPLES, "boys-outside": "1", "girls-outside": "2", "outsides-normal": "3", "outsides-half-sashayed": "4" };
+/** From what the charts say about each: Recycle's "0" or "4" have a BGGB wave, Spin the Top's "1/2" and "3" a GBBG, and a Trade By's "0" and "3" normal couples outside. */
+const TAG: Numbers = {
+  "wave-boys-on-ends-outsides-normal": "0", "wave-girls-on-ends-outsides-half-sashayed": "1/2", "wave-girls-on-ends-outsides-normal": "3", "wave-boys-on-ends-outsides-half-sashayed": "4",
+};
 /** The formations a FASR can be read in, and the numbers CALLERLAB gives their arrangements. */
 const NUMBERED = {
   "squared-set": COUPLES, "inverted-square": COUPLES, "out-facing-square": COUPLES,
@@ -57,6 +65,9 @@ const NUMBERED = {
   "lh-parallel-waves": { "girls-on-ends": "0", "boys-on-ends": "1/2" },
   "rh-columns": { "girls-lead-alternating": "0", "boys-lead-alternating": "1/2", "girls-in-front": "1", "boys-in-front": "2", "boys-on-ends": "3", "girls-on-ends": "4" },
   "lh-columns": {},
+  "rh-quarter-tag": TAG, "rh-three-quarter-tag": TAG,
+  // The chart's "0" for a left-hand one has the boys in the center of the wave.
+  "lh-quarter-tag": { "wave-girls-on-ends-outsides-normal": "0" }, "lh-three-quarter-tag": {},
   "rlg-circle": {},
 } as const satisfies Partial<Record<FormationId, Numbers>>;
 type Readable = keyof typeof NUMBERED;
@@ -92,8 +103,10 @@ function arrangementOf(set: SquareSet, formation: Readable): ArrangementId | nul
   const left = (key: SquareDancer) => { const other = besideOf(set, key); return other !== null && onLeftOf(set, key, other); };
   const couples = [left, "normal-couples", "half-sashayed-couples"] as const;
   switch (formation) {
-    case "squared-set": case "inverted-square": case "out-facing-square":
-      return whose(couples);
+    case "squared-set": case "out-facing-square":
+      return whose(couples, [(key) => left(key) === (Math.abs(set[key].y) === 3), "heads-normal", "heads-half-sashayed"]);
+    case "inverted-square":
+      return whose(couples, [(key) => left(key) === out(key), "out-facers-normal", "out-facers-half-sashayed"]);
     case "eight-chain-thru": case "trade-by": case "double-pass-thru": case "completed-double-pass-thru":
       return whose(couples, [end, "boys-outside", "girls-outside"], [(key) => left(key) === end(key), "outsides-normal", "outsides-half-sashayed"]);
     case "facing-lines": case "lines-facing-out":
@@ -106,9 +119,26 @@ function arrangementOf(set: SquareSet, formation: Readable): ArrangementId | nul
     case "rh-columns": case "lh-columns":
       // First and third from the front are 3 ahead of the middle and 1 behind it.
       return whose([end, "boys-on-ends", "girls-on-ends"], [out, "boys-in-front", "girls-in-front"], [(key) => out(key) === end(key), "boys-lead-alternating", "girls-lead-alternating"]);
+    case "rh-quarter-tag": case "lh-quarter-tag": case "rh-three-quarter-tag": case "lh-three-quarter-tag": {
+      const wave = (key: SquareDancer) => inWave(set, key);
+      return whose([(key) => !wave(key), "boys-outside", "girls-outside"],
+        [(key) => (wave(key) ? end(key) : left(key)), "wave-boys-on-ends-outsides-normal", "wave-girls-on-ends-outsides-half-sashayed"],
+        [(key) => (wave(key) ? center(key) : left(key)), "wave-girls-on-ends-outsides-normal", "wave-boys-on-ends-outsides-half-sashayed"]);
+    }
     case "rlg-circle":
       return "alternating";
   }
+}
+
+/** In a tag's wave: only that is on a line through the middle. */
+const inWave = (set: SquareSet, key: SquareDancer): boolean => set[key].x === 0 || set[key].y === 0;
+/** The couple outside that a dancer in a tag's wave goes to with an Extend, or has come from: the one in their own lane, the way they face. */
+function outsideFrom(set: SquareSet, key: SquareDancer, side: 1 | -1): SquareDancer | null {
+  const { x, y, facing } = set[key];
+  const rad = (facing * Math.PI) / 180;
+  const [wx, wy] = [Math.round(Math.cos(rad)), Math.round(Math.sin(rad))];
+  const [ax, ay] = wx === 0 ? [(x + side * wy) / 2, 3 * wy] : [3 * wx, (y - side * wx) / 2];
+  return DANCERS.find((k) => set[k].x === ax && set[k].y === ay) ?? null;
 }
 
 const near = (v: number): number => Math.sign(v) * (4 - Math.abs(v));
@@ -120,6 +150,13 @@ function girlWith(set: SquareSet, boy: SquareDancer, formation: Readable): Squar
     return DANCERS.filter((key) => !isBoy(key)).sort((a, b) => angle(a) - angle(b))[0] ?? null;
   }
   if (formation === "squared-set" || formation === "inverted-square" || formation === "out-facing-square") return besideOf(set, boy);
+  if (formation.endsWith("quarter-tag")) {
+    const side = formation.startsWith("lh-") ? -1 : 1;
+    // Beside him in a couple, or the one he has in his half of the wave; or, if everybody in the wave's the same, between the wave and the couple in its lane.
+    const mate = inWave(set, boy) ? DANCERS.find((key) => inWave(set, key) && set[key].x + set[key].y === near(set[boy].x + set[boy].y)) ?? null : besideOf(set, boy);
+    if (mate === null || !isBoy(mate)) return mate;
+    return inWave(set, boy) ? outsideFrom(set, boy, side) : DANCERS.find((key) => inWave(set, key) && outsideFrom(set, key, side) === boy) ?? null;
+  }
   const { x, y } = set[boy];
   const inX = DANCERS.some((key) => Math.abs(set[key].x) === 3);
   const at = (ax: number, ay: number) => DANCERS.find((key) => set[key].x === ax && set[key].y === ay) ?? null;

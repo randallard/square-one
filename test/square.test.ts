@@ -272,6 +272,66 @@ describe("🧪 the square of eight (2026-12-28)", () => {
     for (const call of ["pass-thru", "square-thru"] as const) expect(dance(end(go(...wave)), all(call))).toBeNull();
   });
 
+  const centers = (call: SquareCall["call"]): SquareCall => ({ call, who: "centers" });
+
+  it("Centers Swing Thru from a Double Pass Thru steps to a wave first, and is a quarter tag", () => {
+    const danced = go(heads("star-thru"), centers("swing-thru")).at(-1);
+    expect(danced?.formation).toBe("rh-quarter-tag");
+    expect(danced?.steps.map((s) => [s.figure, s.hand, s.pairs.length, s.from, s.to])).toEqual([["step-to-wave", "right", 2, 0, 2], ["wave-turn", "right", 2, 2, 5], ["wave-turn", "left", 1, 5, 8]]);
+    // The same as stepping to the wave and then calling it, and the couples outside stand still.
+    expect(danced?.after).toEqual(end(go(heads("star-thru"), centers("ocean-wave"), centers("swing-thru"))));
+    const before = end(go(heads("star-thru")));
+    for (const k of DANCERS) if (!isCenter(before, k)) expect(danced?.after[k]).toEqual(before[k]);
+    // From a Trade By the couples outside face out.
+    expect(formations(go(heads("star-thru"), centers("pass-thru"), all("pass-thru"), centers("swing-thru"))).at(-1)).toBe("rh-three-quarter-tag");
+  });
+
+  it("Centers Square Thru from a Double Pass Thru: out to the empty sides after 2 or 4, to the others after 3", () => {
+    const thru = (count: 1 | 2 | 3 | 4) => go(heads("star-thru"), { ...centers("square-thru"), count }).at(-1);
+    expect([1, 2, 3, 4].map((n) => thru(n as 1 | 2 | 3 | 4)?.formation)).toEqual(["eight-chain-thru", "inverted-square", "eight-chain-thru", "inverted-square"]);
+    expect(thru(4)?.steps.at(-1)?.figure).toBe("back-out");
+    expect(thru(4)?.beats).toBe(12);
+  });
+
+  it("Extend goes on a wave at a time, from couples facing to couples facing out", () => {
+    const start = [heads("star-thru")];
+    expect(formations(go(...start, ...Array.from({ length: 4 }, () => all("extend"))))).toEqual(["double-pass-thru", "rh-quarter-tag", "rh-parallel-waves", "rh-three-quarter-tag", "completed-double-pass-thru"]);
+    // All the way is a Double Pass Thru, from the start or from the first wave.
+    const through = end(go(...start, all("double-pass-thru")));
+    expect(end(go(...start, ...Array.from({ length: 4 }, () => all("extend"))))).toEqual(through);
+    expect(end(go(...start, all("extend"), all("double-pass-thru")))).toEqual(through);
+    // By the left it's the same, from left-hand waves.
+    for (const { set, now } of REACHED.values()) for (const { call, after } of now) if (call.call === "extend" && formationOf(set) === "lh-parallel-waves") {
+      expect(formationOf(after)).toBe("lh-three-quarter-tag");
+      expect(dance(after, all("extend"))?.formation).toBe("completed-double-pass-thru");
+    }
+  });
+
+  it("only the two in the very middle of a tag's wave trade, by the left, and Boys or Girls only if that's who they are", () => {
+    const wave = end(go(heads("star-thru"), centers("ocean-wave")));
+    const [boysTrade, girlsTrade, traded] = [dance(wave, boys("trade")), dance(wave, girls("trade")), dance(wave, centers("trade"))];
+    expect([boysTrade, girlsTrade].filter((d) => d !== null).length).toBe(1);
+    expect(traded?.steps.map((s) => [s.hand, s.pairs.length])).toEqual([["left", 1]]);
+    expect((boysTrade ?? girlsTrade)?.after).toEqual(traded?.after);
+    expect(traded && dance(traded.after, centers("trade"))?.after).toEqual(wave);
+    expect(dance(wave, { call: "trade", who: "outsides" })).toBeNull();
+  });
+
+  it("offers Extend only in the arrangements the charts have, but always from the last wave", () => {
+    for (const { set, now } of REACHED.values()) {
+      const formation = formationOf(set);
+      const offered = now.some((d) => d.call.call === "extend");
+      if (formation === "rh-three-quarter-tag" || formation === "lh-three-quarter-tag" || formation === "rh-quarter-tag") { if (!offered) expect.fail(`nothing out of ${formation}`); }
+      else if (formation === "rh-parallel-waves" || formation === "lh-parallel-waves") {
+        const middle = DANCERS.filter((k) => isCenter(set, k)).map((k) => k.slice(1));
+        if (offered !== (new Set(middle).size === 1)) expect.fail(`${formation} with ${middle.join("")} in the centers`);
+      }
+    }
+    expect(dance(end(go(heads("square-thru"))), all("extend"))).toBeNull();
+    expect(dance(end(go(heads("square-thru"))), all("double-pass-thru"))).toBeNull();
+    expect(dance(end(go(heads("star-thru"))), centers("extend"))).toBeNull();
+  });
+
   it("offers only what's standard, and still dances the rest for whoever asks", () => {
     const box = end(go(heads("square-thru")));
     const trade: SquareCall = { call: "partner-trade", who: "centers" };
@@ -301,7 +361,7 @@ describe("🧪 the square of eight (2026-12-28)", () => {
   });
 
   it("there's always something to call next, and always a way home, from every position there is", () => {
-    expect(REACHED.size).toBe(3648);
+    expect(REACHED.size).toBe(6464);
     expect(FROM_HOME.size).toBe(REACHED.size);
     expect(Math.max(...FROM_HOME.values())).toBe(8);
     for (const { now } of REACHED.values()) if (now.length === 0) expect.fail("a dead end");

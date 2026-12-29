@@ -150,6 +150,40 @@ describe("🧪 FASR, and how far it is to an Allemande Left (2026-12-28)", () =>
     expect(seen.size).toBe(6 * Object.keys(ARRANGEMENTS).length);
   });
 
+  it("reads a tag by its wave and the couples outside, numbered as the charts have them", () => {
+    const seen = new Map<string, Set<string>>();
+    for (const { set } of REACHED.values()) {
+      const read = fasr(set);
+      if (read === null || !read.formation.endsWith("quarter-tag")) continue;
+      const wave = DANCERS.filter((k) => set[k].x === 0 || set[k].y === 0).sort((a, b) => set[a].x + set[a].y - set[b].x - set[b].y);
+      const letters = wave.map((k) => (k.endsWith("b") ? "B" : "G")).join("");
+      const key = `${read.formation} ${read.number ?? "-"}`;
+      seen.set(key, (seen.get(key) ?? new Set()).add(letters));
+    }
+    for (const tag of ["rh-quarter-tag", "rh-three-quarter-tag"]) {
+      expect([...(seen.get(`${tag} 0`) ?? [])], tag).toEqual(["BGGB"]);
+      expect([...(seen.get(`${tag} 1/2`) ?? [])], tag).toEqual(["GBBG"]);
+      expect([...(seen.get(`${tag} 3`) ?? [])], tag).toEqual(["GBBG"]);
+      expect([...(seen.get(`${tag} 4`) ?? [])], tag).toEqual(["BGGB"]);
+    }
+    // No call here gets all the boys into the wave yet, so they're put there: each is with the girl his lane goes to.
+    const start = go(SQUARED_SET, { call: "star-thru", who: "heads" }, { call: "ocean-wave", who: "centers" });
+    const wave = DANCERS.filter((k) => start[k].x === 0 || start[k].y === 0);
+    const spots = [...wave, ...DANCERS.filter((k) => !wave.includes(k))].map((k) => start[k]);
+    for (const [first, id] of [["b", "girls-outside"], ["g", "boys-outside"]] as const) {
+      const keys = [...DANCERS.filter((k) => k.endsWith(first)), ...DANCERS.filter((k) => !k.endsWith(first))];
+      const read = fasr(placed(new Map(keys.map((k, i): [string, Placement] => [k, spots[i] ?? start[k]]))));
+      expect([read?.arrangement, read?.number, new Set(read?.relationship.map((r) => r.girl)).size]).toEqual([id, null, 4]);
+    }
+  });
+
+  it("reads a square with two couples normal and two half-sashayed", () => {
+    const found = new Set([...REACHED.values()].flatMap(({ set }) => { const read = fasr(set); return read !== null && read.number === null && /square/.test(read.formation) ? [`${read.formation} ${read.arrangement}`] : []; }));
+    expect([...found].sort()).toEqual([
+      "inverted-square out-facers-half-sashayed", "inverted-square out-facers-normal", "out-facing-square heads-half-sashayed", "out-facing-square heads-normal", "squared-set heads-half-sashayed", "squared-set heads-normal",
+    ]);
+  });
+
   it("is null when it isn't a formation, or isn't the same turned half round", () => {
     expect(fasr({ ...SQUARED_SET, "1b": { x: 0, y: 0, facing: 0 } })).toBeNull();
     expect(fasr({ ...SQUARED_SET, "1b": SQUARED_SET["1g"], "1g": SQUARED_SET["1b"] })).toBeNull();
