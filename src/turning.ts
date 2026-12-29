@@ -106,8 +106,8 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     }
     case "trade": {
       // To each other and past, right shoulders.
-      // The hands between them swing back to start a Partner Trade, and are let go of. In a Twirl they're the arch.
-      const hands = [use(across > 0 ? "left" : "right", "partner", danced.call.call === "california-twirl" ? "end" : "early")];
+      // The hands between them swing back to start a Partner Trade, and are let go of. In a Twirl they're the arch, and then the couple's handhold again.
+      const hands = [use(across > 0 ? "left" : "right", "partner", danced.call.call === "california-twirl" ? "kept" : "early")];
       return { turns: turn(going(from, to, across > 0 ? 1 : -1), "partner"), hands, flow: FORWARD };
     }
     case "dosado":
