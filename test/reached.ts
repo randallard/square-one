@@ -15,10 +15,11 @@ export const REACHED: ReadonlyMap<string, Reached> = (() => {
   }
   return reached;
 })();
-/** How many calls each position is from the nearest one that `is` what's wanted, worked back from all of those. */
-export function callsTo(is: (set: SquareSet) => boolean): ReadonlyMap<string, number> {
+/** How many calls each position is from the nearest one that `is` what's wanted, worked back from all of those by the calls that `may` be used. */
+export function callsTo(is: (set: SquareSet) => boolean, may: (danced: Danced) => boolean = () => true): ReadonlyMap<string, number> {
   const before = new Map<string, string[]>();
   for (const [from, { now }] of REACHED) for (const danced of now) {
+    if (!may(danced)) continue;
     const list = before.get(keyOf(danced.after));
     if (list === undefined) before.set(keyOf(danced.after), [from]);
     else list.push(from);
