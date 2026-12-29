@@ -1306,3 +1306,43 @@ export function isGrand(set: SquareSet): boolean {
 export function toAllemande(set: SquareSet, most = 12, may: (danced: Danced) => boolean = () => true): readonly Danced[] | null {
   return fewestCalls(set, { reached: isAllemande, atLeast: estimateAllemande(), key: whoseKey }, most, (danced) => danced.call.call !== "right-and-left-grand" && may(danced));
 }
+
+/** Right and Left Grand is next and right, straight away or after an Allemande Left. */
+const isFinish = (set: SquareSet): boolean => isGrand(set) || isAllemande(set);
+const estimateFinish = once(() => estimateBy(patternKey, (set) => (["allemande-left", "right-and-left-grand"] as const).some((call) => isStandard(call, formationOf(set) ?? "rlg-circle") && dance(set, { call, who: "all" }) !== null)));
+/** The fewest calls until {@link isGrand} or {@link isAllemande}, whichever's nearer; otherwise as {@link toAllemande}. */
+function toFinish(set: SquareSet, most: number, may: (danced: Danced) => boolean): readonly Danced[] | null {
+  return fewestCalls(set, { reached: isFinish, atLeast: estimateFinish(), key: whoseKey }, most, (danced) => danced.call.call !== "right-and-left-grand" && may(danced));
+}
+/**
+ * A hint: every call from here that's one nearer to a Right and Left Grand, with its own partners all round and everybody in order, each
+ * with the fewest that follow it to the end. `then` stops where the finish can be called ({@link isGrand} or {@link isAllemande}). None
+ * when it can be called now, or when nothing within `most` gets there. `may` as for {@link wayHome}.
+ */
+export function towardsGrand(set: SquareSet, most = 12, may: (danced: Danced) => boolean = () => true): readonly { readonly next: Danced; readonly then: readonly Danced[] }[] {
+  const far = toFinish(set, most, may)?.length ?? 0;
+  if (far === 0) return [];
+  const on = (at: SquareSet) => callsNow(at).filter((danced) => danced.call.call !== "right-and-left-grand" && may(danced));
+  const atLeast = estimateFinish();
+  const first = on(set);
+  /** One call further each time: the sets there's still time to finish from, and which of the first calls got there. */
+  let reached = new Map<string, { readonly at: SquareSet; readonly by: Set<number> }>();
+  const reach = (into: typeof reached, at: SquareSet, by: Iterable<number>, left: number) => {
+    if (atLeast(at) > left) return;
+    const k = whoseKey(at);
+    const there = into.get(k) ?? { at, by: new Set<number>() };
+    for (const n of by) there.by.add(n);
+    into.set(k, there);
+  };
+  first.forEach(({ after }, n) => { reach(reached, after, [n], far - 1); });
+  for (let left = far - 2; left >= 0; left--) {
+    const next: typeof reached = new Map();
+    for (const { at, by } of reached.values()) for (const { after } of on(at)) reach(next, after, by, left);
+    reached = next;
+  }
+  const nearer = new Set([...reached.values()].flatMap(({ at, by }) => (isFinish(at) ? [...by] : [])));
+  return first.flatMap((next, n) => {
+    const then = nearer.has(n) ? toFinish(next.after, far - 1, may) : null;
+    return then === null ? [] : [{ next, then }];
+  });
+}

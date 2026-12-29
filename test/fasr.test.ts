@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fasr, relationOf, type ArrangementId } from "../src/fasr.js";
 import type { FormationId } from "../src/formations.js";
 import {
-  DANCERS, SQUARED_SET, callsNow, dance, formationOf, isAllemande, isGrand, isHome, toAllemande, type Danced, type Placement, type SquareCall, type SquareDancer, type SquareSet,
+  DANCERS, SQUARED_SET, callsNow, dance, formationOf, isAllemande, isGrand, isHome, toAllemande, towardsGrand, type Danced, type Placement, type SquareCall, type SquareDancer, type SquareSet,
 } from "../src/square.js";
 import { REACHED, callsTo, keyOf } from "./reached.js";
 
@@ -284,5 +284,32 @@ describe("🧪 FASR, and how far it is to an Allemande Left (2026-12-28)", () =>
     expect(without?.map((d) => d.call.call)).not.toContain("pass-thru");
     expect(toAllemande(SETUPS.B2r, 0)).toBeNull();
     expect(callsNow(SETUPS.B1c).map((d) => d.call.call)).toContain("allemande-left");
+  });
+});
+
+describe("a hint towards the Grand", () => {
+  const finished = (set: SquareSet) => isGrand(set) || isAllemande(set);
+  const FAR = callsTo(finished, (danced) => danced.call.call !== "right-and-left-grand");
+  const away = (set: SquareSet) => FAR.get(keyOf(set)) ?? NaN;
+  it("is every call that's one nearer, and no other, each with a way on to the end of it", () => {
+    let [asked, straight] = [0, 0];
+    for (const [n, { set, now }] of [...REACHED.values()].entries()) if (n % 97 === 0) {
+      const far = away(set);
+      const hints = towardsGrand(set);
+      const nearer = now.filter((d) => d.call.call !== "right-and-left-grand" && away(d.after) === far - 1);
+      expect(hints.map((h) => h.next.call)).toEqual(nearer.map((d) => d.call));
+      for (const { next, then } of hints) expect([next, ...then].map((d) => away(d.after))).toEqual(Array.from({ length: far }, (_, k) => far - 1 - k));
+      if (far > 0) asked++;
+      if (far < (TO_ALLEMANDE.get(keyOf(set)) ?? NaN)) straight++;
+    }
+    expect(asked).toBeGreaterThan(100);
+    expect(straight).toBeGreaterThan(5);
+  }, 30_000);
+  it("is none when there's nothing left but to finish, and leaves out what it's told to", () => {
+    expect(towardsGrand(SQUARED_SET)).toEqual([]);
+    expect(towardsGrand(SETUPS.B1c)).toEqual([]);
+    expect(towardsGrand(SETUPS.B1p).map((h) => h.next.call.call)).toContain("pass-thru");
+    expect(towardsGrand(SETUPS.B1p, 12, (d) => d.call.call !== "pass-thru").map((h) => h.next.call.call)).not.toContain("pass-thru");
+    expect(towardsGrand(SETUPS.B2r, 0)).toEqual([]);
   });
 });
