@@ -149,6 +149,8 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "star-promenade":
       // The boys turn to put their left hands in, with a girl beside each, and they all turn in at home.
       return { turns: [{ by: -90, round: "couple" }, ...turn(90 * ((step.to - step.from - 4) / 3), "set"), { by: 90, round: "couple" }], hands: across > 0 ? [use("left", "beside", "end")] : [use("left", "partner", "end")], flow: FORWARD, open: ["hands"] };
+    case "trade-over":
+      return { turns: turn(going(from, to, across > 0 ? 1 : -1), "partner"), hands: [], flow: FORWARD };
     case "sashay": {
       const flow = danced.call.way === "right" ? "right" : "left";
       return { turns: turn(short(from, to), "set"), hands: [], flow: { start: flow, end: flow } };

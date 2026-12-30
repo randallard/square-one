@@ -140,7 +140,9 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       const [once, twice] = go(...start, who("trade"), who("trade")).slice(-2);
       expect(once?.steps[0]?.hand).toBe(lead.length === 0 ? "left" : "right");
       expect(twice?.after).toEqual(from);
-      expect(dance(from, (lead.length === 0 ? girls : boys)("trade"))).toBeNull();
+      // The ends aren't next to each other: each goes round to where the other was, and it takes them longer.
+      const ends = dance(from, (lead.length === 0 ? girls : boys)("trade"));
+      expect([ends?.steps[0]?.figure, ends?.beats, ends?.formation]).toEqual(["trade-over", 4, formationOf(from)]);
     }
     const start = [heads("square-thru"), all("touch-a-quarter")];
     expect(callsNow(end(go(...start))).map((d) => `${d.call.who} ${d.call.call}`)).toEqual(expect.arrayContaining(["boys run", "girls run", "all swing-thru", "centers trade"]));
@@ -830,6 +832,26 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       const other = after(circle, all("allemande-right"));
       expect([swing(other, "partner"), swing(other, "corner")?.formation]).toEqual([null, "squared-set"]);
       expect(callsNow(SQUARED_SET).filter((d) => d.call.call === "swing").map((d) => d.call.with)).toEqual([undefined, "corner"]);
+    });
+    it("trades any two in each four, zooms on from a Double Pass Thru, casts off from facing lines, and names each four's centers in a tidal wave", () => {
+      const lines = after(SQUARED_SET, heads("square-thru"), all("slide-thru"));
+      expect(dance(lines, all("cast-off-three-quarters"))?.formation).toBe("facing-lines");
+      const tidal = after(lines, all("ocean-wave"));
+      expect(formationOf(tidal)).toBe("rh-tidal-wave");
+      for (const who of ["centers", "outsides"] as const) for (const call of ["trade", "run"] as const) {
+        const d = need(dance(tidal, { call, who }));
+        if (call === "trade") sameAs(need(dance(d.after, { call, who })).after, tidal);
+        // It's legal, and no chart has it, so a hint never says it.
+        expect(legalNow(tidal).some((n) => n.call.call === call && n.call.who === who)).toBe(true);
+        expect(callsNow(tidal).some((n) => n.call.call === call && n.call.who === who)).toBe(false);
+      }
+      const through = need([...REACHED.values()].find(({ set }) => formationOf(set) === "completed-double-pass-thru")).set;
+      const zoomed = need(dance(through, all("zoom")));
+      expect([zoomed.formation, zoomed.beats]).toEqual(["completed-double-pass-thru", 4]);
+      sameAs(need(dance(zoomed.after, all("zoom"))).after, through);
+      // Two side by side is a Partner Trade; two with somebody between go over them. With four boys in one line "boys" isn't any two.
+      const figures = new Set([...REACHED.values()].filter(({ set }) => formationOf(set) === "facing-lines").map(({ set }) => dance(set, { call: "trade", who: "boys" })?.steps[0]?.figure));
+      expect(figures).toEqual(new Set(["trade", "trade-over", undefined]));
     });
     it("turns by the arm they have in a wave or a ring, half, three quarters, or all the way", () => {
       const waves = after(SQUARED_SET, heads("square-thru"), all("ocean-wave"));

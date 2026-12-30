@@ -55,12 +55,12 @@ fewest calls that get everybody home.
 | Single Circle to a Wave | wherever a Step to a Wave goes from | half round to the left by both hands, and the same wave with each two the other way round in it |
 | Touch a Quarter | Eight Chain Thru, facing lines | to parallel waves, and to columns |
 | Swing Thru | right-hand waves, Eight Chain Thru; the centers of a right-hand tag, Double Pass Thru or Trade By | from facing couples they step to a wave first (Facing Couples Rule) |
-| Run (boys or girls) | waves, two-faced lines, columns | round the one beside them in their own half |
-| Trade (boys, girls or centers) | waves, two-faced lines, tags | only two next to each other in the middle, by the hand they have |
+| Run (boys, girls, centers or ends) | waves, two-faced lines, columns, lines, tidal waves and lines | round the one beside them in their own half |
+| Trade (boys, girls, centers or ends) | waves, any lines, tidal waves and lines, a tag's center wave | any two in each four: by the hand if they have one, as a Partner Trade side by side, and else over whoever's between. Only two next to each other in the middle is on the charts |
 | Extend | Double Pass Thru, 1/4 tags, waves, 3/4 tags | on to the next of these, and out of the last to a Completed Double Pass Thru |
 | Double Pass Thru | Double Pass Thru, right-hand 1/4 tag | three passes: the centers, everybody, the other four |
 | Trade By | Trade By, right-hand 3/4 tag | the couples facing out normal. The centers pass, or go on out of their wave, while the outsides trade |
-| Zoom | Double Pass Thru | |
+| Zoom | Double Pass Thru, before and after | only before is on the charts |
 | Pass the Ocean | heads, sides; facing lines | normal couples. Heads or sides make a tag |
 | Slide Thru | wherever there's a Star Thru, normal couples; two boys on the left of each facing line; heads or sides half-sashayed | |
 | Pass to the Center, Dive Thru | Eight Chain Thru | normal couples in the center |
@@ -93,7 +93,7 @@ fewest calls that get everybody home.
 | Scoot Back | right-hand waves; the centers of left-hand waves or right-hand two-faced lines | for everybody, those facing out are all boys or all girls |
 | Recycle | waves, right-hand tidal waves | the boys on the ends of a right-hand wave, the girls on a left-hand one's |
 | Spin the Top | right-hand waves, right-hand tidal waves | boys in the center of each wave |
-| Cast Off 3/4 | waves, columns, lines facing out | not two boys and then two girls. From lines each couple goes away from the middle of theirs |
+| Cast Off 3/4 | waves, columns, lines facing out or in | not two boys and then two girls. From lines each couple goes away from the middle of theirs |
 | Fold (boys, girls, `outsides`, centers) | waves, two-faced lines, lines facing out | boys or girls when they're all the ends, or all facing out of a right-hand wave |
 | Cross Fold | centers of waves; ends of right-hand waves or lines facing out | centers all boys or all girls; boys on the ends of the waves; in lines, two boys on the left of two girls |
 | Cross Run (centers) | waves | centers all boys or all girls, but not boys in right-hand waves |
