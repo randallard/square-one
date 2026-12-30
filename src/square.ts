@@ -1437,6 +1437,8 @@ function sweepAfter(set: SquareSet, { call, who, way }: SquareCall): Pick<Square
   return call === "ferris-wheel" ? { who: "centers", way: right ? "left" : "right" } : null;
 }
 
+/** Worked out the first time it's asked for. */
+const once = <T>(work: () => T): (() => T) => { let made: { readonly it: T } | null = null; return () => (made ??= { it: work() }).it; };
 const WHO = ["all", "couples", "heads", "sides", "centers", "outsides", "boys", "girls"] as const satisfies readonly Who[];
 const CALLS_HERE = [
   "pass-thru", "star-thru", "square-thru", "right-and-left-thru", "dosado", "california-twirl", "partner-trade", "allemande-left", "right-and-left-grand", "promenade",
@@ -1471,18 +1473,20 @@ export function isStandard(call: SquareCallId, formation: FormationId): boolean 
   return callsFrom(formation).includes(call) || (formation === "inverted-square" && callsFrom("squared-set").includes(call));
 }
 
+/** Every way of saying every call, whoever it's to. */
+const EVERY_WAY = once(() => WHO.flatMap((who) => CALLS_HERE.filter((call) => who !== "couples" || call === "circulate").flatMap((call): readonly SquareCall[] =>
+  (call === "square-thru" || call === "left-square-thru" || call === "circle-left" || call === "circle-right" ? COUNTS.map((count) => ({ call, who, count }))
+    : isStar(call) ? STAR_COUNTS.map((count) => ({ call, who, count }))
+    : call === "separate" ? [{ call, who, count: 1 }, { call, who, count: 2 }, { call, who, count: 1, into: "middle" }, { call, who, count: 2, into: "middle" }]
+    : call === "tag-the-line" ? [{ call, who }, { call, who, face: "in" }, { call, who, face: "out" }, { call, who, face: "left" }, { call, who, face: "right" }]
+    : call === "first-couple-go-left" ? [{ call, who, way: "left" }, { call, who, way: "right" }]
+    : [{ call, who }]))));
 const standardFrom = new Map<FormationId, readonly SquareCall[]>();
 /** Every way of saying each standard call from a formation, whether or not it fits who's where. */
 function sayings(formation: FormationId): readonly SquareCall[] {
   const known = standardFrom.get(formation);
   if (known !== undefined) return known;
-  const list = WHO.flatMap((who) => CALLS_HERE.filter((call) => isStandard(call, formation) && (who !== "couples" || call === "circulate")).flatMap((call): readonly SquareCall[] =>
-    (call === "square-thru" || call === "left-square-thru" || call === "circle-left" || call === "circle-right" ? COUNTS.map((count) => ({ call, who, count }))
-      : isStar(call) ? STAR_COUNTS.map((count) => ({ call, who, count }))
-      : call === "separate" ? [{ call, who, count: 1 }, { call, who, count: 2 }, { call, who, count: 1, into: "middle" }, { call, who, count: 2, into: "middle" }]
-      : call === "tag-the-line" ? [{ call, who }, { call, who, face: "in" }, { call, who, face: "out" }, { call, who, face: "left" }, { call, who, face: "right" }]
-      : call === "first-couple-go-left" ? [{ call, who, way: "left" }, { call, who, way: "right" }]
-      : [{ call, who }])));
+  const list = EVERY_WAY().filter(({ call }) => isStandard(call, formation));
   // By the Circle Rule, whatever the heads or the sides can do from a square.
   const all = formation === "circle" ? [...list.filter(({ who }) => who === "all"), ...sayings("squared-set").filter(({ call, who }) => who === "heads" || who === "sides" || (isStar(call) && isHalf(who)))] : list;
   standardFrom.set(formation, all);
@@ -1597,6 +1601,19 @@ export function callsNow(set: SquareSet, last?: Danced): readonly Danced[] {
   return sweep ? [...now, sweep] : now;
 }
 
+/**
+ * Every call that's proper from here by CALLERLAB's 2026 definitions, danced: {@link callsNow} first, and then what the charts leave out.
+ * The charts have the arrangements dancers are used to. The definitions say where a call starts, and only a few (a Star Thru, a California
+ * Twirl, a Courtesy Turn) say who has to be where. {@link dance} sees to those, but for a Ladies Chain, which it will do for sashayed couples.
+ */
+export function legalNow(set: SquareSet, last?: Danced): readonly Danced[] {
+  const now = callsNow(set, last);
+  if (formationOf(set) === null) return now;
+  const saying = ({ call, who, count, way, into, face }: SquareCall) => [call, who, count, way, into, face].join(" ");
+  const have = new Set(now.map((d) => saying(d.call)));
+  return [...now, ...EVERY_WAY().flatMap((call) => (have.has(saying(call)) || (call.call === "ladies-chain" && !fits(set, "squared-set", call)) ? [] : dance(set, call) ?? []))];
+}
+
 /** The set turned a quarter, and everybody's number with it: couple 1 stands where couple 2 would have. Home stays home. */
 const turnedSet = (set: SquareSet): SquareSet => ({
   "1b": quarter(set["4b"]), "1g": quarter(set["4g"]), "2b": quarter(set["1b"]), "2g": quarter(set["1g"]),
@@ -1668,8 +1685,6 @@ function estimateBy(key: (set: SquareSet) => string, could: (set: SquareSet) => 
   // One it's never seen could be there already.
   return (set) => far.get(key(set)) ?? 0;
 }
-/** Worked out the first time it's asked for. */
-const once = <T>(work: () => T): (() => T) => { let made: { readonly it: T } | null = null; return () => (made ??= { it: work() }).it; };
 const estimateHome = once(() => estimateBy(boysKey, (set) => boysKey(set) === boysKey(SQUARED_SET)));
 const estimateAllemande = once(() => estimateBy(patternKey, (set) => dance(set, { call: "allemande-left", who: "all" }) !== null && isStandard("allemande-left", formationOf(set) ?? "rlg-circle")));
 /** What a search is after. */
@@ -1681,6 +1696,7 @@ interface Goal {
 }
 /** The fewest calls to a goal, or null if none within `most` gets there. The sets that could be nearest it are looked at first (A*). */
 function fewestCalls(set: SquareSet, { reached, atLeast, key }: Goal, most: number, may: (danced: Danced) => boolean): readonly Danced[] | null {
+  if (most < 0) return null;
   interface Reached { readonly at: SquareSet; readonly key: string; readonly by: readonly Danced[] }
   const start = key(set);
   /** The fewest calls to each set so far. */
@@ -1707,11 +1723,24 @@ function fewestCalls(set: SquareSet, { reached, atLeast, key }: Goal, most: numb
 }
 
 /**
+ * What `find` finds from here, or if that's nothing, the shortest it finds after one call of {@link legalNow}: from a few sets nobody gets to
+ * by the charts (couples in lines of eight, not normal ones), no standard call gets anywhere.
+ */
+function orAfterOne(set: SquareSet, most: number, may: (danced: Danced) => boolean, find: (set: SquareSet, most: number) => readonly Danced[] | null): readonly Danced[] | null {
+  const now = find(set, most);
+  if (now !== null || most === 0) return now;
+  return legalNow(set).reduce<readonly Danced[] | null>((best, danced) => {
+    const then = may(danced) ? find(danced.after, (best?.length ?? most + 1) - 2) : null;
+    return then === null ? best : [danced, ...then];
+  }, null);
+}
+
+/**
  * The fewest calls that get everybody home from here, or null if none within `most` does: a get-out. `may` leaves out calls you
  * don't want; it has to treat heads and sides alike, because only one of each four sets that are turns of each other is looked at.
  */
 export function wayHome(set: SquareSet, most = 12, may: (danced: Danced) => boolean = () => true): readonly Danced[] | null {
-  return fewestCalls(set, { reached: isHome, atLeast: estimateHome(), key }, most, may);
+  return orAfterOne(set, most, may, (from, within) => fewestCalls(from, { reached: isHome, atLeast: estimateHome(), key }, within, may));
 }
 
 /**
@@ -1748,7 +1777,8 @@ export function isGrand(set: SquareSet): boolean {
  * way to an Allemande. `may` as for {@link wayHome}.
  */
 export function toAllemande(set: SquareSet, most = 12, may: (danced: Danced) => boolean = () => true): readonly Danced[] | null {
-  return fewestCalls(set, { reached: isAllemande, atLeast: estimateAllemande(), key: whoseKey }, most, (danced) => danced.call.call !== "right-and-left-grand" && may(danced));
+  const mayBe = (danced: Danced) => danced.call.call !== "right-and-left-grand" && may(danced);
+  return orAfterOne(set, most, mayBe, (from, within) => fewestCalls(from, { reached: isAllemande, atLeast: estimateAllemande(), key: whoseKey }, within, mayBe));
 }
 
 /** Right and Left Grand is next and right, straight away or after an Allemande Left. */
@@ -1764,7 +1794,14 @@ function toFinish(set: SquareSet, most: number, may: (danced: Danced) => boolean
  * when it can be called now, or when nothing within `most` gets there. `may` as for {@link wayHome}.
  */
 export function towardsGrand(set: SquareSet, most = 12, may: (danced: Danced) => boolean = () => true): readonly { readonly next: Danced; readonly then: readonly Danced[] }[] {
-  const far = toFinish(set, most, may)?.length ?? 0;
+  const straight = toFinish(set, most, may);
+  if (straight === null) {
+    // As `orAfterOne`, but every one of the shortest.
+    const ways = legalNow(set).flatMap((next) => { const then = next.call.call !== "right-and-left-grand" && may(next) ? toFinish(next.after, most - 1, may) : null; return then === null ? [] : [{ next, then }]; });
+    const least = Math.min(...ways.map(({ then }) => then.length));
+    return ways.filter(({ then }) => then.length === least);
+  }
+  const far = straight.length;
   if (far === 0) return [];
   const on = (at: SquareSet) => callsNow(at).filter((danced) => danced.call.call !== "right-and-left-grand" && may(danced));
   const atLeast = estimateFinish();

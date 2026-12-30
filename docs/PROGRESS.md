@@ -6,6 +6,8 @@ _Last updated: 2026-12-29_
 
 **Standards:** last compliance review 2026-12-26: mostly compliant, 3 gaps (stance review 55 days old, template ADRs 1026–1035 not taken, a stale next step and OSV local command), all three closed by #67 ([note](compliance/2026-12-26.md), [journal 42](journal/2026-12-26-1-compliance-and-stance-review-42.md)). Stance review [2026-12-26](reviews/2026-12-26-stance-review.md), next due 2027-01-25. fast-check 5 fixed on #57 (no default import; every `fc.assert` awaited; journal 43), merged. `pnpm-workspace.yaml` uses `audit.ignore` now (pnpm 13 drops `auditConfig`); the `project-conventions` line that names the key follows the template.
 
+**▶ 2026-12-29 (19): 🧪 WHAT'S LEGAL, not released** ([journal 66](journal/2026-12-29-19-what-is-legal-66.md)). On branch `legal-now`: `legalNow` offers every call the definitions allow that `dance` can do, and the searches get out of anywhere it leads. 366 tests. **Next:** the starts `dance` refuses, Wheel and Deal and Flutterwheel first.
+
 **▶ 2026-12-29 (17): MOST OF MAINSTREAM, RELEASED AS `0.16.0`** ([journal 64](journal/2026-12-29-17-released-as-0-16-64.md)). Journals 51 to 63, on Ryan's word. The tag is `v0.16.0`, and the-lot re-pins to it. **Next:** every call checked against its legal starts, and the gaps filled (Wheel and Deal and Flutterwheel first).
 
 **▶ 2026-12-29 (8): 🧪 TOWARDS THE GRAND, released in `0.16.0`** ([journal 55](journal/2026-12-29-8-towards-the-grand-55.md)). On branch `mainstream`: `towardsGrand` gives the calls that are one nearer to a Right and Left Grand. **Next:** the ten calls of CALLERLAB's 2026 Mainstream, on branch `lines-and-waves`; Ryan has chosen that list to follow.
