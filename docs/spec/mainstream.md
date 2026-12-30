@@ -6,13 +6,15 @@ A call counts as danced when it can be called from at least one of its charted f
 
 ## Danced
 
-`pass-thru` `star-thru` `square-thru` `right-and-left-thru` `dosado` `california-twirl` `partner-trade` `allemande-left` `right-and-left-grand` `promenade` `ocean-wave` `touch-a-quarter` `swing-thru` `run` `trade` `bend-the-line` `wheel-and-deal` `circulate` `extend` `double-pass-thru` `trade-by` `zoom` `pass-the-ocean` `slide-thru` `pass-to-the-center` `left-square-thru` `left-swing-thru` `ferris-wheel` `couples-trade` `lead-right` `lead-left` `veer-left` `veer-right` `dive-thru` `box-the-gnat` `half-sashay` `rollaway` `u-turn-back` `courtesy-turn` `ladies-chain` `chain-down-the-line` `flutterwheel` `reverse-flutterwheel` `sweep-a-quarter` `wheel-around` `reverse-wheel-around` `first-couple-go-left` `circle-to-a-line` `cloverleaf` `separate` `split-two` `single-hinge` `couples-hinge` `scoot-back` `recycle` `spin-the-top` `cast-off-three-quarters` `fold` `cross-fold` `cross-run` `centers-in` `tag-the-line` `three-quarter-tag` `half-tag` `quarter-tag`
+`pass-thru` `star-thru` `square-thru` `right-and-left-thru` `dosado` `california-twirl` `partner-trade` `allemande-left` `right-and-left-grand` `promenade` `ocean-wave` `touch-a-quarter` `swing-thru` `run` `trade` `bend-the-line` `wheel-and-deal` `circulate` `extend` `double-pass-thru` `trade-by` `zoom` `pass-the-ocean` `slide-thru` `pass-to-the-center` `left-square-thru` `left-swing-thru` `ferris-wheel` `couples-trade` `lead-right` `lead-left` `veer-left` `veer-right` `dive-thru` `box-the-gnat` `half-sashay` `rollaway` `u-turn-back` `courtesy-turn` `ladies-chain` `chain-down-the-line` `flutterwheel` `reverse-flutterwheel` `sweep-a-quarter` `wheel-around` `reverse-wheel-around` `first-couple-go-left` `circle-to-a-line` `cloverleaf` `separate` `split-two` `single-hinge` `couples-hinge` `scoot-back` `recycle` `spin-the-top` `cast-off-three-quarters` `fold` `cross-fold` `cross-run` `centers-in` `tag-the-line` `three-quarter-tag` `half-tag` `quarter-tag` `allemande-right` `single-circle-to-a-wave`
+
+The last two are on none of the charts, so their starts are from the 2026 definitions.
 
 ## The list is CALLERLAB's 2026 Mainstream
 
 **Ryan chose it on 2026-12-29:** follow the 2026 program first, and leave the older calls that aren't in it for later.
 
-**Left of it (17),** checked by name against its contents: `circle-left` `circle-right` `forward-and-back` `grand-square` `swing` `arm-turn` `right-hand-star` `left-hand-star` `star-promenade` `wrong-way-promenade` `backtrack` `weave-the-ring` `wrong-way-grand` `ladies-in-men-sashay` `alamo-style`, and Allemande Right and Single Circle to a Wave, which have no id here yet. Forward and Back is among its general terms and not a call by itself. Nearly all of these want circles, stars or rings, which we don't name yet. What's inside each family, such as Dosado to a Wave or a Right Hand Trade, hasn't been checked against ours.
+**Left of it (15),** checked by name against its contents: `circle-left` `circle-right` `forward-and-back` `grand-square` `swing` `arm-turn` `right-hand-star` `left-hand-star` `star-promenade` `wrong-way-promenade` `backtrack` `weave-the-ring` `wrong-way-grand` `ladies-in-men-sashay` `alamo-style`. Forward and Back is among its general terms and not a call by itself. Nearly all of these want circles, stars or rings, which we don't name yet. What's inside each family, such as Dosado to a Wave or a Right Hand Trade, hasn't been checked against ours.
 
 **Later, and not in the 2026 program:** `walk-and-dodge` `spin-chain-thru` `turn-thru` `left-turn-thru` `eight-chain-thru` `dixie-style` `do-paso` `walk-around-the-corner` `see-saw` `allemande-thar` `wrong-way-thar` `slip-the-clutch` `shoot-the-star` `shoot-the-star-full-around`
 
@@ -22,7 +24,7 @@ CALLERLAB replaced Basic, Mainstream and SSD with one new Mainstream, 50 calls o
 
 - **Danced here, and not in it now:** `cloverleaf`, `circle-to-a-line`, `pass-to-the-center`. They stay.
 - **Not danced, and not in it now (13):** `walk-and-dodge` `spin-chain-thru` `turn-thru` `left-turn-thru` `eight-chain-thru` `dixie-style` from group 3; `do-paso` `walk-around-the-corner` `see-saw` `allemande-thar` `wrong-way-thar` `slip-the-clutch` and `shoot-the-star` (with its full around) from group 5.
-- **In it, and not on this list:** Single Circle to a Wave, from Plus, and Allemande Right.
+- **In it, and on none of the charts:** Single Circle to a Wave, from Plus, and Allemande Right. Both are danced now.
 - **Danced since (10):** `single-hinge` `couples-hinge` `scoot-back` `recycle` `spin-the-top` `cast-off-three-quarters` `fold` `cross-fold` `cross-run` `centers-in`.
 
 There are no 2026 standard-application charts here yet.
@@ -33,4 +35,5 @@ There are no 2026 standard-application charts here yet.
 - **Tags:** from left-hand two-faced lines, facing lines or waves, which the definition allows and the charts don't list; and of a line of eight as one.
 - **Of the ten from waves and lines:** Hinge by the centers of a two-faced line; Scoot Back from a quarter tag or columns; Recycle and Spin the Top by the center wave of a tag, and Spin the Top by the center four of a tidal wave; Cross Run by the ends, or by boys or girls.
 - **From tidal formations:** only a Hinge, Couples Hinge, Recycle, Spin the Top, Run, U-Turn Back, Pass Thru and Right and Left Thru. The charts have Trade, Bend the Line and Wheel and Deal too. Nothing gets to one but a Hinge, a Couples Hinge, a Cast Off or a Spin the Top.
+- **Of the last two:** an Allemande Right from a Trade By or the Alamo ring, or further round than half; and a Single Circle three quarters to a wave.
 - **Of the calls danced:** Touch a Quarter for the centers or from a square, Run by the centers of a tag's wave or by those facing out, Trade in columns, Trade by the ends of a tag's wave, Courtesy Turn from facing dancers, Wheel Around by the leaders of two-faced lines or from a promenade, Separate around one into the middle of a Trade By, Wheel and Deal from lines facing out, a left-hand Step to a Wave, Dosado to a Wave, and Promenade for heads, sides, boys or girls.

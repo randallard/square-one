@@ -157,9 +157,11 @@ const near = (v: number): number => Math.sign(v) * (4 - Math.abs(v));
 /** The girl a boy's with: who the formation puts him with, or, if that's a boy, the one the other way in his quarter of the set. */
 function girlWith(set: SquareSet, boy: SquareDancer, formation: Readable): SquareDancer | null {
   if (formation === "rlg-circle") {
-    // He faces along the circle, so the next one round, counterclockwise.
+    // He faces along the circle, so the next one round: counterclockwise, or after an Allemande Right the other way.
+    const { x, y, facing } = set[boy];
+    const way = x * Math.sin((facing * Math.PI) / 180) - y * Math.cos((facing * Math.PI) / 180) > 0 ? 1 : -1;
     const angle = (key: SquareDancer) => (Math.atan2(set[key].y, set[key].x) - Math.atan2(set[boy].y, set[boy].x) + 4 * Math.PI) % (2 * Math.PI);
-    return DANCERS.filter((key) => !isBoy(key)).sort((a, b) => angle(a) - angle(b))[0] ?? null;
+    return DANCERS.filter((key) => !isBoy(key)).sort((a, b) => way * (angle(a) - angle(b)))[0] ?? null;
   }
   if (formation === "squared-set" || formation === "inverted-square" || formation === "out-facing-square") {
     const beside = besideOf(set, boy);

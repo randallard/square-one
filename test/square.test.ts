@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
-  DANCERS, SQUARED_SET, besideOf, callsNow, dance, dancerId, facingOf, formationOf, isHome, isStandard, onLeftOf, slotOf, wayHome, type Danced, type SquareCall, type SquareDancer, type SquareSet, type Who,
+  isAllemande, DANCERS, SQUARED_SET, besideOf, callsNow, dance, dancerId, facingOf, formationOf, isHome, isStandard, onLeftOf, slotOf, wayHome, type Danced, type SquareCall, type SquareDancer, type SquareSet, type Who,
 } from "../src/square.js";
 import { REACHED, callsTo, keyOf } from "./reached.js";
 import { fasr } from "../src/fasr.js";
@@ -180,6 +180,8 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       const { call, who, count = 4, face } = danced.call;
       // The chart's promenade ends still promenading; ours is Promenade Home. And a Tag the Line's last quarter is its own test.
       if (at === null || who !== "all" || count !== 4 || call === "promenade" || face !== undefined) continue;
+      // Neither's on a chart. They have their own test.
+      if (call === "allemande-right" || call === "single-circle-to-a-wave") continue;
       const apps: readonly StandardApplication[] = STANDARD_APPLICATIONS[call].applications;
       // The chart's own line for this formation, or the one for the smallest group that dances it.
       const lines = apps.some((app) => app.from === at) ? apps.filter((app) => app.from === at) : apps.filter((app) => app.from !== "any" && formationsHolding(app.from).includes(at));
@@ -622,6 +624,34 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       for (const k of DANCERS) expect([isCenter(lines, k), lines[k].facing % 360]).toEqual([isCenter(from, k), from[k].facing % 360]);
       expect(formationOf(after(lines, all("cast-off-three-quarters")))).toBe("facing-lines");
     });
+    it("turns by the right in an Allemande Right as it does by the left, with an Allemande Left to follow it", () => {
+      const circle = end(go(all("allemande-left")));
+      const right = need(dance(circle, all("allemande-right")));
+      expect([right.formation, right.beats, right.steps[0]?.hand]).toEqual(["rlg-circle", 8, "right"]);
+      expect(fasr(right.after)?.relationship.every((r) => r.is === "corner")).toBe(true);
+      // Nobody has moved round, and everybody has turned about, as near as eight ways of facing go.
+      for (const k of DANCERS) expect([right.after[k].x, right.after[k].y]).toEqual([circle[k].x, circle[k].y]);
+      expect(isAllemande(right.after)).toBe(true);
+      sameAs(after(right.after, all("allemande-left")), circle);
+      // Nothing else goes from a circle with the boys clockwise yet.
+      expect(callsNow(right.after).map((d) => d.call.call)).toEqual(["allemande-left"]);
+      expect([...REACHED.values()].flatMap(({ set, now }) => (now.some((d) => d.call.call === "allemande-right") ? [formationOf(set)] : [])).filter((f, i, l) => l.indexOf(f) === i).sort()).toEqual(["eight-chain-thru", "rh-parallel-waves", "rlg-circle"]);
+      expect(dance(SQUARED_SET, all("allemande-right"))).toBeNull();
+    });
+    it("circles two half round to the left and steps them to a wave, wherever they're facing", () => {
+      const ends = new Set<string>();
+      for (const { set, now } of REACHED.values()) for (const danced of now) {
+        if (danced.call.call !== "single-circle-to-a-wave") continue;
+        ends.add(`${String(formationOf(set))} ${danced.call.who} ${danced.formation} ${String(danced.beats)}`);
+        const wave = need(dance(set, { call: "ocean-wave", who: danced.call.who }));
+        // It's the wave a Step to a Wave makes, with each two the other way round in it.
+        for (const [a, b] of need(danced.steps[0]).pairs) for (const [k, other] of [[a, b], [b, a]] as const) {
+          const [at, was] = [danced.after[k], wave.after[other]];
+          if (at.x !== was.x || at.y !== was.y || (at.facing - was.facing) % 360 !== 0) expect.fail(`${k} from ${keyOf(set)}`);
+        }
+      }
+      expect([...ends].sort()).toEqual(["double-pass-thru centers rh-quarter-tag 4", "eight-chain-thru all rh-parallel-waves 4", "facing-lines all rh-tidal-wave 4", "trade-by centers rh-three-quarter-tag 4"]);
+    });
     it("tags the line a quarter of the way at a time, passing right shoulders, and then turns the way it's told", () => {
       const lines = end(go(heads("square-thru"), all("veer-left")));
       const tagged = (call: SquareCall["call"], face?: SquareCall["face"]) => need(dance(lines, { call, who: "all", ...(face === undefined ? {} : { face }) }));
@@ -645,7 +675,7 @@ describe("🧪 the square of eight (2026-12-28)", () => {
   });
 
   it("there's always something to call next, and always a way home, from every position there is", () => {
-    expect(REACHED.size).toBe(15_936);
+    expect(REACHED.size).toBe(16_000);
     expect(FROM_HOME.size).toBe(REACHED.size);
     expect(Math.max(...FROM_HOME.values())).toBe(7);
     for (const { now } of REACHED.values()) if (now.length === 0) expect.fail("a dead end");

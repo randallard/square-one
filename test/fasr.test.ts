@@ -213,7 +213,7 @@ describe("🧪 FASR, and how far it is to an Allemande Left (2026-12-28)", () =>
       // Across the set from where they began it, with their own partner again.
       if (fasr(grand)?.relationship.some((r) => r.is !== "partner") !== false) expect.fail(keyOf(set));
     }
-    expect([...from].sort()).toEqual(["eight-chain-thru", "lh-parallel-waves", "lines-facing-out", "squared-set", "trade-by"]);
+    expect([...from].sort()).toEqual(["eight-chain-thru", "lh-parallel-waves", "lines-facing-out", "rlg-circle", "squared-set", "trade-by"]);
   });
 
   it("Right and Left Grand is there straight away where all8 has it: sashayed waves in order, and Girls Run from a Touch a Quarter", () => {
@@ -227,7 +227,8 @@ describe("🧪 FASR, and how far it is to an Allemande Left (2026-12-28)", () =>
     expect(dance(SETUPS.W1p, all("right-and-left-grand"))).toBeNull();
     const ready = go(SQUARED_SET, { call: "square-thru", who: "heads" }, all("swing-thru"), { call: "trade", who: "centers" }, { call: "circulate", who: "centers" });
     expect(isGrand(ready)).toBe(true);
-    expect(toAllemande(ready)?.length).toBe(2);
+    // An Allemande Right with your partner, and there's your corner.
+    expect(toAllemande(ready)?.map((d) => d.call.call)).toEqual(["allemande-right"]);
   });
 
   it("a true Grand and Promenade is home, from every start the charts have, by the right hand they have or the partner they face or stand beside", () => {

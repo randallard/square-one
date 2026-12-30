@@ -213,6 +213,9 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "recycle":
       // Round by the side the wave's hands are on. The end is halfway round when they get there; that the center's gone all the way is ours.
       return { turns: turn(going(from, to, byHand, true), "four"), hands: other === undefined ? [] : [use(byHand === -1 ? (first ? "right" : "left") : first ? "left" : "right", "beside", "kept")], flow: FORWARD, ...(first ? {} : { open: ["turns"] as const }) };
+    case "single-circle":
+      // Circling left they go clockwise, face to face.
+      return { turns: turn(-180, "partner"), hands: [use("left", "partner", "end"), use("right", "partner", "end")], flow: FORWARD };
     case "face-in":
       return { turns: turn(short(from, to), "self"), hands: [], flow: { start: "still", end: "forward" } };
     case "step-in":

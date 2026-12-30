@@ -94,7 +94,7 @@ count it, and never goes through a Grand: finishing and starting again from home
 
 ## What's checked
 
-Over all 15,936 positions the calls reach:
+Over all 16,000 positions the calls reach:
 
 - `fasr` reads every one, and its arrangement and number agree with all8's diagrams, transcribed separately in the test. So do the ones no call reaches yet.
 - Every true Allemande, then the Grand and Promenade, is home; and the boys and girls were both in sequence.

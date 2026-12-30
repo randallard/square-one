@@ -31,6 +31,8 @@ fewest calls that get everybody home.
 | Allemande Left | squared set, Eight Chain Thru, Trade By, lines facing out, left-hand waves with the girls on the ends | normal couples. From a Trade By the centers turn who they face and the outsides the one beside them; from a wave, who they have by the left hand |
 | Right and Left Grand | the circle, or home; half-sashayed couples in an Eight Chain Thru, Trade By or lines facing out; right-hand waves with the boys in the center | with who they face, or the one beside them if they face nobody, or who they have by the right. From home they face their partner first |
 | Step to a Wave | Eight Chain Thru; the centers of a Double Pass Thru or Trade By | right hands; each lane makes room for two side by side. The centers make one wave across the set, a 1/4 or 3/4 tag |
+| Allemande Right | the circle, and an Eight Chain Thru or right-hand waves that a Right and Left Grand could start from | with whoever that Grand would start with. Everybody ends on the circle facing the other way, boys clockwise, and an Allemande Left can follow. Half a turn only |
+| Single Circle to a Wave | wherever a Step to a Wave goes from | half round to the left by both hands, and the same wave with each two the other way round in it |
 | Touch a Quarter | Eight Chain Thru, facing lines | to parallel waves, and to columns |
 | Swing Thru | right-hand waves, Eight Chain Thru; the centers of a right-hand tag, Double Pass Thru or Trade By | from facing couples they step to a wave first (Facing Couples Rule) |
 | Run (boys or girls) | waves, two-faced lines, columns | round the one beside them in their own half |
@@ -106,7 +108,7 @@ which way, in `sweeps` on what it returns, and `callsNow(set, last)` offers it w
 
 ## What's checked
 
-From home these calls reach 15,936 different positions. The tests go through every one: each has something to call next, none is more
+From home these calls reach 16,000 different positions. The tests go through every one: each has something to call next, none is more
 than seven calls from home, a call for everybody ends where [standard-applications.md](standard-applications.md) says, and every
 Circulate keeps the formation. Random walks check that nobody shares a spot and that each step carries on from the last.
 
