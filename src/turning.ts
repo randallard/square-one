@@ -93,6 +93,11 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
 
   switch (part.figure) {
     case "pull-by":
+      if (danced.call.call === "right-and-left-grand" && n === 0 && other !== undefined && short(from, before[other]) === 0) {
+        // Side by side, they turn to each other first, the short way, and on round the ring from there.
+        const toward = (Math.atan2(before[other].y - from.y, before[other].x - from.x) * 180) / Math.PI;
+        return { turns: turn(short(from, at(from, toward)) + short(at(from, toward), to), "set"), hands: hand === null ? [] : [use(hand, "partner", "end")], flow: FORWARD };
+      }
       // A quarter in between hands, and in a Grand a little round the ring from one to the next.
       return { turns: turn(short(from, to), danced.call.call === "right-and-left-grand" ? "set" : "self"), hands: hand === null ? [] : [use(hand, "partner", "end")], flow: FORWARD };
     case "pass":
