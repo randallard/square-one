@@ -126,6 +126,10 @@ fewest calls that get everybody home.
 | Wrong Way Thar | the same | to a wrong way thar |
 | Slip the Clutch | either thar | two beats, each a quarter on, to the same |
 | Anything from a thar, with `on` | either thar, its star 1, 2 or 3 quarters further round | the same call from there. Kept with a call, never offered |
+| Promenade, Wrong Way Promenade, Single File Promenade, `into: "walking"` | squared set, circle; the first from the Grand circle too | four beats, a quarter round and still going. `legalNow` only, as are the next three |
+| The same without it | the same kind of promenade | home |
+| Backtrack | single file, either way round | two beats, to the other |
+| Wheel Around, Reverse Wheel Around, U-Turn Back | couples promenading, either way round; the last from single file too | to the other way round |
 | Shoot the Star, and full around | either thar | four beats or six, to the Grand circle |
 | Allemande Left; Allemande Right | a thar; a wrong way thar | six beats, half round the one they have by the arm |
 

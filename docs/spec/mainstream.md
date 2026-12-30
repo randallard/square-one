@@ -14,7 +14,7 @@ Forward and Back is among the 2026 program's general terms, and a call here. Bal
 
 **Ryan chose it on 2026-12-29:** follow the 2026 program first, and leave the older calls that aren't in it for later.
 
-**Left of it (1),** checked by name against its contents: `backtrack`. What's inside each family hasn't all been checked against ours: Left Dosado, Left Step to a Wave, Left Touch a Quarter and Dosado to a Wave have been, and are danced.
+**Left of it: nothing,** checked by name against its contents; Backtrack was the last (2026-12-30). What's inside each family hasn't all been checked against ours: Left Dosado, Left Step to a Wave, Left Touch a Quarter and Dosado to a Wave have been, and are danced.
 
 **Danced since, from the older charts and never among the hints:** `walk-and-dodge` `spin-chain-thru` `turn-thru` `left-turn-thru` `eight-chain-thru` `dixie-style` `do-paso` `walk-around-the-corner` `see-saw` `allemande-thar` `wrong-way-thar` `slip-the-clutch` `shoot-the-star` `shoot-the-star-full-around`. That's all of them.
 
@@ -38,7 +38,7 @@ There are no 2026 standard-application charts here yet.
 - **From tidal formations:** a Cast Off 3/4, a Fold, and what only the center four would do.
 - **Of an Arm Turn:** from facing dancers with nobody named, or a partner by the left, where how far comes from the next call; from stars; and three quarters by the centers, or in a ring, a column or a tidal wave.
 - **Of a Swing:** from waves, a Trade By and lines. **Of a Grand Square:** so many steps of it.
-- **Of the promenades:** Backtrack, which is only from one that's still going; keeping on walking; wrong way from right-hand two-faced lines and the Grand circle; single file the wrong way or from columns; a Star Promenade by the heads or the sides with their corners.
+- **Of the promenades:** Backtrack by four of them, or by couples; only the heads wheeling around; wrong way from right-hand two-faced lines and the Grand circle; single file the wrong way or from columns; a Star Promenade by the heads or the sides with their corners.
 - **Of stars:** all eight at once, from the Grand circle, and a quarter, which the 2026 definitions give no beats for.
 - **Of the Alamo ring:** a Hinge.
 - **Of circles:** a Circle Four from facing lines, which would need its own way of being said here; two of them circling; a quarter, which the 2026 definitions give no beats for; a Star by all eight.
