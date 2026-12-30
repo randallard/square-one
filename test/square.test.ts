@@ -943,6 +943,30 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       const alike = need([...REACHED.values()].find(({ set }) => formationOf(set) === "eight-chain-thru" && fasr(set)?.arrangement === "outsides-normal")).set;
       expect([dance(alike, all("swing")), dance(alike, all("courtesy-turn"))]).toEqual([null, null]);
     });
+    it("says who a Star Promenade picks up, however many stars it came by", () => {
+      const star = (count: 1 | 2 | 3 | 4): SquareCall => ({ call: "left-hand-star", who: "boys", count });
+      const then = (from: SquareSet, last: Danced | undefined, count: 1 | 2 | 3 | 4) => need(legalNow(from, last).find((d) => d.call.call === "left-hand-star" && d.call.who === "boys" && d.call.count === count));
+      const picks = (d: Danced) => need(legalNow(d.after, d).find((n) => n.call.call === "star-promenade")).picksUp;
+      const [half, three, full] = ([2, 3, 4] as const).map((n) => need(dance(SQUARED_SET, star(n))));
+      expect([picks(need(half)), picks(need(three)), picks(need(full))]).toEqual([undefined, "corner", "partner"]);
+      // It really is who they've come to: his corner's the girl of the couple before his.
+      for (const [d, by] of [[need(three), 3], [need(full), 0]] as const) for (const [a, b] of need(dance(d.after, { call: "star-promenade", who: "boys" })).steps[0]?.pairs ?? []) expect((Number(b[0]) - Number(a[0]) + 4) % 4).toBe(by);
+      // One after another they add up: half and then three quarters is a quarter past, and half twice is all the way.
+      expect([picks(then(need(half).after, need(half), 3)), picks(then(need(half).after, need(half), 2)), picks(then(need(full).after, need(full), 3))]).toEqual([undefined, "partner", "corner"]);
+    });
+    it("sashays or rolls away in a circle, and turns by the arm in the center wave of a tag", () => {
+      const circle = after(SQUARED_SET, all("circle-left"));
+      for (const call of ["rollaway", "half-sashay"] as const) {
+        const d = need(dance(circle, all(call)));
+        expect([d.formation, need(fasr(d.after)).arrangement]).toEqual(["circle", "half-sashayed-couples"]);
+        sameAs(squaredFrom(d.after), after(squaredFrom(circle), all(call)));
+      }
+      const tag = after(SQUARED_SET, heads("pass-the-ocean"));
+      const turn = (way: "left" | "right", count: 2 | 4): SquareCall => ({ call: "arm-turn", who: "centers", way, count });
+      sameAs(after(tag, turn("right", 2), turn("right", 2)), tag);
+      sameAs(after(tag, turn("right", 2)), need(need(dance(tag, { call: "swing-thru", who: "centers" })).steps[0]).after);
+      expect(dance(tag, turn("left", 2))).toBeNull();
+    });
     it("goes to inverted lines and on from them", () => {
       const box = after(SQUARED_SET, heads("square-thru"));
       const inverted = need(dance(box, all("centers-in")));

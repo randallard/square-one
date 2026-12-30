@@ -216,9 +216,9 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "box":
       return { turns: turn(going(from, to, isBoy(dancer) ? -1 : 1), "partner"), hands: [use("right", "partner", "kept")], flow: FORWARD };
     case "slide":
-      // Whoever's on the right goes across in front, turning all the way round if they're rolled; the other steps back, across and up again.
-      return first ? { turns: [], hands: [], flow: { start: "back", end: "forward" }, open: ["hands"] }
-        : { turns: danced.call.call === "rollaway" ? [{ by: FULL, round: "self" }] : [], hands: [], flow: { start: "left", end: "left" }, open: ["hands"] };
+      // Whoever's on the right goes across in front, turning all the way round if they're rolled; the other steps back, across and up again. A place over in a circle is an eighth round it, too.
+      return first ? { turns: turn(short(from, to), "set"), hands: [], flow: { start: "back", end: "forward" }, open: ["hands"] }
+        : { turns: [...(danced.call.call === "rollaway" ? [{ by: FULL, round: "self" } as const] : []), ...turn(short(from, to), "set")], hands: [], flow: { start: "left", end: "left" }, open: ["hands"] };
     case "turn-back": {
       // Toward their partner, or the middle of the set with nobody beside them; or on the way they were going, which only the call before says.
       const way = beside(before, dancer) === undefined ? (seen(from, { x: 0, y: 0 }).left > 0 ? 1 : -1) : outward(before, dancer) === 1 ? -1 : 1;
