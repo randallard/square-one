@@ -1,10 +1,12 @@
 # Progress & Status
 
-_Last updated: 2026-12-29_
+_Last updated: 2026-12-30_
 
 ## Status / next
 
 **Standards:** last compliance review 2026-12-26: mostly compliant, 3 gaps (stance review 55 days old, template ADRs 1026–1035 not taken, a stale next step and OSV local command), all three closed by #67 ([note](compliance/2026-12-26.md), [journal 42](journal/2026-12-26-1-compliance-and-stance-review-42.md)). Stance review [2026-12-26](reviews/2026-12-26-stance-review.md), next due 2027-01-25. fast-check 5 fixed on #57 (no default import; every `fc.assert` awaited; journal 43), merged. `pnpm-workspace.yaml` uses `audit.ignore` now (pnpm 13 drops `auditConfig`); the `project-conventions` line that names the key follows the template.
+
+**▶ 2026-12-30 (8): THE REST OF THE LEGAL STARTS, RELEASED AS `0.19.0`** ([journal 85](journal/2026-12-30-8-released-as-0-19-85.md)). Journals 77 to 84, on Ryan's word. The tag is `v0.19.0`, and the-lot re-pins to it. **Next:** the older calls the 2026 Mainstream leaves out, on branch `legal-starts`, Walk and Dodge first.
 
 **▶ 2026-12-29 (29): PROMENADES, GRAND SQUARE AND SWING, RELEASED AS `0.18.0`** ([journal 76](journal/2026-12-29-29-released-as-0-18-76.md)). Journals 72 to 75, on Ryan's word. The tag is `v0.18.0`, and the-lot re-pins to it. **Next:** Arm Turn, Ladies In, Men Sashay, then the starts still refused.
 

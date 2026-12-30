@@ -108,6 +108,10 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "courtesy-turn": {
       // As one, to the left: whoever's on the left of the couple backs up, his right hand at her back. In a chain he's turned some of it before she comes, and how much isn't said.
       const by = going(from, to, 1, true);
+      // From face to face each is part way round before they're a couple, and how far they go on from there is only as far as it takes.
+      if (Math.abs(across) < 0.1) return first
+        ? { turns: turn(by, "couple"), hands: [use("left", "partner", "end"), use("right", "partner", "end")], flow: { start: "forward", end: "back" }, open: ["turns"] }
+        : { turns: turn(by, "couple"), hands: [use("left", "partner", "end")], flow: FORWARD, open: ["turns"] };
       // Coming to him in a chain she's facing the other way, so it's him by name.
       return (danced.call.call.includes("chain") ? first : across < 0)
         ? { turns: turn(by, "couple"), hands: [use("left", "partner", "end"), use("right", "partner", "end")], flow: { start: "back", end: "back" }, ...(danced.call.call.includes("chain") ? { open: ["turns"] as const } : {}) }
@@ -149,6 +153,14 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "star-promenade":
       // The boys turn to put their left hands in, with a girl beside each, and they all turn in at home.
       return { turns: [{ by: -90, round: "couple" }, ...turn(90 * ((step.to - step.from - 4) / 3), "set"), { by: 90, round: "couple" }], hands: across > 0 ? [use("left", "beside", "end")] : [use("left", "partner", "end")], flow: FORWARD, open: ["hands"] };
+    case "trade-over":
+      return { turns: turn(going(from, to, across > 0 ? 1 : -1), "partner"), hands: [], flow: FORWARD };
+    case "sashay": {
+      const flow = danced.call.way === "right" ? "right" : "left";
+      return { turns: turn(short(from, to), "set"), hands: [], flow: { start: flow, end: flow } };
+    }
+    case "step-in-and-out":
+      return { turns: [], hands: [], flow: { start: "forward", end: "back" } };
     case "grand-square": {
       // They turn as each side begins, and back in at the very end if they've come home facing their partner.
       const along = n === 7 ? danced.steps[0]?.after[dancer] ?? to : to;
@@ -171,7 +183,7 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "step-to-wave": case "extend":
       return { turns: [], hands: other === undefined || hand === null ? [] : [use(hand, "partner", "kept")], flow: FORWARD };
     case "touch": case "wave-turn":
-      return { turns: turn(going(from, to, byHand), "partner"), hands: hand === null ? [] : [use(hand, "partner", "kept")], flow: FORWARD };
+      return { turns: turn(going(from, to, byHand, part.figure === "wave-turn"), "partner"), hands: hand === null ? [] : [use(hand, "partner", "kept")], flow: FORWARD };
     case "run":
       if (!first) { const flow = moving(from, to); return { turns: [], hands: [], flow: { start: flow, end: flow } }; }
       return { turns: turn(going(from, to, across > 0 ? 1 : -1), "partner"), hands: [], flow: FORWARD };
@@ -204,9 +216,9 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "box":
       return { turns: turn(going(from, to, isBoy(dancer) ? -1 : 1), "partner"), hands: [use("right", "partner", "kept")], flow: FORWARD };
     case "slide":
-      // Whoever's on the right goes across in front, turning all the way round if they're rolled; the other steps back, across and up again.
-      return first ? { turns: [], hands: [], flow: { start: "back", end: "forward" }, open: ["hands"] }
-        : { turns: danced.call.call === "rollaway" ? [{ by: FULL, round: "self" }] : [], hands: [], flow: { start: "left", end: "left" }, open: ["hands"] };
+      // Whoever's on the right goes across in front, turning all the way round if they're rolled; the other steps back, across and up again. A place over in a circle is an eighth round it, too.
+      return first ? { turns: turn(short(from, to), "set"), hands: [], flow: { start: "back", end: "forward" }, open: ["hands"] }
+        : { turns: [...(danced.call.call === "rollaway" ? [{ by: FULL, round: "self" } as const] : []), ...turn(short(from, to), "set")], hands: [], flow: { start: "left", end: "left" }, open: ["hands"] };
     case "turn-back": {
       // Toward their partner, or the middle of the set with nobody beside them; or on the way they were going, which only the call before says.
       const way = beside(before, dancer) === undefined ? (seen(from, { x: 0, y: 0 }).left > 0 ? 1 : -1) : outward(before, dancer) === 1 ? -1 : 1;
@@ -226,7 +238,8 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
       return { turns: turn(going(from, to, part.hand === "left" ? 1 : -1), "four"), hands: inside, flow: FORWARD };
     case "circle":
       // Facing in all the way, so half round to the left turns them to the right.
-      return { turns: turn(going(from, to, -1), "four"), hands: [use("left", "beside", "kept"), use("right", "beside", "kept")], flow: { start: "left", end: "left" } };
+      // All the way round is as far as they can go.
+      { const flow = part.hand === "right" ? "right" : "left"; return { turns: turn(going(from, to, flow === "right" ? 1 : -1, true), "four"), hands: [use("left", "beside", "kept"), use("right", "beside", "kept")], flow: { start: flow, end: flow } }; }
     case "open-out":
       return { turns: turn(going(from, to, 1), "self"), hands: [], flow: FORWARD, open: ["turns", "hands", "flow"] };
     case "clover": case "separate":
