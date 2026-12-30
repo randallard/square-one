@@ -213,7 +213,7 @@ describe("🧪 FASR, and how far it is to an Allemande Left (2026-12-28)", () =>
       // Across the set from where they began it, with their own partner again.
       if (fasr(grand)?.relationship.some((r) => r.is !== "partner") !== false) expect.fail(keyOf(set));
     }
-    expect([...from].sort()).toEqual(["eight-chain-thru", "lh-parallel-waves", "lines-facing-out", "rlg-circle", "squared-set", "trade-by"]);
+    expect([...from].sort()).toEqual(["circle", "eight-chain-thru", "lh-parallel-waves", "lines-facing-out", "rlg-circle", "squared-set", "trade-by"]);
   });
 
   it("Right and Left Grand is there straight away where all8 has it: sashayed waves in order, and Girls Run from a Touch a Quarter", () => {

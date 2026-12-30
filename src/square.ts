@@ -146,11 +146,11 @@ const SHAPES: readonly (readonly [FormationId, readonly Placement[]])[] = [
   ["rh-tidal-two-faced-line", tidal([90, 90, 270, 270])],
   ["lh-tidal-two-faced-line", tidal([270, 270, 90, 90])],
 ];
-/** A placement as one character: on the grid, out to 7 each way, facing one of eight ways. Anything else is a space. */
+/** A placement as one character: on the grid, out to 7 each way, facing one of sixteen ways, which a circle needs. Anything else is a space. */
 function mark({ x, y, facing }: Placement): string {
-  const eighth = normaliseDeg(facing) / 45;
-  const onGrid = Number.isInteger(x) && Number.isInteger(y) && Math.abs(x) <= 7 && Math.abs(y) <= 7 && Number.isInteger(eighth);
-  return onGrid ? String.fromCharCode(48 + ((x + 7) * 15 + y + 7) * 8 + eighth) : " ";
+  const facingIs = normaliseDeg(facing) / 22.5;
+  const onGrid = Number.isInteger(x) && Number.isInteger(y) && Math.abs(x) <= 7 && Math.abs(y) <= 7 && Number.isInteger(facingIs);
+  return onGrid ? String.fromCharCode(48 + ((x + 7) * 15 + y + 7) * 16 + facingIs) : " ";
 }
 const print = (places: readonly Placement[]): string => places.map(mark).sort().join("");
 const quarter = (p: Placement): Placement => ({ x: -p.y, y: p.x, facing: normaliseDeg(p.facing + 90) });
@@ -178,12 +178,26 @@ function onCircle(set: SquareSet, way: 1 | -1 = 1): Slots | null {
   return each((key) => slots.get(key) ?? 0);
 }
 
+/**
+ * On a slot of an infacing circle. The eight places are a squared set's, but everybody faces the middle, as near as sixteen ways of facing go, where in a square a couple faces the same way.
+ */
+const inward = (slot: number): Placement => at(spot(slot), 90 * (Math.floor(mod8(slot) / 2) + 1) + (mod8(slot) % 2 === 0 ? -22.5 : 22.5));
+/** Everybody's slot on an infacing circle, or null if they aren't in one. */
+function inCircle(set: SquareSet): Slots | null {
+  const slots = each((key) => slotOf(set[key]) ?? -1);
+  return DANCERS.every((key) => slots[key] >= 0 && same(set[key], inward(slots[key]))) && new Set(Object.values(slots)).size === 8 ? slots : null;
+}
+/** The squared set a circle would be if they stopped where they are: CALLERLAB's Circle Rule has the heads or the sides dance from one as if it were. */
+export const squaredFrom = (set: SquareSet): SquareSet => each((key) => { const slot = slotOf(set[key]); return slot === null ? set[key] : at(set[key], 90 * (Math.floor(slot / 2) + 1)); });
+/** Where a call's danced from: here, or for the heads or the sides in a circle, the square they make of it first, everybody straightening up. */
+export const startOf = (set: SquareSet, { who }: SquareCall): SquareSet => ((who === "heads" || who === "sides") && formationOf(set) === "circle" ? squaredFrom(set) : set);
+
 const recognised = new WeakMap<SquareSet, FormationId | null>();
 /** The formation they're in, whoever is where in it; null when it isn't one we name. Every call asks, so each set is looked at once. */
 export function formationOf(set: SquareSet): FormationId | null {
   const known = recognised.get(set);
   if (known !== undefined) return known;
-  const formation = KNOWN.get(print(DANCERS.map((key) => set[key]))) ?? (onCircle(set) === null && onCircle(set, -1) === null ? null : "rlg-circle");
+  const formation = KNOWN.get(print(DANCERS.map((key) => set[key]))) ?? (inCircle(set) !== null ? "circle" : onCircle(set) === null && onCircle(set, -1) === null ? null : "rlg-circle");
   recognised.set(set, formation);
   return formation;
 }
@@ -208,11 +222,12 @@ export type SquareCallId =
   | "single-hinge" | "couples-hinge" | "scoot-back" | "recycle" | "spin-the-top" | "cast-off-three-quarters" | "fold" | "cross-fold" | "cross-run" | "centers-in"
   | "tag-the-line" | "three-quarter-tag" | "half-tag" | "quarter-tag"
   // In the 2026 program, and in none of the charts we have.
-  | "allemande-right" | "single-circle-to-a-wave";
+  | "allemande-right" | "single-circle-to-a-wave"
+  | "circle-left" | "circle-right";
 export interface SquareCall {
   readonly call: SquareCallId;
   readonly who: Who;
-  /** Square Thru's hands, and Left Square Thru's. */
+  /** Square Thru's hands, and Left Square Thru's; and how many quarters to circle. */
   readonly count?: 1 | 2 | 3 | 4;
   /** The way the first couple goes, in First Couple Go Left (or Right), Next Couple Go the other: left if it isn't said. The way a Sweep a Quarter circles: always there. */
   readonly way?: "left" | "right";
@@ -271,7 +286,9 @@ export interface CallPart {
     /** A quarter, each on the spot: in to the middle of their line, or whichever way they're told. */
     | "face-in"
     /** Two facing, by both hands, half round to the left: each where the other was, and facing still. */
-    | "single-circle";
+    | "single-circle"
+    /** All eight hand in hand round the set. */
+    | "ring";
   /** The hand both of them give, for a pull by, an arm turn or anything in a wave. */
   readonly hand: Hand;
   /** Who does it with whom. Somebody who isn't in a pair, or {@link alone}, stands still. */
@@ -766,6 +783,17 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
   const formation = formationOf(set);
   const keys = called(set, who);
   if (keys === null || formation === null) return null;
+  if (call === "circle-left" || call === "circle-right") {
+    if (who !== "all" || !(["squared-set", "circle", "facing-lines"] as readonly FormationId[]).includes(formation)) return null;
+    // Lines bend round to a circle as they go: whoever's in the middle of one steps back to where a square has them.
+    const slots = each((key) => { const { x, y } = set[key]; const middle = Math.abs(x) === 1 && Math.abs(y) === 1; return slotOf(at(!middle ? { x, y } : alongX(set) ? { x, y: 3 * y } : { x: 3 * x, y }, 0)) ?? 0; });
+    // To the left is clockwise.
+    return [{ figure: "ring", pairs: [], alone: DANCERS, beats: 4 * count, after: each((key) => inward(slots[key] + (call === "circle-left" ? -2 : 2) * count)) }];
+  }
+  if (formation === "circle") {
+    if (who === "heads" || who === "sides") return drafts(squaredFrom(set), { call, who, count, ...(way === undefined ? {} : { way }), ...(into === undefined ? {} : { into }) });
+    if (call !== "allemande-left") return null;
+  }
   const fromHome = formation === "squared-set";
   if (call === "ladies-chain" && who === "girls") {
     // All four of them, half round in a star.
@@ -782,7 +810,7 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
 
   if (call === "allemande-left") {
     // Definition 6, cases 1 and 2: from an Eight Chain Thru they're facing already; from the others they turn to face first.
-    if (who !== "all" || !(["squared-set", "eight-chain-thru", "lines-facing-out", "trade-by", "lh-parallel-waves", "rlg-circle"] as readonly FormationId[]).includes(formation)) return null;
+    if (who !== "all" || !(["squared-set", "eight-chain-thru", "lines-facing-out", "trade-by", "lh-parallel-waves", "rlg-circle", "circle"] as readonly FormationId[]).includes(formation)) return null;
     // From a Trade By the centers turn who they face, and the outsides the one beside them.
     const ready = formation === "lh-parallel-waves" ? inHand(set, "left") : set;
     // On the circle it's whoever they're facing, so only with the boys going clockwise.
@@ -1325,7 +1353,7 @@ const CALLS_HERE = [
   "first-couple-go-left", "circle-to-a-line", "cloverleaf", "separate", "split-two",
   "single-hinge", "couples-hinge", "scoot-back", "recycle", "spin-the-top", "cast-off-three-quarters", "fold", "cross-fold", "cross-run", "centers-in",
   "tag-the-line", "three-quarter-tag", "half-tag", "quarter-tag",
-  "allemande-right", "single-circle-to-a-wave",
+  "allemande-right", "single-circle-to-a-wave", "circle-left", "circle-right",
 ] as const satisfies readonly SquareCallId[];
 const COUNTS = [1, 2, 3, 4] as const;
 
@@ -1347,13 +1375,15 @@ function sayings(formation: FormationId): readonly SquareCall[] {
   const known = standardFrom.get(formation);
   if (known !== undefined) return known;
   const list = WHO.flatMap((who) => CALLS_HERE.filter((call) => isStandard(call, formation) && (who !== "couples" || call === "circulate")).flatMap((call): readonly SquareCall[] =>
-    (call === "square-thru" || call === "left-square-thru" ? COUNTS.map((count) => ({ call, who, count }))
+    (call === "square-thru" || call === "left-square-thru" || call === "circle-left" || call === "circle-right" ? COUNTS.map((count) => ({ call, who, count }))
       : call === "separate" ? [{ call, who, count: 1 }, { call, who, count: 2 }, { call, who, count: 1, into: "middle" }, { call, who, count: 2, into: "middle" }]
       : call === "tag-the-line" ? [{ call, who }, { call, who, face: "in" }, { call, who, face: "out" }, { call, who, face: "left" }, { call, who, face: "right" }]
       : call === "first-couple-go-left" ? [{ call, who, way: "left" }, { call, who, way: "right" }]
       : [{ call, who }])));
-  standardFrom.set(formation, list);
-  return list;
+  // By the Circle Rule, whatever the heads or the sides can do from a square.
+  const all = formation === "circle" ? [...list.filter(({ who }) => who === "all"), ...sayings("squared-set").filter(({ who }) => who === "heads" || who === "sides")] : list;
+  standardFrom.set(formation, all);
+  return all;
 }
 
 /**
@@ -1433,6 +1463,7 @@ const areNormalIn = (pairs: Pairs | null, set: SquareSet): boolean => pairs !== 
 
 /** Whether who's where is one of the arrangements the charts give a call. The rest of the calls look for themselves. */
 function fits(set: SquareSet, formation: FormationId, { call, who, into }: SquareCall): boolean {
+  if (formation === "circle" && (who === "heads" || who === "sides")) return fits(squaredFrom(set), "squared-set", { call, who, ...(into === undefined ? {} : { into }) });
   if (call === "circulate") return circulateFits(set, formation, who);
   if (call === "extend") return extendFits(set, formation);
   // "0" or "3": the couples facing out.

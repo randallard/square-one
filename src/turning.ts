@@ -6,7 +6,7 @@
  * figure and by what the dancer is in it, from CALLERLAB's definitions. What those leave to the dancer, or to us, is named in
  * {@link Part.open}, and shouldn't be judged. Spec: `docs/spec/flow-and-variety.md`.
  */
-import { DANCERS, type CallPart, type CallStep, type Danced, type Placement, type SquareDancer, type SquareSet } from "./square.js";
+import { DANCERS, startOf, type CallPart, type CallStep, type Danced, type Placement, type SquareDancer, type SquareSet } from "./square.js";
 
 /** What somebody turns round: on the spot, who they have by the hand or go by, themselves and whoever's beside them, four of them, or the set. */
 export type Round = "self" | "partner" | "couple" | "four" | "set";
@@ -42,6 +42,7 @@ const going = (from: Placement, to: Placement, way: 1 | -1, whole = false): numb
 };
 /** The short way round. Half round is to the left, so a caller of this mustn't be asked for one. */
 const short = (from: Placement, to: Placement): number => { const by = wrap(to.facing - from.facing); return by > 180 ? by - FULL : by; };
+const at = (p: Placement, facing: number): Placement => ({ ...p, facing });
 const isBoy = (dancer: SquareDancer): boolean => dancer.endsWith("b");
 /** How far one place is ahead of another and to its left, for somebody facing as they do. */
 function seen(from: Placement, to: { readonly x: number; readonly y: number }): { readonly ahead: number; readonly left: number } {
@@ -68,7 +69,7 @@ const partOf = (step: CallStep, dancer: SquareDancer): CallPart | undefined =>
 export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: SquareDancer): Part {
   const step = danced.steps[n];
   if (step === undefined) throw new RangeError(`flowOf: step ${String(n)} of ${String(danced.steps.length)}`);
-  const before = danced.steps[n - 1]?.after ?? set;
+  const before = danced.steps[n - 1]?.after ?? startOf(set, danced.call);
   const [from, to] = [before[dancer], step.after[dancer]];
   const part = partOf(step, dancer);
   if (part === undefined) {
@@ -213,6 +214,12 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "recycle":
       // Round by the side the wave's hands are on. The end is halfway round when they get there; that the center's gone all the way is ours.
       return { turns: turn(going(from, to, byHand, true), "four"), hands: other === undefined ? [] : [use(byHand === -1 ? (first ? "right" : "left") : first ? "left" : "right", "beside", "kept")], flow: FORWARD, ...(first ? {} : { open: ["turns"] as const }) };
+    case "ring": {
+      // Round the set facing the middle, clockwise to the left; and a little of it on the spot, coming from a square or lines.
+      const all = (danced.call.call === "circle-left" ? -90 : 90) * (danced.call.count ?? 4);
+      const flow = danced.call.call === "circle-left" ? "left" : "right";
+      return { turns: [...turn(all, "set"), ...turn(short(at(from, from.facing + all), to), "self")], hands: [use("left", "beside", "end"), use("right", "beside", "end")], flow: { start: flow, end: flow } };
+    }
     case "single-circle":
       // Circling left they go clockwise, face to face.
       return { turns: turn(-180, "partner"), hands: [use("left", "partner", "end"), use("right", "partner", "end")], flow: FORWARD };

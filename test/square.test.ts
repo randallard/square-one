@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
-  isAllemande, DANCERS, SQUARED_SET, besideOf, callsNow, dance, dancerId, facingOf, formationOf, isHome, isStandard, onLeftOf, slotOf, wayHome, type Danced, type SquareCall, type SquareDancer, type SquareSet, type Who,
+  isAllemande, DANCERS, SQUARED_SET, besideOf, callsNow, dance, dancerId, facingOf, formationOf, isHome, isStandard, onLeftOf, slotOf, squaredFrom, startOf, wayHome, type Danced, type SquareCall, type SquareDancer, type SquareSet, type Who,
 } from "../src/square.js";
 import { REACHED, callsTo, keyOf } from "./reached.js";
 import { fasr } from "../src/fasr.js";
@@ -379,7 +379,8 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       const named = steps.map((step) => [step, ...(step.also ?? [])].flatMap((part) => [...part.pairs.flat(), ...(part.alone ?? [])]));
       if (named.some((keys) => new Set(keys).size !== keys.length)) expect.fail(`somebody's in two parts of ${call.call}`);
       const all = new Set(named.flat());
-      if (DANCERS.some((k) => !all.has(k) && (set[k].x !== after[k].x || set[k].y !== after[k].y || set[k].facing !== after[k].facing))) expect.fail(`${call.who} ${call.call} from ${keyOf(set)} moved somebody it doesn't name`);
+      const from = startOf(set, call);
+      if (DANCERS.some((k) => !all.has(k) && (from[k].x !== after[k].x || from[k].y !== after[k].y || from[k].facing !== after[k].facing))) expect.fail(`${call.who} ${call.call} from ${keyOf(set)} moved somebody it doesn't name`);
     }
   });
 
@@ -391,7 +392,7 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       const again = dance(after, call);
       if (again === null) continue;
       twice.set(call.call, (twice.get(call.call) ?? 0) + 1);
-      if (keyOf(again.after) !== keyOf(set)) expect.fail(`${call.who} ${call.call} twice from ${keyOf(set)}`);
+      if (keyOf(again.after) !== keyOf(startOf(set, call))) expect.fail(`${call.who} ${call.call} twice from ${keyOf(set)}`);
     }
     expect([...twice.keys()].sort()).toEqual(["box-the-gnat", "couples-trade", "half-sashay", "rollaway", "u-turn-back", "zoom"]);
   });
@@ -624,6 +625,34 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       for (const k of DANCERS) expect([isCenter(lines, k), lines[k].facing % 360]).toEqual([isCenter(from, k), from[k].facing % 360]);
       expect(formationOf(after(lines, all("cast-off-three-quarters")))).toBe("facing-lines");
     });
+    it("circles by quarters, left clockwise, from a square, a circle or facing lines, and is only home when it's a square again", () => {
+      const quarter = need(dance(SQUARED_SET, { call: "circle-left", who: "all", count: 1 }));
+      expect([quarter.formation, quarter.beats]).toEqual(["circle", 4]);
+      // Couple 1 is where couple 4 was, and couple 2 where couple 1 was.
+      expect([slotOf(quarter.after["1b"]), slotOf(quarter.after["2b"])]).toEqual([slotOf(SQUARED_SET["4b"]), slotOf(SQUARED_SET["1b"])]);
+      const round = need(dance(SQUARED_SET, all("circle-left")));
+      expect([round.beats, isHome(round.after), isHome(squaredFrom(round.after))]).toEqual([16, false, true]);
+      for (const { set, now } of REACHED.values()) for (const danced of now) {
+        const { call: name, count = 4 } = danced.call;
+        if (name !== "circle-left" && name !== "circle-right") continue;
+        if (danced.formation !== "circle" || danced.beats !== 4 * count) expect.fail(`${name} ${String(count)} from ${keyOf(set)}`);
+        // The rest of the way round, or the same way back, is a full circle from here.
+        const full = keyOf(after(set, { ...danced.call, count: 4 }));
+        if (count !== 4 && keyOf(after(danced.after, { ...danced.call, count: count === 1 ? 3 : count === 3 ? 1 : 2 })) !== full) expect.fail(`${name} on from ${keyOf(set)}`);
+        if (keyOf(after(danced.after, { ...danced.call, call: name === "circle-left" ? "circle-right" : "circle-left" })) !== full) expect.fail(`${name} and back from ${keyOf(set)}`);
+      }
+    });
+    it("goes straight from a circle to an Allemande Left, or to anything the heads or the sides do from a square", () => {
+      const half = after(SQUARED_SET, { call: "circle-left", who: "all", count: 2 });
+      expect(isAllemande(half)).toBe(true);
+      expect(isHome(after(half, all("allemande-left"), all("right-and-left-grand"), all("promenade")))).toBe(true);
+      for (const { set, now } of REACHED.values()) {
+        if (formationOf(set) !== "circle") continue;
+        const theirs = (list: readonly Danced[]) => list.filter(({ call }) => call.who === "heads" || call.who === "sides").map((d) => `${d.call.who} ${d.call.call} ${String(d.call.count)} ${keyOf(d.after)}`);
+        expect(theirs(now)).toEqual(theirs(callsNow(squaredFrom(set))));
+        expect(new Set(now.filter(({ call }) => call.who === "all").map(({ call }) => call.call)).size).toBe(DANCERS.every((k) => (slotOf(set[k]) ?? 0) % 2 === (k.endsWith("b") ? 0 : 1)) ? 3 : 2);
+      }
+    });
     it("turns by the right in an Allemande Right as it does by the left, with an Allemande Left to follow it", () => {
       const circle = end(go(all("allemande-left")));
       const right = need(dance(circle, all("allemande-right")));
@@ -675,7 +704,7 @@ describe("🧪 the square of eight (2026-12-28)", () => {
   });
 
   it("there's always something to call next, and always a way home, from every position there is", () => {
-    expect(REACHED.size).toBe(16_000);
+    expect(REACHED.size).toBe(16_384);
     expect(FROM_HOME.size).toBe(REACHED.size);
     expect(Math.max(...FROM_HOME.values())).toBe(7);
     for (const { now } of REACHED.values()) if (now.length === 0) expect.fail("a dead end");

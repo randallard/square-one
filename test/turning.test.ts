@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DANCERS, dance, SQUARED_SET, type Danced, type SquareCall, type SquareDancer, type SquareSet } from "../src/square.js";
+import { startOf, DANCERS, dance, SQUARED_SET, type Danced, type SquareCall, type SquareDancer, type SquareSet } from "../src/square.js";
 import { flowOf, partsIn, turnedBy, type Part } from "../src/turning.js";
 import { REACHED } from "./reached.js";
 
@@ -112,7 +112,7 @@ describe("every call from everywhere", () => {
       // One in seven is every call from every formation, and a good deal quicker.
       if (seen++ % 7 !== 0) continue;
       for (const danced of now) danced.steps.forEach((step, n) => {
-        const before = danced.steps[n - 1]?.after ?? set;
+        const before = danced.steps[n - 1]?.after ?? startOf(set, danced.call);
         for (const dancer of DANCERS) {
           const part = flowOf(set, danced, n, dancer);
           const name = `${danced.call.who} ${danced.call.call}, ${step.figure}`;

@@ -7,7 +7,7 @@
  */
 
 import type { FormationId } from "./formations.js";
-import { DANCERS, besideOf, dancerId, formationOf, onLeftOf, type SquareDancer, type SquareSet } from "./square.js";
+import { DANCERS, besideOf, dancerId, formationOf, squaredFrom, onLeftOf, type SquareDancer, type SquareSet } from "./square.js";
 
 /** Who's where in the formation, boys and girls. Which of these there are depends on the formation: see the spec. */
 export type ArrangementId =
@@ -210,6 +210,9 @@ function inOrder(set: SquareSet, four: readonly SquareDancer[]): boolean {
 /** The FASR, or null from a formation we don't name, or a set that isn't the same turned half round. */
 export function fasr(set: SquareSet): Fasr | null {
   const formation = formationOf(set);
+  // Who's where in a circle is what it'd be if they stopped and squared up.
+  const square = formation === "circle" ? fasr(squaredFrom(set)) : null;
+  if (square !== null) return { ...square, formation: "circle" };
   if (formation === null || !isReadable(formation)) return null;
   const arrangement = arrangementOf(set, formation);
   const boys = DANCERS.filter(isBoy);
