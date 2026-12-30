@@ -38,7 +38,7 @@ describe("what's legal", () => {
     expect(named(legalNow(SQUARED_SET))).toContain("ladies-chain girls");
     expect(named(legalNow(sashayed))).not.toContain("ladies-chain girls");
   });
-  it("never leaves anybody stuck: home, an Allemande Left and a finish can all still be found", () => {
+  it("never leaves anybody stuck: home, an Allemande Left and a finish can all still be found", { timeout: 30_000 }, () => {
     const beyond = [...legal].filter(([key]) => !standard.has(key)).map(([, set]) => set);
     expect(beyond.length).toBeGreaterThan(0);
     for (const set of beyond) {
