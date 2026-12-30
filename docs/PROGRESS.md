@@ -6,6 +6,12 @@ _Last updated: 2026-12-30_
 
 **Standards:** last compliance review 2026-12-26: mostly compliant, 3 gaps (stance review 55 days old, template ADRs 1026–1035 not taken, a stale next step and OSV local command), all three closed by #67 ([note](compliance/2026-12-26.md), [journal 42](journal/2026-12-26-1-compliance-and-stance-review-42.md)). Stance review [2026-12-26](reviews/2026-12-26-stance-review.md), next due 2027-01-25. fast-check 5 fixed on #57 (no default import; every `fc.assert` awaited; journal 43), merged. `pnpm-workspace.yaml` uses `audit.ignore` now (pnpm 13 drops `auditConfig`); the `project-conventions` line that names the key follows the template.
 
+**▶ 2026-12-30 (16): THE GIRLS' STAR AND A TURNING THAR, RELEASED AS `0.22.0`** ([journal 93](journal/2026-12-30-16-released-as-0-22-93.md)). Journals 91 and 92, on Ryan's word. The tag is `v0.22.0`, and the-lot re-pins to it. **Next:** Backtrack, on branch `legal-starts`, starting with a Promenade that keeps walking.
+
+**▶ 2026-12-30 (15): A THAR'S STAR TURNS WHILE THEY WAIT** ([journal 92](journal/2026-12-30-15-the-star-turns-92.md)), on branch `legal-starts`: `on` says how far it had gone. Released in `0.22.0`. **Next is Ryan's to pick:** a proper hold for Swing is the one left of the last three.
+
+**▶ 2026-12-30 (14): A STAR PROMENADE BY THE GIRLS** ([journal 91](journal/2026-12-30-14-the-girls-star-91.md)), on branch `legal-starts`. **Next:** a thar's star turns while they wait, which is mostly the-lot's. Released in `0.22.0`.
+
 **▶ 2026-12-30 (13): THE LAST OF THE OLDER CALLS, RELEASED AS `0.21.0`** ([journal 90](journal/2026-12-30-13-released-as-0-21-90.md)). Journals 87 and 89, on Ryan's word. The tag is `v0.21.0`, and the-lot re-pins to it. **Next:** Ryan's pick: a Swing's hold (the-lot), or dancers who keep moving between calls.
 
 **▶ 2026-12-30 (12): THE THARS, AND ALL OF THE OLDER CALLS** ([journal 89](journal/2026-12-30-12-the-thars-89.md)), on branch `legal-starts`. Every call in the voice vocabulary is danced but Backtrack. Released in `0.21.0`. **Next is Ryan's to pick:** a proper hold for Swing, or a Star Promenade by the girls.

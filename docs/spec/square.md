@@ -59,7 +59,7 @@ fewest calls that get everybody home.
 | Wrong Way Grand | the Grand circle with the boys clockwise | the Grand, the other way round for each |
 | Swing | the Grand circle either way, with whoever they're facing; a squared set or a circle, with their partner, or `with` their corner. On the Grand circle `with` only fits if it's who he's facing | a squared set, each boy where he was with her on his right |
 | Wrong Way Promenade | as a Promenade from a squared set or a circle | clockwise |
-| Star Promenade | straight after a Left Hand Star by the boys | each to his own home with the girl beside him. `legalNow` needs `last` for it, as `callsNow` does for a Sweep |
+| Star Promenade | straight after a Left Hand Star by the boys, or a Right Hand Star by the girls | each boy to his own home with the girl beside him; the wrong way round if it's the girls'. `legalNow` needs `last` for it, as `callsNow` does for a Sweep |
 | Single File Promenade | everybody from a squared set or a circle, or the boys or the girls from a squared set | home. Legal, and not on a chart by itself |
 | Circle Left, Circle Right | squared set, circle, facing lines | `count` quarters, four beats each, all four if it isn't said. Ends in an infacing circle, which isn't home even where a square would be |
 | anything the heads or the sides do from a square | circle | the Circle Rule: they straighten up to a square first (`startOf`), and it's danced from there |
@@ -125,6 +125,7 @@ fewest calls that get everybody home.
 | Allemande Thar | wherever an Allemande Left goes; the Grand circle facing their partners, without the Allemande | twelve beats or six, to a thar |
 | Wrong Way Thar | the same | to a wrong way thar |
 | Slip the Clutch | either thar | two beats, each a quarter on, to the same |
+| Anything from a thar, with `on` | either thar, its star 1, 2 or 3 quarters further round | the same call from there. Kept with a call, never offered |
 | Shoot the Star, and full around | either thar | four beats or six, to the Grand circle |
 | Allemande Left; Allemande Right | a thar; a wrong way thar | six beats, half round the one they have by the arm |
 
