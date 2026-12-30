@@ -38,6 +38,8 @@ fewest calls that get everybody home.
 | Step to a Wave | facing lines | a right-hand tidal wave |
 | Forward and Back | everybody, the heads or the sides from a squared set or a circle; facing lines | everybody where they were. Eight beats |
 | Right Hand Star, Left Hand Star | the heads, sides, boys or girls from a squared set or a circle; everybody from an Eight Chain Thru or facing lines; the centers of a Double Pass Thru or a Trade By | `count` quarters, two beats each, all four if it isn't said. Facing couples end as facing couples, turned that far; boys or girls end that far round the square. Offered from half way round |
+| Promenade, for the heads or the sides | squared set, circle | `count` quarters round the outside, four beats each, all four if it isn't said. After a quarter or three quarters they're behind the others: a Double Pass Thru |
+| Promenade, for everybody | squared set | all the way, sixteen beats, and home |
 | Circle Left, Circle Right | squared set, circle, facing lines | `count` quarters, four beats each, all four if it isn't said. Ends in an infacing circle, which isn't home even where a square would be |
 | anything the heads or the sides do from a square | circle | the Circle Rule: they straighten up to a square first (`startOf`), and it's danced from there |
 | Allemande Right | the Grand circle, and an Eight Chain Thru or right-hand waves that a Right and Left Grand could start from | with whoever that Grand would start with. Everybody ends on the circle facing the other way, boys clockwise, and an Allemande Left can follow. Half a turn only |
@@ -62,7 +64,8 @@ fewest calls that get everybody home.
 | Half Sashay, Rollaway | couples | normal couples. They end the same |
 | U-Turn Back | anywhere but the circle | anybody, if it leaves a formation we name |
 | Courtesy Turn, Wheel Around | couples facing out; Wheel Around the centers of a Double Pass Thru too | normal couples |
-| Ladies Chain, Flutterwheel, Reverse Flutterwheel | heads or sides, facing lines; Ladies Chain an Eight Chain Thru and centers too | normal couples. `girls` from home is Four Ladies Chain |
+| Ladies Chain | heads or sides, facing lines, an Eight Chain Thru, centers | normal couples. `girls` from home is Four Ladies Chain |
+| Flutterwheel, Reverse Flutterwheel | any facing couples | whoever's on the right leads, or for a Reverse on the left. Standard with normal couples, from a square or facing lines |
 | Sweep a Quarter | straight after a Flutterwheel, Reverse Flutterwheel, Wheel and Deal or another Sweep; the centers after a Ferris Wheel | see below |
 | Chain Down the Line | right-hand two-faced lines, left-hand waves | girls in the center |
 | Circle to a Line | Eight Chain Thru | normal couples |
@@ -71,7 +74,7 @@ fewest calls that get everybody home.
 | Separate, around 1 or 2 (`count`) | whoever's facing out of an inverted square; the outsides of a Trade By, around 1 | to a line, or `into: "middle"` for normal couples in an inverted square |
 | Split Two | the centers of an Eight Chain Thru | |
 | Bend the Line | two-faced lines, lines facing out | normal couples only from lines facing out |
-| Wheel and Deal | right-hand two-faced lines | normal couples |
+| Wheel and Deal | two-faced lines of either hand, lines facing out or in, tidal two-faced lines | any couples, and standard with normal ones. From lines facing one way the couple on the right end in front |
 | Circulate: Boys, Girls | waves, two-faced lines | all four on the ends or all four in the centers (`"0"`, `"1/2"`) |
 | Circulate: Ends (`outsides`), Centers | waves, two-faced lines | |
 | Circulate: All Eight | two-faced lines; right-hand waves, boys on the ends; columns, not GGBB or BBGG | from columns it's Column Circulate |
@@ -109,6 +112,11 @@ fewest calls that get everybody home.
 
 A step can say what the others do meanwhile, in `also`: a list of parts, each with its figure, hand, pairs and `alone`. They share the step's beats, and nobody is
 in two parts. Whoever the call's name is about is in the step itself: the centers passing in a Trade By, with the outsides' trade in `also`.
+
+## Standard, and legal
+
+What's above is mostly what the charts have, which is what `callsNow` gives, and hints and ways home use. `legalNow` gives everything `dance` does from here, by CALLERLAB's 2026 definitions, whoever's in the couples unless a call says. The starts it adds are in
+journals [65](../journal/2026-12-29-18-where-a-call-can-start-65.md), [67](../journal/2026-12-29-20-by-side-and-not-by-sex-67.md) and [70](../journal/2026-12-29-23-more-of-what-is-legal-70.md).
 
 ## A call that goes on from the last
 
