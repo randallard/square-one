@@ -114,6 +114,11 @@ fewest calls that get everybody home.
 | Half Tag | right-hand two-faced lines; lines facing out with two boys or two girls in each couple | right-hand waves |
 | Quarter Tag, Three-Quarter Tag | right-hand two-faced lines, couples all normal or all half-sashayed; lines facing out, two boys on the left of two girls; for the quarter, left-hand waves with the boys or the girls in the center | the charts have these as in use, and not yet standard |
 | Promenade (home) | the circle | to the boy's home; all the way round if he's there |
+| Turn Thru, Left Turn Thru | Eight Chain Thru, facing lines, waves and tidal waves of that hand, the Grand circle; the centers of a tag of that hand, a Double Pass Thru or a Trade By; heads or sides | four beats, each in their own place facing away. In `legalNow` only, as are the rest of these |
+| Walk and Dodge | parallel waves, columns; the centers of a 1/4 box; Boys Walk, Girls Dodge (or the other way about) from facing lines or an Eight Chain Thru with each of them facing the other | four beats |
+| Eight Chain Thru | itself, and right-hand waves | by 1 to 8 hands: two beats for a right hand and three for a left with the Courtesy Turn |
+| Spin Chain Thru | parallel waves; Eight Chain Thru, stepping up first | sixteen beats, to the same waves |
+| Dixie Style to a Wave | facing lines, Double Pass Thru, Eight Chain Thru; heads or sides | six beats, to left-hand waves, a tidal wave or a 1/4 tag |
 
 - **Circulate** is one place on: straight ahead, or for somebody facing out with no place ahead, half round to the other side, facing
   back in. Ends stay ends and centers stay centers, except in a column. It's refused if anyone would land on somebody standing still.
