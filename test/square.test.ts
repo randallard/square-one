@@ -657,6 +657,15 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       }
       expect([...balanced].sort()).toEqual(["alamo-ring", "lh-parallel-waves", "lh-tidal-wave", "rh-parallel-waves", "rh-tidal-wave"]);
     });
+    it("goes forward and back in eight beats, and leaves everybody where they were", () => {
+      const from = new Set<string>();
+      for (const { set, now } of REACHED.values()) for (const danced of now) {
+        if (danced.call.call !== "forward-and-back") continue;
+        from.add(`${String(formationOf(set))} ${danced.call.who}`);
+        if (danced.beats !== 8 || keyOf(danced.after) !== keyOf(startOf(set, danced.call))) expect.fail(keyOf(set));
+      }
+      expect([...from].sort()).toEqual(["circle all", "circle heads", "circle sides", "facing-lines all", "squared-set all", "squared-set heads", "squared-set sides"]);
+    });
     it("turns a star by the hand it's called with, and leaves facing couples as far round as it went", () => {
       const star = (call: "right-hand-star" | "left-hand-star", who: SquareCall["who"], count?: 1 | 2 | 3 | 4) => need(dance(SQUARED_SET, { call, who, ...(count === undefined ? {} : { count }) }));
       // Nobody says how far: all the way, and home. Two more beats than a full star's eight to back out.
@@ -708,7 +717,7 @@ describe("🧪 the square of eight (2026-12-28)", () => {
         if (formationOf(set) !== "circle") continue;
         const theirs = (list: readonly Danced[]) => list.filter(({ call }) => call.who === "heads" || call.who === "sides" || call.call.endsWith("-star")).map((d) => `${d.call.who} ${d.call.call} ${String(d.call.count)} ${keyOf(d.after)}`);
         expect(theirs(now)).toEqual(theirs(callsNow(squaredFrom(set))));
-        expect(new Set(now.filter(({ call }) => call.who === "all").map(({ call }) => call.call)).size).toBe(DANCERS.every((k) => (slotOf(set[k]) ?? 0) % 2 === (k.endsWith("b") ? 0 : 1)) ? 4 : 2);
+        expect(new Set(now.filter(({ call }) => call.who === "all").map(({ call }) => call.call)).size).toBe(DANCERS.every((k) => (slotOf(set[k]) ?? 0) % 2 === (k.endsWith("b") ? 0 : 1)) ? 5 : 3);
       }
     });
     it("turns by the right in an Allemande Right as it does by the left, with an Allemande Left to follow it", () => {

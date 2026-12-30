@@ -223,6 +223,9 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
       const all = byHand * 90 * (danced.call.count ?? 4);
       return { turns: [{ by: -90 * byHand, round: "self" }, { by: all, round: "four" }, { by: 90 * byHand, round: "self" }], hands: hand === null ? [] : [use(hand, "partner", "end")], flow: FORWARD };
     }
+    case "up-and-back":
+      // Hands joined, if they are, as they were or with whoever's beside them.
+      return { turns: [], hands: [], flow: { start: "forward", end: "back" }, open: ["hands"] };
     case "balance":
       return { turns: [], hands: [], flow: { start: "forward", end: "back" } };
     case "ring": {

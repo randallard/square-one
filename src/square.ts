@@ -252,7 +252,7 @@ export type SquareCallId =
   | "circle-left" | "circle-right"
   // `alamo-style` is Allemande Left in the Alamo Style.
   | "alamo-style" | "balance"
-  | "right-hand-star" | "left-hand-star";
+  | "right-hand-star" | "left-hand-star" | "forward-and-back";
 export interface SquareCall {
   readonly call: SquareCallId;
   readonly who: Who;
@@ -321,7 +321,9 @@ export interface CallPart {
     /** A step ahead and back again, hands joined. */
     | "balance"
     /** Four of them, that hand in the middle, walking round it. Each is with whoever's across it. */
-    | "hand-star";
+    | "hand-star"
+    /** Three steps up to the middle, and three back. */
+    | "up-and-back";
   /** The hand both of them give, for a pull by, an arm turn or anything in a wave. */
   readonly hand: Hand;
   /** Who does it with whom. Somebody who isn't in a pair, or {@link alone}, stands still. */
@@ -823,9 +825,15 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
     // To the left is clockwise.
     return [{ figure: "ring", pairs: [], alone: DANCERS, beats: 4 * count, after: each((key) => inward(slots[key] + (call === "circle-left" ? -2 : 2) * count)) }];
   }
+  if (formation === "circle" && call === "forward-and-back" && who === "all") return [{ figure: "up-and-back", pairs: [], alone: DANCERS, beats: 8, after: set }];
   if (formation === "circle") {
     if (isHalf(who)) return drafts(squaredFrom(set), { call, who, count, ...(way === undefined ? {} : { way }), ...(into === undefined ? {} : { into }) });
     if (call !== "allemande-left" && call !== "alamo-style") return null;
+  }
+  if (call === "forward-and-back") {
+    // Eight beats, as the older timing has it for lines that aren't close together already: three steps each way, and a touch.
+    const whole = who === "all" && (formation === "squared-set" || formation === "facing-lines");
+    return whole || ((who === "heads" || who === "sides") && formation === "squared-set") ? [{ figure: "up-and-back", pairs: [], alone: keys, beats: 8, after: set }] : null;
   }
   // Up and back, in whatever wave they're in.
   if (call === "balance") return who === "all" && isStandard(call, formation) ? [{ figure: "balance", pairs: [], alone: DANCERS, beats: 4, after: set }] : null;
@@ -1439,7 +1447,7 @@ const CALLS_HERE = [
   "first-couple-go-left", "circle-to-a-line", "cloverleaf", "separate", "split-two",
   "single-hinge", "couples-hinge", "scoot-back", "recycle", "spin-the-top", "cast-off-three-quarters", "fold", "cross-fold", "cross-run", "centers-in",
   "tag-the-line", "three-quarter-tag", "half-tag", "quarter-tag",
-  "allemande-right", "single-circle-to-a-wave", "circle-left", "circle-right", "alamo-style", "balance", "right-hand-star", "left-hand-star",
+  "allemande-right", "single-circle-to-a-wave", "circle-left", "circle-right", "alamo-style", "balance", "right-hand-star", "left-hand-star", "forward-and-back",
 ] as const satisfies readonly SquareCallId[];
 const COUNTS = [1, 2, 3, 4] as const;
 /** The 2026 definitions time a star from half way round. */
