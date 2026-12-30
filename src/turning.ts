@@ -214,6 +214,8 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "recycle":
       // Round by the side the wave's hands are on. The end is halfway round when they get there; that the center's gone all the way is ours.
       return { turns: turn(going(from, to, byHand, true), "four"), hands: other === undefined ? [] : [use(byHand === -1 ? (first ? "right" : "left") : first ? "left" : "right", "beside", "kept")], flow: FORWARD, ...(first ? {} : { open: ["turns"] as const }) };
+    case "balance":
+      return { turns: [], hands: [], flow: { start: "forward", end: "back" } };
     case "ring": {
       // Round the set facing the middle, clockwise to the left; and a little of it on the spot, coming from a square or lines.
       const all = (danced.call.call === "circle-left" ? -90 : 90) * (danced.call.count ?? 4);

@@ -31,6 +31,11 @@ fewest calls that get everybody home.
 | Allemande Left | squared set, circle, Eight Chain Thru, Trade By, lines facing out, left-hand waves with the girls on the ends | normal couples. From a Trade By the centers turn who they face and the outsides the one beside them; from a wave, who they have by the left hand |
 | Right and Left Grand | the circle, or home; half-sashayed couples in an Eight Chain Thru, Trade By or lines facing out; right-hand waves with the boys in the center | with who they face, or the one beside them if they face nobody, or who they have by the right. From home they face their partner first |
 | Step to a Wave | Eight Chain Thru; the centers of a Double Pass Thru or Trade By | right hands; each lane makes room for two side by side. The centers make one wave across the set, a 1/4 or 3/4 tag |
+| Allemande Left in the Alamo Style | wherever an Allemande Left goes from | the Alamo ring, boys facing in, with the corner by the left and the next one by the right |
+| Swing Thru, Left Swing Thru, Allemande Left, Allemande Right, Balance | the Alamo ring | all eight as one ring. With the boys facing out, an Allemande goes half round further to come out |
+| Touch a Quarter | the Grand circle | the Alamo ring, girls facing in |
+| Balance | waves, tidal waves | nobody ends up anywhere else |
+| Step to a Wave | facing lines | a right-hand tidal wave |
 | Circle Left, Circle Right | squared set, circle, facing lines | `count` quarters, four beats each, all four if it isn't said. Ends in an infacing circle, which isn't home even where a square would be |
 | anything the heads or the sides do from a square | circle | the Circle Rule: they straighten up to a square first (`startOf`), and it's danced from there |
 | Allemande Right | the Grand circle, and an Eight Chain Thru or right-hand waves that a Right and Left Grand could start from | with whoever that Grand would start with. Everybody ends on the circle facing the other way, boys clockwise, and an Allemande Left can follow. Half a turn only |
@@ -110,7 +115,7 @@ which way, in `sweeps` on what it returns, and `callsNow(set, last)` offers it w
 
 ## What's checked
 
-From home these calls reach 16,384 different positions. The tests go through every one: each has something to call next, none is more
+From home these calls reach 16,512 different positions. The tests go through every one: each has something to call next, none is more
 than seven calls from home, a call for everybody ends where [standard-applications.md](standard-applications.md) says, and every
 Circulate keeps the formation. Random walks check that nobody shares a spot and that each step carries on from the last.
 

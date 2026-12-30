@@ -187,6 +187,29 @@ function inCircle(set: SquareSet): Slots | null {
   const slots = each((key) => slotOf(set[key]) ?? -1);
   return DANCERS.every((key) => slots[key] >= 0 && same(set[key], inward(slots[key]))) && new Set(Object.values(slots)).size === 8 ? slots : null;
 }
+interface Ring { readonly slots: Slots; readonly facingIn: Readonly<Record<SquareDancer, boolean>> }
+/** An Alamo ring: a circle with every other dancer facing out. */
+const inRing = ({ slots, facingIn }: Ring): SquareSet => each((key) => (facingIn[key] ? inward(slots[key]) : turned(inward(slots[key]), 180)));
+/** Who's where in an Alamo ring, or null if they aren't in one. */
+function ringOf(set: SquareSet): Ring | null {
+  const slots = each((key) => slotOf(set[key]) ?? -1);
+  if (DANCERS.some((key) => slots[key] < 0) || new Set(Object.values(slots)).size !== 8) return null;
+  const facingIn = each((key) => same(set[key], inward(slots[key])));
+  const evens = facingIn[DANCERS.find((key) => slots[key] === 0) ?? "1b"];
+  const ring = { slots, facingIn };
+  return DANCERS.every((key) => facingIn[key] === (slots[key] % 2 === 0 ? evens : !evens) && same(set[key], inRing(ring)[key])) ? ring : null;
+}
+/** Everybody in it with whoever they have by that hand. Facing in, the right hand is to the next one counterclockwise. */
+const ringPairs = ({ slots, facingIn }: Ring, hand: "right" | "left"): Pairs => DANCERS.flatMap((key) => {
+  const other = DANCERS.find((k) => slots[k] === mod8(slots[key] + (hand === "right" ? 1 : -1)));
+  return facingIn[key] && other !== undefined ? [[key, other] as const] : [];
+});
+/** Half round by that hand: each where the other was, and facing the other way. */
+function ringHalf(ring: Ring, hand: "right" | "left"): Ring {
+  const to = new Map(ringPairs(ring, hand).flatMap(([a, b]) => [[a, ring.slots[b]], [b, ring.slots[a]]] as const));
+  return { slots: each((key) => to.get(key) ?? 0), facingIn: each((key) => !ring.facingIn[key]) };
+}
+
 /** The squared set a circle would be if they stopped where they are: CALLERLAB's Circle Rule has the heads or the sides dance from one as if it were. */
 export const squaredFrom = (set: SquareSet): SquareSet => each((key) => { const slot = slotOf(set[key]); return slot === null ? set[key] : at(set[key], 90 * (Math.floor(slot / 2) + 1)); });
 /** Where a call's danced from: here, or for the heads or the sides in a circle, the square they make of it first, everybody straightening up. */
@@ -197,7 +220,7 @@ const recognised = new WeakMap<SquareSet, FormationId | null>();
 export function formationOf(set: SquareSet): FormationId | null {
   const known = recognised.get(set);
   if (known !== undefined) return known;
-  const formation = KNOWN.get(print(DANCERS.map((key) => set[key]))) ?? (inCircle(set) !== null ? "circle" : onCircle(set) === null && onCircle(set, -1) === null ? null : "rlg-circle");
+  const formation = KNOWN.get(print(DANCERS.map((key) => set[key]))) ?? (inCircle(set) !== null ? "circle" : ringOf(set) !== null ? "alamo-ring" : onCircle(set) === null && onCircle(set, -1) === null ? null : "rlg-circle");
   recognised.set(set, formation);
   return formation;
 }
@@ -223,7 +246,9 @@ export type SquareCallId =
   | "tag-the-line" | "three-quarter-tag" | "half-tag" | "quarter-tag"
   // In the 2026 program, and in none of the charts we have.
   | "allemande-right" | "single-circle-to-a-wave"
-  | "circle-left" | "circle-right";
+  | "circle-left" | "circle-right"
+  // `alamo-style` is Allemande Left in the Alamo Style.
+  | "alamo-style" | "balance";
 export interface SquareCall {
   readonly call: SquareCallId;
   readonly who: Who;
@@ -288,7 +313,9 @@ export interface CallPart {
     /** Two facing, by both hands, half round to the left: each where the other was, and facing still. */
     | "single-circle"
     /** All eight hand in hand round the set. */
-    | "ring";
+    | "ring"
+    /** A step ahead and back again, hands joined. */
+    | "balance";
   /** The hand both of them give, for a pull by, an arm turn or anything in a wave. */
   readonly hand: Hand;
   /** Who does it with whom. Somebody who isn't in a pair, or {@link alone}, stands still. */
@@ -792,7 +819,32 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
   }
   if (formation === "circle") {
     if (who === "heads" || who === "sides") return drafts(squaredFrom(set), { call, who, count, ...(way === undefined ? {} : { way }), ...(into === undefined ? {} : { into }) });
-    if (call !== "allemande-left") return null;
+    if (call !== "allemande-left" && call !== "alamo-style") return null;
+  }
+  // Up and back, in whatever wave they're in.
+  if (call === "balance") return who === "all" && isStandard(call, formation) ? [{ figure: "balance", pairs: [], alone: DANCERS, beats: 4, after: set }] : null;
+  if (call === "alamo-style") {
+    // An Allemande Left that stops with the boys facing in, and keeps hold: with the left hand for the corner, and the right for the next one.
+    const left = formation === "alamo-ring" ? null : drafts(set, { call: "allemande-left", who });
+    const slots = left?.[0] && onCircle(left[0].after);
+    return left?.[0] && slots ? [{ ...left[0], beats: 4, after: inRing({ slots, facingIn: each(isBoy) }) }] : null;
+  }
+  const ring = ringOf(set);
+  if (ring !== null) {
+    if (who !== "all") return null;
+    if (call === "swing-thru" || call === "left-swing-thru") {
+      const [first, second] = call === "swing-thru" ? ["right", "left"] as const : ["left", "right"] as const;
+      const half = ringHalf(ring, first);
+      return [
+        { figure: "wave-turn", hand: first, pairs: ringPairs(ring, first), beats: 3, after: inRing(half) },
+        { figure: "wave-turn", hand: second, pairs: ringPairs(half, second), beats: 3, after: inRing(ringHalf(half, second)) },
+      ];
+    }
+    if (call !== "allemande-left" && call !== "allemande-right") return null;
+    // Round by the hand they have there, and on to the circle; with the boys facing out, half round further.
+    const hand = call === "allemande-left" ? "left" : "right";
+    const { slots } = ring.facingIn["1b"] ? ring : ringHalf(ring, hand);
+    return [{ figure: "arm-turn", hand, pairs: ringPairs(ring, hand), beats: 8, after: circled(slots, hand === "left" ? 1 : -1) }];
   }
   const fromHome = formation === "squared-set";
   if (call === "ladies-chain" && who === "girls") {
@@ -988,6 +1040,12 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
         ? { ...p, x: p.x + dx, y: onward ? 2 * p.y + way.y : Math.sign(p.y) }
         : { ...p, y: p.y + dy, x: onward ? 2 * p.x + way.x : Math.sign(p.x) };
     }) }];
+  }
+  if (call === "touch-a-quarter" && formation === "rlg-circle") {
+    // Each where the other was, and a quarter to the right from along the circle is out for the boys and in for the girls.
+    const slots = who === "all" ? onCircle(set) : null;
+    const to = slots && each((key) => mod8(slots[key] + (isBoy(key) ? 1 : -1)));
+    return slots && to && [{ figure: "touch", hand: "right", pairs: pairsBy(DANCERS, (key) => bySlot(slots, to[key])) ?? [], beats: 2, after: inRing({ slots: to, facingIn: each((key) => !isBoy(key)) }) }];
   }
   if (call === "ocean-wave" || call === "touch-a-quarter") {
     if (middleFour !== null && call === "ocean-wave") return [{ figure: "step-to-wave", hand: "right", pairs: middleFour, beats: 2, after: toCenterWave(set, keys, "right") }];
@@ -1353,7 +1411,7 @@ const CALLS_HERE = [
   "first-couple-go-left", "circle-to-a-line", "cloverleaf", "separate", "split-two",
   "single-hinge", "couples-hinge", "scoot-back", "recycle", "spin-the-top", "cast-off-three-quarters", "fold", "cross-fold", "cross-run", "centers-in",
   "tag-the-line", "three-quarter-tag", "half-tag", "quarter-tag",
-  "allemande-right", "single-circle-to-a-wave", "circle-left", "circle-right",
+  "allemande-right", "single-circle-to-a-wave", "circle-left", "circle-right", "alamo-style", "balance",
 ] as const satisfies readonly SquareCallId[];
 const COUNTS = [1, 2, 3, 4] as const;
 
@@ -1364,6 +1422,10 @@ const COUNTS = [1, 2, 3, 4] as const;
 export function isStandard(call: SquareCallId, formation: FormationId): boolean {
   if (call === "right-and-left-grand" && formation === "squared-set") return true;
   // No chart has these two. These are where the 2026 definition starts an Allemande Right, but for a ring; a Single Circle to a Wave is for any who are facing, so it goes wherever a Step to a Wave does.
+  // The 2026 definitions have these from the ring; and Alamo Style from wherever an Allemande Left goes. Of what the older charts put under Alamo Style, the ring's own line is a Balance.
+  if (formation === "alamo-ring") return call === "allemande-left" || call === "allemande-right" || call === "balance" || call === "swing-thru" || call === "left-swing-thru";
+  if (call === "alamo-style") return isStandard("allemande-left", formation);
+  if (call === "balance") return formation === "rh-parallel-waves" || formation === "lh-parallel-waves" || formation === "rh-tidal-wave" || formation === "lh-tidal-wave";
   if (call === "allemande-right") return formation === "rlg-circle" || formation === "eight-chain-thru" || formation === "rh-parallel-waves";
   if (call === "single-circle-to-a-wave") return isStandard("ocean-wave", formation);
   return callsFrom(formation).includes(call) || (formation === "inverted-square" && callsFrom("squared-set").includes(call));

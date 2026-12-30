@@ -211,8 +211,8 @@ function inOrder(set: SquareSet, four: readonly SquareDancer[]): boolean {
 export function fasr(set: SquareSet): Fasr | null {
   const formation = formationOf(set);
   // Who's where in a circle is what it'd be if they stopped and squared up.
-  const square = formation === "circle" ? fasr(squaredFrom(set)) : null;
-  if (square !== null) return { ...square, formation: "circle" };
+  const square = formation === "circle" || formation === "alamo-ring" ? fasr(squaredFrom(set)) : null;
+  if (square !== null && formation !== null) return { ...square, formation };
   if (formation === null || !isReadable(formation)) return null;
   const arrangement = arrangementOf(set, formation);
   const boys = DANCERS.filter(isBoy);
