@@ -122,6 +122,11 @@ fewest calls that get everybody home.
 | Do Paso | squared set, circle, the Grand circle facing their partners | twelve beats, to a square |
 | Walk Around the Corner | squared set, circle, the Grand circle facing their corners | eight beats, to the Grand circle facing their partners |
 | See Saw | the Grand circle facing their partners | eight beats, to it facing their corners |
+| Allemande Thar | wherever an Allemande Left goes; the Grand circle facing their partners, without the Allemande | twelve beats or six, to a thar |
+| Wrong Way Thar | the same | to a wrong way thar |
+| Slip the Clutch | either thar | two beats, each a quarter on, to the same |
+| Shoot the Star, and full around | either thar | four beats or six, to the Grand circle |
+| Allemande Left; Allemande Right | a thar; a wrong way thar | six beats, half round the one they have by the arm |
 
 - **Circulate** is one place on: straight ahead, or for somebody facing out with no place ahead, half round to the other side, facing
   back in. Ends stay ends and centers stay centers, except in a column. It's refused if anyone would land on somebody standing still.
