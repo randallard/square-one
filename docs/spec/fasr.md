@@ -99,6 +99,6 @@ Over all 15,936 positions the calls reach:
 - `fasr` reads every one, and its arrangement and number agree with all8's diagrams, transcribed separately in the test. So do the ones no call reaches yet.
 - Every true Allemande, then the Grand and Promenade, is home; and the boys and girls were both in sequence.
 - Every true Grand, then the Promenade, is home, from each start the charts have.
-- There's always a way to an Allemande, six calls at most. That `toAllemande` finds the shortest is checked on one in 37.
+- There's always a way to an Allemande, five calls at most. That `toAllemande` finds the shortest is checked on one in 37.
 
 Nineteen of all8's named setups (`B1c`, `L4r`, `W2p`…) read as he names them, and five get-outs he lists end where an Allemande can be called.

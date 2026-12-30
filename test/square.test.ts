@@ -177,9 +177,9 @@ describe("🧪 the square of eight (2026-12-28)", () => {
   it("a call for everybody ends where CALLERLAB's definitions have it end, from every position there is", () => {
     for (const { set: from, now } of REACHED.values()) for (const danced of now) {
       const at = formationOf(from);
-      const { call, who, count = 4 } = danced.call;
-      // The chart's promenade ends still promenading; ours is Promenade Home.
-      if (at === null || who !== "all" || count !== 4 || call === "promenade") continue;
+      const { call, who, count = 4, face } = danced.call;
+      // The chart's promenade ends still promenading; ours is Promenade Home. And a Tag the Line's last quarter is its own test.
+      if (at === null || who !== "all" || count !== 4 || call === "promenade" || face !== undefined) continue;
       const apps: readonly StandardApplication[] = STANDARD_APPLICATIONS[call].applications;
       // The chart's own line for this formation, or the one for the smallest group that dances it.
       const lines = apps.some((app) => app.from === at) ? apps.filter((app) => app.from === at) : apps.filter((app) => app.from !== "any" && formationsHolding(app.from).includes(at));
@@ -621,6 +621,22 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       expect(formationOf(lines)).toBe("lines-facing-out");
       for (const k of DANCERS) expect([isCenter(lines, k), lines[k].facing % 360]).toEqual([isCenter(from, k), from[k].facing % 360]);
       expect(formationOf(after(lines, all("cast-off-three-quarters")))).toBe("facing-lines");
+    });
+    it("tags the line a quarter of the way at a time, passing right shoulders, and then turns the way it's told", () => {
+      const lines = end(go(heads("square-thru"), all("veer-left")));
+      const tagged = (call: SquareCall["call"], face?: SquareCall["face"]) => need(dance(lines, { call, who: "all", ...(face === undefined ? {} : { face }) }));
+      expect((["quarter-tag", "half-tag", "three-quarter-tag", "tag-the-line"] as const).map((call) => [tagged(call).formation, tagged(call).beats])).toEqual([["rh-quarter-tag", 3], ["rh-parallel-waves", 4], ["rh-three-quarter-tag", 5], ["completed-double-pass-thru", 6]]);
+      expect((["in", "out", "left", "right"] as const).map((face) => tagged("tag-the-line", face).formation)).toEqual(["facing-lines", "lines-facing-out", "lh-two-faced-lines", "rh-two-faced-lines"]);
+      // Each is an Extend from the one before, however far it's gone.
+      sameAs(after(tagged("quarter-tag").after, all("extend")), tagged("half-tag").after);
+      sameAs(after(tagged("half-tag").after, all("extend")), tagged("three-quarter-tag").after);
+      sameAs(after(tagged("three-quarter-tag").after, all("extend")), tagged("tag-the-line").after);
+      // Everybody ends on the far side of the middle of their own line, and nobody changes lines.
+      for (const { set, now } of REACHED.values()) for (const danced of now) {
+        if (danced.call.call !== "tag-the-line" || danced.call.face !== undefined) continue;
+        const inX = DANCERS.some((k) => Math.abs(set[k].x) === 3);
+        if (!DANCERS.every((k) => { const [a, b] = [set[k], danced.after[k]]; return inX ? Math.sign(a.x) === -Math.sign(b.x) && a.y === b.y : Math.sign(a.y) === -Math.sign(b.y) && a.x === b.x; })) expect.fail(`a tag from ${keyOf(set)}`);
+      }
     });
     it("offers each of them somewhere", () => {
       const offered = new Set([...REACHED.values()].flatMap(({ now }) => now.map((d) => d.call.call)));

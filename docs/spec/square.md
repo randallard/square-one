@@ -75,6 +75,9 @@ fewest calls that get everybody home.
 | Cross Fold | centers of waves; ends of right-hand waves or lines facing out | centers all boys or all girls; boys on the ends of the waves; in lines, two boys on the left of two girls |
 | Cross Run (centers) | waves | centers all boys or all girls, but not boys in right-hand waves |
 | Centers In | Completed Double Pass Thru | |
+| Tag the Line, and `face` in, out, left or right | right-hand two-faced lines, lines facing out | a quarter in to the middle of their own line, and all the way past. The last quarter has no beats of its own |
+| Half Tag | right-hand two-faced lines; lines facing out with two boys or two girls in each couple | right-hand waves |
+| Quarter Tag, Three-Quarter Tag | right-hand two-faced lines, couples all normal or all half-sashayed; lines facing out, two boys on the left of two girls; for the quarter, left-hand waves with the boys or the girls in the center | the charts have these as in use, and not yet standard |
 | Promenade (home) | the circle | to the boy's home; all the way round if he's there |
 
 - **Circulate** is one place on: straight ahead, or for somebody facing out with no place ahead, half round to the other side, facing
