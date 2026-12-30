@@ -212,8 +212,11 @@ function ringHalf(ring: Ring, hand: "right" | "left"): Ring {
 
 /** The squared set a circle would be if they stopped where they are: CALLERLAB's Circle Rule has the heads or the sides dance from one as if it were. */
 export const squaredFrom = (set: SquareSet): SquareSet => each((key) => { const slot = slotOf(set[key]); return slot === null ? set[key] : at(set[key], 90 * (Math.floor(slot / 2) + 1)); });
-/** Where a call's danced from: here, or for the heads or the sides in a circle, the square they make of it first, everybody straightening up. */
-export const startOf = (set: SquareSet, { who }: SquareCall): SquareSet => ((who === "heads" || who === "sides") && formationOf(set) === "circle" ? squaredFrom(set) : set);
+const isStar = (call: SquareCallId): boolean => call === "right-hand-star" || call === "left-hand-star";
+/** Half of a square, called from a circle. */
+const isHalf = (who: Who): boolean => who === "heads" || who === "sides" || who === "boys" || who === "girls";
+/** Where a call's danced from: here, or for half of the set in a circle, the square they make of it first, everybody straightening up. */
+export const startOf = (set: SquareSet, { who }: SquareCall): SquareSet => (isHalf(who) && formationOf(set) === "circle" ? squaredFrom(set) : set);
 
 const recognised = new WeakMap<SquareSet, FormationId | null>();
 /** The formation they're in, whoever is where in it; null when it isn't one we name. Every call asks, so each set is looked at once. */
@@ -248,11 +251,12 @@ export type SquareCallId =
   | "allemande-right" | "single-circle-to-a-wave"
   | "circle-left" | "circle-right"
   // `alamo-style` is Allemande Left in the Alamo Style.
-  | "alamo-style" | "balance";
+  | "alamo-style" | "balance"
+  | "right-hand-star" | "left-hand-star";
 export interface SquareCall {
   readonly call: SquareCallId;
   readonly who: Who;
-  /** Square Thru's hands, and Left Square Thru's; and how many quarters to circle. */
+  /** Square Thru's hands, and Left Square Thru's; and how many quarters to circle, or to turn a star. */
   readonly count?: 1 | 2 | 3 | 4;
   /** The way the first couple goes, in First Couple Go Left (or Right), Next Couple Go the other: left if it isn't said. The way a Sweep a Quarter circles: always there. */
   readonly way?: "left" | "right";
@@ -315,7 +319,9 @@ export interface CallPart {
     /** All eight hand in hand round the set. */
     | "ring"
     /** A step ahead and back again, hands joined. */
-    | "balance";
+    | "balance"
+    /** Four of them, that hand in the middle, walking round it. Each is with whoever's across it. */
+    | "hand-star";
   /** The hand both of them give, for a pull by, an arm turn or anything in a wave. */
   readonly hand: Hand;
   /** Who does it with whom. Somebody who isn't in a pair, or {@link alone}, stands still. */
@@ -818,7 +824,7 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
     return [{ figure: "ring", pairs: [], alone: DANCERS, beats: 4 * count, after: each((key) => inward(slots[key] + (call === "circle-left" ? -2 : 2) * count)) }];
   }
   if (formation === "circle") {
-    if (who === "heads" || who === "sides") return drafts(squaredFrom(set), { call, who, count, ...(way === undefined ? {} : { way }), ...(into === undefined ? {} : { into }) });
+    if (isHalf(who)) return drafts(squaredFrom(set), { call, who, count, ...(way === undefined ? {} : { way }), ...(into === undefined ? {} : { into }) });
     if (call !== "allemande-left" && call !== "alamo-style") return null;
   }
   // Up and back, in whatever wave they're in.
@@ -854,6 +860,14 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
     const starred = straightOn(set, pairs);
     const turning = DANCERS.filter(isBoy).map((boy) => [boy, besideOf(set, boy)] as const).flatMap(([boy, own]) => pairs.flatMap(([a, b]) => (a === own ? [[boy, b] as const] : b === own ? [[boy, a] as const] : [])));
     return [{ figure: "star", hand: "right", pairs, beats: 4, after: starred }, { figure: "courtesy-turn", hand: "left", pairs: turning, beats: 4, after: halfTurned(set, pairs) }];
+  }
+  if (isStar(call) && (who === "boys" || who === "girls")) {
+    // In from home, and out again to the same place in the square, or that much further round it.
+    const slots = fromHome ? each((key) => slotOf(set[key]) ?? 0) : null;
+    const pairs = slots && pairsBy(keys, (key) => bySlot(slots, slots[key] + 4));
+    if (slots === null || pairs === null || pairs.flat().some((key) => !keys.includes(key))) return null;
+    const by = (call === "right-hand-star" ? -1 : 1) * count;
+    return [{ figure: "hand-star", hand: call === "right-hand-star" ? "right" : "left", pairs, beats: 2 * count, after: move(set, Object.fromEntries(keys.map((key) => [key, at(spot(slots[key] + 2 * by), set[key].facing + 90 * by)]))) }];
   }
   // Heads and sides are how you call half a square, whichever way they face; centers and outsides, half of the others.
   const inSquare = fromHome || formation === "inverted-square" || formation === "out-facing-square";
@@ -1183,6 +1197,20 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
         { figure: "flutter", hand, pairs: pairs.map(([a, b]) => (leads.includes(a) ? [a, b] : [b, a])), beats: 4, after: halfTurned(near, brought) },
       ]);
     }
+    case "right-hand-star": case "left-hand-star": {
+      // CALLERLAB leaves the way they face at the end to the next call. Here they're the same facing couples, turned as far as the star was.
+      const middles = keys.map((key) => [key, middleOfFour(near, key)] as const);
+      const across = pairsBy(keys, (key) => { const facing = facingOf(near, key); return facing === null ? null : besideOf(near, facing); });
+      if (across === null) return null;
+      const moved: Moved = {};
+      for (const [key, m] of middles) {
+        if (m === null) return null;
+        let [dx, dy] = [near[key].x - m.x, near[key].y - m.y];
+        for (let n = 0; n < count; n++) [dx, dy] = call === "right-hand-star" ? [dy, -dx] : [-dy, dx];
+        moved[key] = at({ x: m.x + dx, y: m.y + dy }, near[key].facing + (call === "right-hand-star" ? -90 : 90) * count);
+      }
+      return settle([{ figure: "hand-star", hand: call === "right-hand-star" ? "right" : "left", pairs: across, beats: 2 * count, after: move(near, moved) }]);
+    }
     case "sweep-a-quarter": {
       const sides = couples(near, keys);
       const middles = keys.map((key) => [key, middleOfFour(near, key)] as const);
@@ -1411,9 +1439,11 @@ const CALLS_HERE = [
   "first-couple-go-left", "circle-to-a-line", "cloverleaf", "separate", "split-two",
   "single-hinge", "couples-hinge", "scoot-back", "recycle", "spin-the-top", "cast-off-three-quarters", "fold", "cross-fold", "cross-run", "centers-in",
   "tag-the-line", "three-quarter-tag", "half-tag", "quarter-tag",
-  "allemande-right", "single-circle-to-a-wave", "circle-left", "circle-right", "alamo-style", "balance",
+  "allemande-right", "single-circle-to-a-wave", "circle-left", "circle-right", "alamo-style", "balance", "right-hand-star", "left-hand-star",
 ] as const satisfies readonly SquareCallId[];
 const COUNTS = [1, 2, 3, 4] as const;
+/** The 2026 definitions time a star from half way round. */
+const STAR_COUNTS = [2, 3, 4] as const;
 
 /**
  * Whether CALLERLAB's charts have this call from this formation, with two the charts leave to the caller: "face your partner,
@@ -1425,6 +1455,8 @@ export function isStandard(call: SquareCallId, formation: FormationId): boolean 
   // The 2026 definitions have these from the ring; and Alamo Style from wherever an Allemande Left goes. Of what the older charts put under Alamo Style, the ring's own line is a Balance.
   if (formation === "alamo-ring") return call === "allemande-left" || call === "allemande-right" || call === "balance" || call === "swing-thru" || call === "left-swing-thru";
   if (call === "alamo-style") return isStandard("allemande-left", formation);
+  // By the definition any facing couples, which is more than the older charts have.
+  if (isStar(call)) return (["squared-set", "circle", "eight-chain-thru", "facing-lines", "double-pass-thru", "trade-by"] as readonly FormationId[]).includes(formation);
   if (call === "balance") return formation === "rh-parallel-waves" || formation === "lh-parallel-waves" || formation === "rh-tidal-wave" || formation === "lh-tidal-wave";
   if (call === "allemande-right") return formation === "rlg-circle" || formation === "eight-chain-thru" || formation === "rh-parallel-waves";
   if (call === "single-circle-to-a-wave") return isStandard("ocean-wave", formation);
@@ -1438,12 +1470,13 @@ function sayings(formation: FormationId): readonly SquareCall[] {
   if (known !== undefined) return known;
   const list = WHO.flatMap((who) => CALLS_HERE.filter((call) => isStandard(call, formation) && (who !== "couples" || call === "circulate")).flatMap((call): readonly SquareCall[] =>
     (call === "square-thru" || call === "left-square-thru" || call === "circle-left" || call === "circle-right" ? COUNTS.map((count) => ({ call, who, count }))
+      : isStar(call) ? STAR_COUNTS.map((count) => ({ call, who, count }))
       : call === "separate" ? [{ call, who, count: 1 }, { call, who, count: 2 }, { call, who, count: 1, into: "middle" }, { call, who, count: 2, into: "middle" }]
       : call === "tag-the-line" ? [{ call, who }, { call, who, face: "in" }, { call, who, face: "out" }, { call, who, face: "left" }, { call, who, face: "right" }]
       : call === "first-couple-go-left" ? [{ call, who, way: "left" }, { call, who, way: "right" }]
       : [{ call, who }])));
   // By the Circle Rule, whatever the heads or the sides can do from a square.
-  const all = formation === "circle" ? [...list.filter(({ who }) => who === "all"), ...sayings("squared-set").filter(({ who }) => who === "heads" || who === "sides")] : list;
+  const all = formation === "circle" ? [...list.filter(({ who }) => who === "all"), ...sayings("squared-set").filter(({ call, who }) => who === "heads" || who === "sides" || (isStar(call) && isHalf(who)))] : list;
   standardFrom.set(formation, all);
   return all;
 }
@@ -1525,7 +1558,7 @@ const areNormalIn = (pairs: Pairs | null, set: SquareSet): boolean => pairs !== 
 
 /** Whether who's where is one of the arrangements the charts give a call. The rest of the calls look for themselves. */
 function fits(set: SquareSet, formation: FormationId, { call, who, into }: SquareCall): boolean {
-  if (formation === "circle" && (who === "heads" || who === "sides")) return fits(squaredFrom(set), "squared-set", { call, who, ...(into === undefined ? {} : { into }) });
+  if (formation === "circle" && isHalf(who)) return fits(squaredFrom(set), "squared-set", { call, who, ...(into === undefined ? {} : { into }) });
   if (call === "circulate") return circulateFits(set, formation, who);
   if (call === "extend") return extendFits(set, formation);
   // "0" or "3": the couples facing out.

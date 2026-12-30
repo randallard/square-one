@@ -657,6 +657,32 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       }
       expect([...balanced].sort()).toEqual(["alamo-ring", "lh-parallel-waves", "lh-tidal-wave", "rh-parallel-waves", "rh-tidal-wave"]);
     });
+    it("turns a star by the hand it's called with, and leaves facing couples as far round as it went", () => {
+      const star = (call: "right-hand-star" | "left-hand-star", who: SquareCall["who"], count?: 1 | 2 | 3 | 4) => need(dance(SQUARED_SET, { call, who, ...(count === undefined ? {} : { count }) }));
+      // Nobody says how far: all the way, and home. Two more beats than a full star's eight to back out.
+      expect([star("right-hand-star", "heads").beats, isHome(star("right-hand-star", "heads").after)]).toEqual([10, true]);
+      expect([star("left-hand-star", "boys").beats, isHome(star("left-hand-star", "boys").after)]).toEqual([8, true]);
+      // By the right is clockwise: three quarters of it has the heads behind the sides, or in front of them.
+      const [right, left] = [star("right-hand-star", "heads", 3), star("left-hand-star", "heads", 3)];
+      expect([right.formation, right.beats]).toEqual(["double-pass-thru", 6]);
+      expect([right.after["1b"].x, right.after["1b"].y]).not.toEqual([left.after["1b"].x, left.after["1b"].y]);
+      expect(star("right-hand-star", "heads", 1).after["1b"]).toEqual(left.after["1b"]);
+      // Four boys halfway: each is with the girl across the set.
+      const half = star("left-hand-star", "boys", 2);
+      expect(half.formation).toBe("squared-set");
+      expect(besideOf(half.after, "1b")).toBe("3g");
+      const ends = new Set<string>();
+      for (const { set, now } of REACHED.values()) for (const danced of now) {
+        const { call, who, count } = danced.call;
+        if ((call !== "right-hand-star" && call !== "left-hand-star") || count === undefined) continue;
+        ends.add(`${String(formationOf(set))} ${who}`);
+        const [step] = danced.steps;
+        if (step?.figure !== "hand-star" || step.pairs.length !== (who === "all" ? 4 : 2) || step.to !== 2 * count) expect.fail(`${call} from ${keyOf(set)}`);
+        // Round again the rest of the way, or halfway twice, is where they'd be if they'd gone all the way.
+        if (count === 2 && keyOf(after(danced.after, danced.call)) !== keyOf(startOf(set, danced.call))) expect.fail(`${call} twice from ${keyOf(set)}`);
+      }
+      expect([...ends].sort()).toEqual(["circle boys", "circle girls", "circle heads", "circle sides", "double-pass-thru centers", "eight-chain-thru all", "facing-lines all", "squared-set boys", "squared-set girls", "squared-set heads", "squared-set sides", "trade-by centers"]);
+    });
     it("circles by quarters, left clockwise, from a square, a circle or facing lines, and is only home when it's a square again", () => {
       const quarter = need(dance(SQUARED_SET, { call: "circle-left", who: "all", count: 1 }));
       expect([quarter.formation, quarter.beats]).toEqual(["circle", 4]);
@@ -680,7 +706,7 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       expect(isHome(after(half, all("allemande-left"), all("right-and-left-grand"), all("promenade")))).toBe(true);
       for (const { set, now } of REACHED.values()) {
         if (formationOf(set) !== "circle") continue;
-        const theirs = (list: readonly Danced[]) => list.filter(({ call }) => call.who === "heads" || call.who === "sides").map((d) => `${d.call.who} ${d.call.call} ${String(d.call.count)} ${keyOf(d.after)}`);
+        const theirs = (list: readonly Danced[]) => list.filter(({ call }) => call.who === "heads" || call.who === "sides" || call.call.endsWith("-star")).map((d) => `${d.call.who} ${d.call.call} ${String(d.call.count)} ${keyOf(d.after)}`);
         expect(theirs(now)).toEqual(theirs(callsNow(squaredFrom(set))));
         expect(new Set(now.filter(({ call }) => call.who === "all").map(({ call }) => call.call)).size).toBe(DANCERS.every((k) => (slotOf(set[k]) ?? 0) % 2 === (k.endsWith("b") ? 0 : 1)) ? 4 : 2);
       }
@@ -738,7 +764,7 @@ describe("🧪 the square of eight (2026-12-28)", () => {
   it("there's always something to call next, and always a way home, from every position there is", () => {
     expect(REACHED.size).toBe(16_512);
     expect(FROM_HOME.size).toBe(REACHED.size);
-    expect(Math.max(...FROM_HOME.values())).toBe(7);
+    expect(Math.max(...FROM_HOME.values())).toBe(6);
     for (const { now } of REACHED.values()) if (now.length === 0) expect.fail("a dead end");
   });
 
