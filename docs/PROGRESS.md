@@ -8,9 +8,11 @@ _Last updated: 2026-12-30_
 
 **▶ 2026-12-30 (17): KEEP WALKING, AND BACKTRACK** ([journal 94](journal/2026-12-30-17-keep-walking-94.md)), on branch `legal-starts`: all of the 2026 Mainstream by name. **Next:** Backtrack by the boys or the girls. Not released.
 
-**▶ 2026-12-30 (15): A THAR'S STAR TURNS WHILE THEY WAIT** ([journal 92](journal/2026-12-30-15-the-star-turns-92.md)), on branch `legal-starts`: `on` says how far it had gone. Not released. **Next is Ryan's to pick:** a proper hold for Swing is the one left of the last three.
+**▶ 2026-12-30 (16): THE GIRLS' STAR AND A TURNING THAR, RELEASED AS `0.22.0`** ([journal 93](journal/2026-12-30-16-released-as-0-22-93.md)). Journals 91 and 92, on Ryan's word. The tag is `v0.22.0`, and the-lot re-pins to it. **Next:** Backtrack, on branch `legal-starts`, starting with a Promenade that keeps walking.
 
-**▶ 2026-12-30 (14): A STAR PROMENADE BY THE GIRLS** ([journal 91](journal/2026-12-30-14-the-girls-star-91.md)), on branch `legal-starts`. **Next:** a thar's star turns while they wait, which is mostly the-lot's. Not released.
+**▶ 2026-12-30 (15): A THAR'S STAR TURNS WHILE THEY WAIT** ([journal 92](journal/2026-12-30-15-the-star-turns-92.md)), on branch `legal-starts`: `on` says how far it had gone. Released in `0.22.0`. **Next is Ryan's to pick:** a proper hold for Swing is the one left of the last three.
+
+**▶ 2026-12-30 (14): A STAR PROMENADE BY THE GIRLS** ([journal 91](journal/2026-12-30-14-the-girls-star-91.md)), on branch `legal-starts`. **Next:** a thar's star turns while they wait, which is mostly the-lot's. Released in `0.22.0`.
 
 **▶ 2026-12-30 (13): THE LAST OF THE OLDER CALLS, RELEASED AS `0.21.0`** ([journal 90](journal/2026-12-30-13-released-as-0-21-90.md)). Journals 87 and 89, on Ryan's word. The tag is `v0.21.0`, and the-lot re-pins to it. **Next:** Ryan's pick: a Swing's hold (the-lot), or dancers who keep moving between calls.
 
