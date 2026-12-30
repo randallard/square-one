@@ -45,7 +45,8 @@ describe("what's legal", () => {
       expect(isHome(wayHome(set)?.at(-1)?.after ?? set)).toBe(true);
       expect(isAllemande(toAllemande(set)?.at(-1)?.after ?? set)).toBe(true);
       const hints = towardsGrand(set);
-      expect(hints.length).toBeGreaterThan(0);
+      // Unless it's now: some of what isn't on the charts ends ready for one.
+      if (!isAllemande(set) && !isGrand(set)) expect(hints.length).toBeGreaterThan(0);
       for (const { next, then } of hints) { const at = (then.at(-1) ?? next).after; expect(isAllemande(at) || isGrand(at)).toBe(true); }
     }
   });

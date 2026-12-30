@@ -7,7 +7,7 @@
  */
 
 import type { FormationId } from "./formations.js";
-import { DANCERS, besideOf, dancerId, formationOf, squaredFrom, onLeftOf, type SquareDancer, type SquareSet } from "./square.js";
+import { DANCERS, besideOf, dancerId, formationOf, squaredFrom, squaredUp, onLeftOf, type SquareDancer, type SquareSet } from "./square.js";
 
 /** Who's where in the formation, boys and girls. Which of these there are depends on the formation: see the spec. */
 export type ArrangementId =
@@ -77,7 +77,7 @@ const NUMBERED = {
   "rh-tidal-wave": { "boys-on-ends": "0", "girls-on-ends": "1/2" }, "lh-tidal-wave": {},
   "rh-tidal-two-faced-line": COUPLES, "lh-tidal-two-faced-line": COUPLES,
   "rh-quarter-box": {}, "lh-quarter-box": {}, "inverted-lines-ends-in": {}, "inverted-lines-ends-out": {},
-  "rlg-circle": {}, thar: {}, "wrong-way-thar": {},
+  "rlg-circle": {}, thar: {}, "wrong-way-thar": {}, "opposed-circles": {}, "reverse-opposed-circles": {},
 } as const satisfies Partial<Record<FormationId, Numbers>>;
 type Readable = keyof typeof NUMBERED;
 const isReadable = (formation: FormationId): formation is Readable => formation in NUMBERED;
@@ -149,6 +149,8 @@ function arrangementOf(set: SquareSet, formation: Readable): ArrangementId | nul
       const waves = formation.endsWith("wave");
       return whose(waves ? [(key) => far(key) === 1 || far(key) === 7, "boys-on-ends", "girls-on-ends"] : couples, [(key) => far(key) < 4, "boys-in-center-four", "girls-in-center-four"], [(key) => far(key) % 4 === 1, "boys-nearer-center", "girls-nearer-center"]);
     }
+    case "opposed-circles": case "reverse-opposed-circles":
+      return whose([(key) => Math.max(Math.abs(set[key].x), Math.abs(set[key].y)) === 5, "boys-outside", "girls-outside"]);
     case "thar": case "wrong-way-thar":
       return whose([end, "boys-outside", "girls-outside"]);
     case "rlg-circle":
@@ -177,8 +179,8 @@ function girlWith(set: SquareSet, boy: SquareDancer, formation: Readable): Squar
     const angle = (key: SquareDancer) => (Math.atan2(set[key].y, set[key].x) - Math.atan2(set[boy].y, set[boy].x) + 4 * Math.PI) % (2 * Math.PI);
     return DANCERS.filter((key) => !isBoy(key)).sort((a, b) => way * (angle(a) - angle(b)))[0] ?? null;
   }
-  if (formation === "thar" || formation === "wrong-way-thar") {
-    // The one he has by the arm.
+  if (formation === "thar" || formation === "wrong-way-thar" || formation === "opposed-circles" || formation === "reverse-opposed-circles") {
+    // The one he has by the arm, or who he's passing.
     const { x, y } = set[boy];
     return DANCERS.find((key) => key !== boy && Math.sign(set[key].x) === Math.sign(x) && Math.sign(set[key].y) === Math.sign(y)) ?? null;
   }
@@ -229,8 +231,9 @@ function inOrder(set: SquareSet, four: readonly SquareDancer[]): boolean {
 /** The FASR, or null from a formation we don't name, or a set that isn't the same turned half round. */
 export function fasr(set: SquareSet): Fasr | null {
   const formation = formationOf(set);
-  // Who's where in a circle is what it'd be if they stopped and squared up.
-  const square = formation === "circle" || formation === "alamo-ring" ? fasr(squaredFrom(set)) : null;
+  // Who's where in a circle, or a promenade, is what it'd be if they stopped and squared up.
+  const stopped = formation === "circle" || formation === "alamo-ring" ? squaredFrom(set) : squaredUp(set);
+  const square = stopped && fasr(stopped);
   if (square !== null && formation !== null) return { ...square, formation };
   if (formation === null || !isReadable(formation)) return null;
   const arrangement = arrangementOf(set, formation);

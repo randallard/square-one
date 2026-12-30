@@ -6,7 +6,7 @@
  * figure and by what the dancer is in it, from CALLERLAB's definitions. What those leave to the dancer, or to us, is named in
  * {@link Part.open}, and shouldn't be judged. Spec: `docs/spec/flow-and-variety.md`.
  */
-import { DANCERS, startOf, type CallPart, type CallStep, type Danced, type Placement, type SquareDancer, type SquareSet } from "./square.js";
+import { DANCERS, goingRound, startOf, type CallPart, type CallStep, type Danced, type Placement, type SquareDancer, type SquareSet } from "./square.js";
 
 /** What somebody turns round: on the spot, who they have by the hand or go by, themselves and whoever's beside them, four of them, or the set. */
 export type Round = "self" | "partner" | "couple" | "four" | "set";
@@ -33,6 +33,7 @@ export interface Part {
   readonly open?: readonly ("turns" | "hands" | "flow")[];
 }
 
+const HALF = 180;
 const FULL = 360;
 const GRANDS: ReadonlySet<string> = new Set(["right-and-left-grand", "weave-the-ring", "wrong-way-grand"]);
 const wrap = (degrees: number): number => ((degrees % FULL) + FULL) % FULL;
@@ -65,6 +66,14 @@ const use = (hand: "left" | "right", who: HandUse["with"], until: HandUse["until
 /** The part of a step this dancer's in, if they're in one. */
 const partOf = (step: CallStep, dancer: SquareDancer): CallPart | undefined =>
   [step, ...(step.also ?? [])].find(({ pairs, alone }) => alone?.includes(dancer) === true || pairs.some((pair) => pair.includes(dancer)));
+
+/** Into a promenade, or home from one: a turn to the way it goes unless they're going it, round the set, and in again if they stop. */
+function goingOn(from: Placement, to: Placement, round: number, before: SquareSet, after: SquareSet, way: 1 | -1, who: Round): readonly Turning[] {
+  const [walks, ends] = [goingRound(before) !== 0, goingRound(after) !== 0];
+  const in0 = ends ? 0 : 90 * way;
+  const out = walks ? 0 : short(from, at(from, to.facing - in0 - round));
+  return [...turn(out, who), ...turn(round, "set"), ...turn(in0, who)];
+}
 
 /** What `dancer` does in step `n` of a call danced from `set`. */
 export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: SquareDancer): Part {
@@ -146,6 +155,7 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "promenade-out": {
       // As a couple, a quarter to the right to go round, or to the left to go the wrong way, and a quarter back at the end to face in. From lines they're facing the way they go.
       const way = part.hand === "left" ? -1 : 1;
+      if (danced.call.into === "walking" || goingRound(before) !== 0) return { turns: goingOn(from, to, 90 * way * ((step.to - step.from) / 4), before, step.after, way, "couple"), hands: inside, flow: FORWARD, ...(danced.call.into === "walking" ? { open: ["hands"] as const } : {}) };
       const squared = Math.max(Math.abs(from.x), Math.abs(from.y)) === 3 && Math.min(...DANCERS.map((key) => Math.abs(before[key].x) + Math.abs(before[key].y))) === 4;
       const round = 90 * ((step.to - step.from) / 4);
       if (!squared) return { turns: turn(round + short(at(from, from.facing + round), to), "set"), hands: inside, flow: FORWARD };
@@ -176,8 +186,18 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "swing":
       // Round and round by the right, and how many times isn't said.
       return { turns: turn(going(from, to, -1) - FULL, "partner"), hands: hand === null ? [] : [use(hand, "partner", "end")], flow: FORWARD, open: ["turns"] };
-    case "file":
+    case "walk-on":
+      return { turns: turn(45 * goingRound(before), "set"), hands: [], flow: FORWARD };
+    case "backtrack": {
+      const way = seen(from, { x: 0, y: 0 }).left > 0 ? -1 : 1;
+      // If it's half of them, an eighth of the way back too.
+      return { turns: [...turn(way * HALF, "self"), ...(step.also === undefined ? [] : turn(45 * way, "set"))], hands: [], flow: FORWARD };
+    }
+    case "file": {
+      const way = part.hand === "left" ? -1 : 1;
+      if (danced.call.into === "walking" || goingRound(before) !== 0) return { turns: goingOn(from, to, 90 * way * ((step.to - step.from) / 4), before, step.after, way, "self"), hands: [], flow: FORWARD };
       return { turns: [{ by: -90, round: "self" }, ...turn(90 * ((step.to - step.from) / 4), "set"), ...turn(90 + short(at(from, from.facing + 90 * ((step.to - step.from) / 4)), to), "self")], hands: [], flow: FORWARD };
+    }
     case "file-inside":
       return { turns: [{ by: -90, round: "self" }, { by: 360, round: "four" }, { by: 90, round: "self" }], hands: [], flow: FORWARD };
     case "let-by":
@@ -232,7 +252,8 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "turn-back": {
       // Toward their partner, or the middle of the set with nobody beside them; or on the way they were going, which only the call before says.
       const way = beside(before, dancer) === undefined ? (seen(from, { x: 0, y: 0 }).left > 0 ? 1 : -1) : outward(before, dancer) === 1 ? -1 : 1;
-      return { turns: turn(going(from, to, way), "self"), hands: [], flow: { start: "still", end: "still" }, open: ["turns"] };
+      // One behind another they face along the ring, which isn't quite half round from one spot to the next.
+      return { turns: turn(goingRound(before) === 0 ? going(from, to, way) : way * HALF, "self"), hands: [], flow: { start: "still", end: "still" }, open: ["turns"] };
     }
     case "star":
       // Out of facing in to face along it, half round to the right, and out again.
