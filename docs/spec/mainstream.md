@@ -16,9 +16,9 @@ Forward and Back is among the 2026 program's general terms, and a call here. Bal
 
 **Left of it (1),** checked by name against its contents: `backtrack`. What's inside each family hasn't all been checked against ours: Left Dosado, Left Step to a Wave, Left Touch a Quarter and Dosado to a Wave have been, and are danced.
 
-**Danced since, from the older charts and never among the hints:** `walk-and-dodge` `spin-chain-thru` `turn-thru` `left-turn-thru` `eight-chain-thru` `dixie-style`
+**Danced since, from the older charts and never among the hints:** `walk-and-dodge` `spin-chain-thru` `turn-thru` `left-turn-thru` `eight-chain-thru` `dixie-style` `do-paso` `walk-around-the-corner` `see-saw`
 
-**Later, and not in the 2026 program:** `do-paso` `walk-around-the-corner` `see-saw` `allemande-thar` `wrong-way-thar` `slip-the-clutch` `shoot-the-star` `shoot-the-star-full-around`
+**Later, and not in the 2026 program:** `allemande-thar` `wrong-way-thar` `slip-the-clutch` `shoot-the-star` `shoot-the-star-full-around`
 
 ## Checked against the 2026 program
 
@@ -26,7 +26,8 @@ CALLERLAB replaced Basic, Mainstream and SSD with one new Mainstream, 50 calls o
 
 - **Danced here, and not in it now:** `cloverleaf`, `circle-to-a-line`, `pass-to-the-center`. They stay.
 - **Danced here, from group 3, and not in it now:** `walk-and-dodge` `spin-chain-thru` `turn-thru` `left-turn-thru` `eight-chain-thru` `dixie-style`.
-- **Not danced, and not in it now (7):** `do-paso` `walk-around-the-corner` `see-saw` `allemande-thar` `wrong-way-thar` `slip-the-clutch` and `shoot-the-star` (with its full around) from group 5.
+- **Danced here, from group 5, and not in it now:** `do-paso` `walk-around-the-corner` `see-saw`.
+- **Not danced, and not in it now (4):** `allemande-thar` `wrong-way-thar` `slip-the-clutch` and `shoot-the-star` (with its full around) from group 5.
 - **In it, and on none of the charts:** Single Circle to a Wave, from Plus, and Allemande Right. Both are danced now.
 - **Danced since (10):** `single-hinge` `couples-hinge` `scoot-back` `recycle` `spin-the-top` `cast-off-three-quarters` `fold` `cross-fold` `cross-run` `centers-in`.
 
