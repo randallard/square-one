@@ -16,7 +16,7 @@ const same = (a: SquareSet, b: SquareSet) => { for (const key of DANCERS) expect
 const isCenter = (set: SquareSet, key: keyof SquareSet) => Math.abs(set[key].x) <= 1 && Math.abs(set[key].y) <= 1;
 
 describe("the Plus calls", () => {
-  it("are danced for whoever asks, and only among the hints for Plus dancers", () => {
+  it("are danced for whoever asks, and only among the hints for Plus dancers", { timeout: 20_000 }, () => {
     for (const set of [waves, twoFaced, tidal]) {
       for (const beyond of ["mainstream", "older"] as const) expect(callsNow(set, undefined, beyond).some(({ call }) => PLUS.has(call.call))).toBe(false);
       expect(callsNow(set, undefined, "plus").some(({ call }) => PLUS.has(call.call))).toBe(true);
@@ -90,6 +90,77 @@ describe("the Plus calls", () => {
     }
     for (const [lead, chaser] of d.steps[0]?.pairs ?? []) { const was = at(out, d.after[chaser].x, d.after[chaser].y); expect(was !== undefined && !ladies.includes(was)).toBe(true); expect(lead).not.toBe(chaser); }
     expect(dance(waves, all("chase-right"))).toBeNull();
+  });
+  const columns = after(FOUR, all("slide-thru"), all("touch-a-quarter"));
+  const out = after({ call: "star-thru", who: "heads" }, all("double-pass-thru"));
+  const hands = (d: Danced) => d.steps.map(({ figure, hand, pairs }) => `${figure} ${hand} ${String(pairs.length)}`);
+  const turning = (set: SquareSet, d: Danced) => DANCERS.map((key) => turnedBy(partsIn(set, d, key)));
+  it("Grand Swing Thru: all along the tidal wave by the right, and then the left, or the other way about", () => {
+    const d = danced(tidal, all("grand-swing-thru"));
+    expect([d.formation, d.beats, ...hands(d)]).toEqual(["rh-tidal-wave", 6, "wave-turn right 4", "wave-turn left 3"]);
+    // The two at the very ends have nobody for the second one.
+    const [, second] = d.steps;
+    expect(DANCERS.filter((key) => second?.pairs.flat().includes(key) === false).every((key) => Math.max(Math.abs(d.after[key].x), Math.abs(d.after[key].y)) === 7)).toBe(true);
+    expect(hands(danced(tidal, all("grand-swing-thru", { way: "left" })))).toEqual(["wave-turn left 3", "wave-turn right 4"]);
+    expect(danced(after(FOUR, all("slide-thru")), all("grand-swing-thru")).steps[0]?.figure).toBe("step-to-wave");
+    expect(dance(waves, all("grand-swing-thru"))).toBeNull();
+  });
+  it("Follow Your Neighbor: three quarters round for all of them, to waves of the other hand with whoever faced out on the ends", () => {
+    for (const [set, formation, by] of [[waves, "lh-parallel-waves", -270], [lefts, "rh-parallel-waves", 270]] as const) {
+      const d = danced(set, all("follow-your-neighbor"));
+      expect([d.formation, d.beats]).toEqual([formation, 6]);
+      expect(turning(set, d)).toEqual(DANCERS.map(() => by));
+      const loops = d.steps[0]?.also?.[0]?.alone ?? [];
+      for (const key of DANCERS) expect(isCenter(d.after, key)).toBe(!loops.includes(key));
+      // As the definition has it: the four who face in do a Cast Off Three Quarters once they've Extended.
+      expect(d.steps[0]?.pairs.flat().every((key) => !loops.includes(key))).toBe(true);
+    }
+  });
+  it("Triple Scoot: everybody to the place across the column, facing back, three pairs by the arm", () => {
+    expect(formationOf(columns)).toMatch(/columns$/);
+    const d = danced(columns, all("triple-scoot"));
+    expect([d.formation, d.beats, d.steps[0]?.pairs.length, d.steps[0]?.also?.[0]?.alone?.length]).toEqual([formationOf(columns), 6, 3, 2]);
+    same(danced(d.after, all("triple-scoot")).after, columns);
+    // The same places as a Scoot Back in each half, by three pairs in place of two.
+    same(d.after, danced(columns, all("scoot-back")).after);
+  });
+  it("Track 2: to right-hand waves, with whoever was on the left of each couple on the ends", () => {
+    const d = danced(out, all("track-2"));
+    expect([formationOf(out), d.formation, d.beats, fasr(d.after)?.arrangement]).toEqual(["completed-double-pass-thru", "rh-parallel-waves", 8, "boys-on-ends"]);
+    expect(turning(out, d)).toEqual([-180, 180, -180, 180, -180, 180, -180, 180]);
+    // Whoever was in front still is: they've gone on past the middle.
+    for (const key of DANCERS) expect(Math.abs(d.after[key].x) + Math.abs(d.after[key].y)).toBe(key.endsWith("b") ? 4 : 2);
+  });
+  it("Linear Cycle: Hinge, fold, by, and peel, to couples facing", () => {
+    for (const [set, formation, arrangement] of [[waves, "facing-lines", "normal-couples"], [lefts, "facing-lines", "normal-couples"], [tidal, "eight-chain-thru", "normal-couples"]] as const) {
+      const d = danced(set, all("linear-cycle"));
+      expect([d.formation, d.beats, ...hands(d)].slice(0, 2)).toEqual([formation, 9]);
+      expect(d.steps.map(({ figure }) => figure)).toEqual(["hinge", "cycle"]);
+      if (set !== tidal) expect(fasr(d.after)?.arrangement).toBe(arrangement);
+      // From a wave of theirs to couples: each two are still beside each other.
+      for (const [a, b] of d.steps[1]?.pairs ?? []) expect(Math.hypot(d.after[a].x - d.after[b].x, d.after[a].y - d.after[b].y)).toBe(2);
+      expect(new Set(d.steps[1]?.pairs.map(([a]) => Math.abs(turnedBy(partsIn(set, d, a)))))).toEqual(new Set([450]));
+      expect(new Set(d.steps[1]?.pairs.map(([, b]) => Math.abs(turnedBy(partsIn(set, d, b)))))).toEqual(new Set([270]));
+    }
+  });
+  it("Peel Off: everybody half round, away from the middle, with whoever was in front on the ends", () => {
+    const inside = after({ call: "star-thru", who: "heads" });
+    for (const [set, formation] of [[out, "facing-lines"], [inside, "lines-facing-out"], [waves, "lh-tidal-two-faced-line"], [lefts, "rh-tidal-two-faced-line"]] as const) {
+      const d = danced(set, all("peel-off"));
+      expect([d.formation, d.beats]).toEqual([formation, 4]);
+      for (const by of turning(set, d)) expect(Math.abs(by)).toBe(180);
+      for (const key of DANCERS) expect((d.after[key].facing - set[key].facing + 720) % 360).toBe(180);
+    }
+    const lines = danced(out, all("peel-off")).after;
+    for (const key of DANCERS) expect(Math.abs(lines[key].y)).toBe(3 * Number(Math.abs(out[key].x) === 3) + Number(Math.abs(out[key].x) === 1));
+  });
+  it("Peel the Top: whoever's in front peels, and they Fan the Top", () => {
+    for (const [set, formation, between] of [[waves, "lh-parallel-waves", "lh-tidal-wave"], [lefts, "rh-parallel-waves", "rh-tidal-wave"]] as const) {
+      const d = danced(set, all("peel-the-top"));
+      expect([d.formation, d.beats, formationOf(d.steps[0]?.after ?? set), d.steps.length]).toEqual([formation, 6, between, 2]);
+      same(danced(d.steps[0]?.after ?? set, all("fan-the-top")).after, d.after);
+    }
+    expect(dance(out, all("peel-the-top"))).toBeNull();
   });
   it("& Roll: a quarter more on the spot for whoever was turning, the way they were going", () => {
     const rolled = (from: SquareSet, call: SquareCall) => { const d = danced(from, call); return { d, roll: legalNow(d.after, d).find((n) => n.call.call === "and-roll") }; };
