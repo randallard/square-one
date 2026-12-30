@@ -430,7 +430,7 @@ function turnIn(set: SquareSet, keys: readonly SquareDancer[], middles: Readonly
 function squareThru(set: SquareSet, keys: readonly SquareDancer[], count: number, first: "right" | "left"): readonly Draft[] | null {
   // Couples facing couples only (CALLERLAB: "Facing Couples"), and each four keeps its own middle to turn in to.
   const middles = new Map(keys.map((key) => [key, middleOfFour(set, key)] as const));
-  if ([...middles.values()].includes(null) || keys.some((key) => { const b = besideOf(set, key); return b === null || onLeftOf(set, key, b) !== isBoy(key); })) return null;
+  if ([...middles.values()].includes(null)) return null;
   const drafts: Draft[] = [];
   let now = set;
   for (let n = 0; n < count; n++) {
@@ -537,7 +537,8 @@ function cloverleaf(set: SquareSet, formation: FormationId, keys: readonly Squar
 }
 /** Separate: a couple facing out go away from each other, round one or two of those standing still, and into a line with them or the middle. */
 function separate(set: SquareSet, formation: FormationId, keys: readonly SquareDancer[], count: number, into: "middle" | undefined): readonly Draft[] | null {
-  if (!facingOut(set, keys) || (count !== 1 && count !== 2)) return null;
+  // The heads or the sides from home, or a couple who are facing out already.
+  if ((formation !== "squared-set" && !facingOut(set, keys)) || (count !== 1 && count !== 2)) return null;
   const others = othersThan(keys);
   const draft = (beats: number, after: SquareSet, room: boolean): readonly Draft[] =>
     [{ figure: "separate", pairs: [], alone: keys, ...(room ? { also: [{ figure: "make-room", hand: "none", pairs: [], alone: others }] } : {}), beats, after }];
@@ -547,7 +548,7 @@ function separate(set: SquareSet, formation: FormationId, keys: readonly SquareD
     const inX = ahead(set[keys[0] ?? "1b"])?.y === 0;
     return draft(6, move(set, Object.fromEntries(keys.map((key) => [key, facingIn(set[key], inX, 1, 3 * (inX ? set[key].y : set[key].x))]))), false);
   }
-  if (formation !== "inverted-square") return null;
+  if ((formation !== "inverted-square" && formation !== "squared-set") || keys.length !== 4) return null;
   const inX = ahead(set[keys[0] ?? "1b"])?.x === 0;
   const end = (key: SquareDancer) => Math.sign(inX ? set[key].y : set[key].x);
   if (into === "middle") {
@@ -664,6 +665,22 @@ function swingThru(set: SquareSet, keys: readonly SquareDancer[] = DANCERS, hand
     { figure: "wave-turn", hand: other, pairs: byLeft, beats: 3, after: halfRound(half, byLeft) },
   ];
 }
+/** Facing couples up to a wave, or facing lines to a tidal one. */
+function stepUp(set: SquareSet, formation: FormationId, keys: readonly SquareDancer[], hand: "right" | "left"): Draft | null {
+  const pairs = formation === "eight-chain-thru" || formation === "facing-lines" ? facingPairs(set, keys) : null;
+  return pairs && { figure: "step-to-wave", hand, pairs, beats: 2, after: formation === "facing-lines" ? toCenterWave(set, keys, hand) : toWaves(set, hand) };
+}
+/** Swing Thru in each wave of four: those who can turn half by the `first` hand, and then those who can by the other. In a right-hand wave the ends and centers have right hands, and the centers left. */
+function swingInFours(set: SquareSet, wave: "right" | "left", first: "right" | "left"): readonly Draft[] | null {
+  const turn = (from: SquareSet, hand: "right" | "left"): Draft | null => {
+    const middle = DANCERS.filter((key) => Math.abs(inFour(from, key).long) === 1);
+    const pairs = hand === wave ? pairsBy(DANCERS, (key) => halfOf(from, key)) : pairsBy(middle, (key) => middle.find((k) => k !== key && inFour(from, k).four === inFour(from, key).four) ?? null);
+    return pairs && { figure: "wave-turn", hand, pairs, beats: 3, after: halfRound(from, pairs) };
+  };
+  const one = turn(set, first);
+  const two = one && turn(one.after, first === "right" ? "left" : "right");
+  return one && two && [one, two];
+}
 /**
  * Waves with the boys in the center, ready for a call that goes to the circle with whoever each has by `hand`: the pairs that stand the wrong way round for the boys to go on counterclockwise have traded. Null from any other wave.
  * For an Allemande Left he goes away from her, so he's the one further round; for a Grand he goes towards her.
@@ -743,6 +760,15 @@ function lead(set: SquareSet, pairs: Pairs, by: 90 | -90): SquareSet {
   })));
 }
 
+/** Each half of a tidal line's fours bent to face the other: two couples facing, end to end with the other two. */
+const bendTidal = (set: SquareSet): SquareSet => each((key) => {
+  const me = inFour(set, key);
+  const side = Math.sign(me.long);
+  const mate = halfOf(set, key);
+  const facing = me.inX ? (side < 0 ? 0 : 180) : side < 0 ? 90 : 270;
+  const left = (me.inX ? -side : side) * (mate !== null && onLeftOf(set, key, mate) ? 1 : -1);
+  return place(me.inX, 2 * me.four + side, left, facing);
+});
 /** Bend the Line: each half of each line turns a quarter to face the middle of it. */
 function bend(set: SquareSet): SquareSet {
   const inX = alongX(set);
@@ -964,28 +990,22 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
   const inWaves = WAVES.has(formation);
   const inLines = TWO_FACED.has(formation);
   const middleFour = who === "centers" && (formation === "double-pass-thru" || formation === "trade-by") ? facingPairs(set, keys) : null;
-  if (call === "swing-thru") {
-    // The Facing Couples Rule: from facing couples they step to a wave first.
-    if (who === "centers" && (formation === "rh-quarter-tag" || formation === "rh-three-quarter-tag")) return swingThru(set, keys);
-    if (middleFour !== null) {
-      const wave = toCenterWave(set, keys, "right");
-      const turns = swingThru(wave, keys);
-      return turns && [{ figure: "step-to-wave", hand: "right", pairs: middleFour, beats: 2, after: wave }, ...turns];
+  if (call === "swing-thru" || call === "left-swing-thru") {
+    const first = call === "swing-thru" ? "right" : "left";
+    if (call === "swing-thru") {
+      if (who === "centers" && (formation === "rh-quarter-tag" || formation === "rh-three-quarter-tag")) return swingThru(set, keys);
+      if (middleFour !== null) {
+        const wave = toCenterWave(set, keys, "right");
+        const turns = swingThru(wave, keys);
+        return turns && [{ figure: "step-to-wave", hand: "right", pairs: middleFour, beats: 2, after: wave }, ...turns];
+      }
     }
     if (who !== "all") return null;
-    if (inWaves) return formation === "rh-parallel-waves" ? swingThru(set) : null;
-    const pairs = formation === "eight-chain-thru" ? facingPairs(set, keys) : null;
-    const waves = toWaves(set);
-    const rest = pairs === null ? null : swingThru(waves);
-    return pairs === null || rest === null ? null : [{ figure: "step-to-wave", hand: "right", pairs, beats: 2, after: waves }, ...rest];
-  }
-  if (call === "left-swing-thru") {
-    if (who !== "all") return null;
-    if (formation === "lh-parallel-waves") return swingThru(set, DANCERS, "left");
-    const pairs = formation === "eight-chain-thru" ? facingPairs(set, keys) : null;
-    const waves = toWaves(set, "left");
-    const rest = pairs && swingThru(waves, DANCERS, "left");
-    return pairs && rest && [{ figure: "step-to-wave", hand: "left", pairs, beats: 2, after: waves }, ...rest];
+    if (inWaves || TIDAL_WAVES.has(formation)) return swingInFours(set, handOf(formation), first);
+    // The Facing Couples Rule: from facing couples they step to a wave first.
+    const stepped = stepUp(set, formation, keys, first);
+    const rest = stepped && swingInFours(stepped.after, first, first);
+    return stepped && rest && [stepped, ...rest];
   }
   if (call === "half-sashay" || call === "rollaway") {
     const pairs = couples(set, keys);
@@ -1102,8 +1122,9 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
   }
   if (isLineCall(call)) return fromLines(set, formation, call, who, keys, face);
   if (call === "run") {
-    // A runner and a non-runner, boy and girl, in each half of a line or wave, or each pair of a column.
-    if ((who !== "boys" && who !== "girls") || !(inWaves || inLines || COLUMNS.has(formation) || TIDAL_WAVES.has(formation))) return null;
+    // Whoever's called round whoever isn't, in each half of a line or wave, or each pair of a column.
+    const beside = inWaves || inLines || COLUMNS.has(formation) || TIDAL.has(formation) || formation === "facing-lines" || formation === "lines-facing-out";
+    if (!beside || (who !== "boys" && who !== "girls" && who !== "centers" && who !== "outsides")) return null;
     const pairs = keys.flatMap((key) => { const other = halfOf(set, key); return other === null || keys.includes(other) ? [] : [[key, other] as const]; });
     if (pairs.length !== 4) return null;
     return [{ figure: "run", pairs, beats: 4, after: swap(set, pairs, (key) => set[key].facing + (keys.includes(key) ? 180 : 0)) }];
@@ -1152,12 +1173,9 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
     return after && pairs && [{ figure: "wheel", pairs, beats: 4, after }];
   }
   if (call === "bend-the-line") {
-    const pairs = who === "all" && (inLines || formation === "lines-facing-out") ? couples(set, keys) : null;
-    if (pairs === null) return null;
-    // The charts have any couples bend from two-faced lines, and only normal ones otherwise.
-    const normal = pairs.every(([a, b]) => isBoy(a) !== isBoy(b) && onLeftOf(set, a, b) === isBoy(a));
-    if (!normal && !inLines) return null;
-    return [{ figure: "bend", pairs, beats: 4, after: bend(set) }];
+    // Any line whose halves are couples, whoever's in them.
+    const pairs = who === "all" && (inLines || formation === "lines-facing-out" || formation === "facing-lines" || TIDAL_LINES.has(formation)) ? couples(set, keys) : null;
+    return pairs && [{ figure: "bend", pairs, beats: 4, after: TIDAL_LINES.has(formation) ? bendTidal(set) : bend(set) }];
   }
 
   if (call === "circulate") {
@@ -1171,8 +1189,7 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
 
   // Everything else starts with somebody face to face. In a square, that's across the set, and only for the four who were called.
   if (inSquare && who === "all") return null;
-  // The Ocean Wave Rule: from a right-hand wave, Right and Left Thru goes as if they'd stepped back to face each other. The only one the charts list.
-  const near = inSquare ? comeIn(set, keys) : who !== "all" ? set : call === "right-and-left-thru" && formation === "rh-parallel-waves" ? fromWaves(set) : (call === "right-and-left-thru" || call === "pass-thru") && formation === "rh-tidal-wave" ? fromTidal(set) : set;
+  const near = inSquare ? comeIn(set, keys) : who !== "all" ? set : steppedBack(set, formation, call);
   const acrossY = who === "heads";
   const pairs = facingPairs(near, keys);
   if (pairs === null) return null;
@@ -1279,6 +1296,14 @@ const fromTidal = (set: SquareSet): SquareSet => each((key) => {
   return way.x === 0 ? { ...p, x: (p.x + way.y) / 2, y: -way.y } : { ...p, x: -way.x, y: (p.y - way.x) / 2 };
 });
 
+/** By the Ocean Wave Rule these go from a right-hand wave as if everybody had stepped back to face each other, and a Left Square Thru from a left-hand one. */
+const FROM_WAVES: ReadonlySet<SquareCallId> = new Set<SquareCallId>(["right-and-left-thru", "pass-thru", "square-thru", "slide-thru", "box-the-gnat", "dosado"]);
+function steppedBack(set: SquareSet, formation: FormationId, call: SquareCallId): SquareSet {
+  if (call === "left-square-thru" && formation === "lh-parallel-waves") return fromWaves(set, "left");
+  if (!FROM_WAVES.has(call)) return set;
+  return formation === "rh-parallel-waves" ? fromWaves(set) : formation === "rh-tidal-wave" ? fromTidal(set) : set;
+}
+
 /** What starts from waves, lines and columns and goes round somebody there. */
 const LINE_CALLS = ["single-hinge", "couples-hinge", "scoot-back", "recycle", "spin-the-top", "cast-off-three-quarters", "fold", "cross-fold", "cross-run", "centers-in",
   "tag-the-line", "three-quarter-tag", "half-tag", "quarter-tag"] as const satisfies readonly SquareCallId[];
@@ -1313,18 +1338,23 @@ function fromLines(set: SquareSet, formation: FormationId, call: LineCall, who: 
       return swaps && pairs && [{ figure: "scoot", hand: "right", pairs, also: [{ figure: "flip", hand: "none", pairs: [], alone: keys.filter((key) => !ins.includes(key)) }], beats: 6, after: halfRound(set, swaps) }];
     }
     case "spin-the-top": {
-      if (who !== "all" || (formation !== "rh-parallel-waves" && formation !== "rh-tidal-wave")) return null;
+      if (who !== "all") return null;
+      if (!waves && !TIDAL_WAVES.has(formation)) {
+        const stepped = stepUp(set, formation, keys, "right");
+        const rest = stepped && fromLines(stepped.after, formationOf(stepped.after) ?? formation, call, who, keys);
+        return stepped && rest && [stepped, ...rest];
+      }
       const first = pairsBy(DANCERS, (key) => halfOf(set, key));
       if (first === null) return null;
       const half = halfRound(set, first);
       const middle = DANCERS.filter((key) => Math.abs(inFour(half, key).long) === 1);
       const pairs = pairsBy(middle, (key) => middle.find((k) => k !== key && inFour(half, k).four === inFour(half, key).four) ?? null);
       return pairs && [
-        { figure: "wave-turn", hand: "right", pairs: first, beats: 3, after: half },
+        { figure: "wave-turn", hand, pairs: first, beats: 3, after: half },
         {
-          // The centers three quarters by the left are where a quarter to the right would have them; and the ends go a quarter to the right.
-          figure: "cast", hand: "left", pairs, also: [{ figure: "orbit", hand: "none", pairs: [], alone: othersThan(middle) }], beats: 5,
-          after: each((key) => fromFour(fourTurned(inFour(half, key), -1))),
+          // The centers three quarters by the other hand are where a quarter by the first would have them; and the ends go a quarter that way.
+          figure: "cast", hand: right ? "left" : "right", pairs, also: [{ figure: "orbit", hand: "none", pairs: [], alone: othersThan(middle) }], beats: 5,
+          after: each((key) => fromFour(fourTurned(inFour(half, key), right ? -1 : 1))),
         },
       ];
     }
@@ -1364,7 +1394,7 @@ function fromLines(set: SquareSet, formation: FormationId, call: LineCall, who: 
     }
     case "tag-the-line": case "three-quarter-tag": case "half-tag": case "quarter-tag": {
       // Everybody faces the middle of their own line, which is a Double Pass Thru, and goes on as far as the call says.
-      if (who !== "all" || !(waves || lines)) return null;
+      if (who !== "all" || !(waves || lines || formation === "facing-lines")) return null;
       const faced = each((key) => { const p = inFour(set, key); return { ...set[key], facing: p.inX ? (p.long > 0 ? 180 : 0) : p.long > 0 ? 270 : 90 }; });
       const list: Draft[] = [{ figure: "face-in", pairs: [], alone: DANCERS, beats: 2, after: faced }];
       if (call === "tag-the-line") {
@@ -1559,7 +1589,7 @@ const areNormal = (set: SquareSet, keys: readonly SquareDancer[] | null): boolea
 };
 /** Whether a dancer in a line has the middle of it on their right. */
 const onLeftOfMiddle = (p: Placement): boolean => { const right = ahead(turned(p, -90)); return right !== null && right.x * p.x + right.y * p.y < 0; };
-const NORMAL_ONLY: ReadonlySet<SquareCallId> = new Set(["pass-the-ocean", "lead-right", "lead-left", "veer-left", "veer-right", "half-sashay", "rollaway", "courtesy-turn", "wheel-around", "reverse-wheel-around", "first-couple-go-left", "wheel-and-deal", "flutterwheel", "reverse-flutterwheel"]);
+const NORMAL_ONLY: ReadonlySet<SquareCallId> = new Set(["pass-the-ocean", "lead-right", "lead-left", "veer-left", "veer-right", "half-sashay", "rollaway", "courtesy-turn", "wheel-around", "reverse-wheel-around", "first-couple-go-left", "wheel-and-deal", "flutterwheel", "reverse-flutterwheel", "square-thru", "left-square-thru"]);
 /** {@link fits}, for the calls in {@link fromLines}. */
 function lineFits(set: SquareSet, formation: FormationId, call: LineCall, who: Who): boolean {
   const end = (key: SquareDancer) => Math.abs(inFour(set, key).long) === 3;
@@ -1604,6 +1634,7 @@ function fits(set: SquareSet, formation: FormationId, { call, who, into }: Squar
   if (formation === "circle" && isHalf(who)) return fits(squaredFrom(set), "squared-set", { call, who, ...(into === undefined ? {} : { into }) });
   if (call === "circulate") return circulateFits(set, formation, who);
   if (call === "extend") return extendFits(set, formation);
+  if (call === "bend-the-line" && formation === "lines-facing-out") return areNormal(set, DANCERS);
   // "0" or "3": the couples facing out.
   if (call === "trade-by") return areNormal(set, called(set, "outsides"));
   // "0" or "4": the couples in the center.
