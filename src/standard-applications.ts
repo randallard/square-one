@@ -676,8 +676,12 @@ function appliesIn(app: StandardApplication, formation: FormationId): boolean {
 
 /** Every call with a Standard Application from `formation`, in the documents' teaching order. */
 export function callsFrom(formation: FormationId): readonly ApplicationCallId[] {
-  return CALL_IDS.filter((id) => STANDARD_APPLICATIONS[id].applications.some((app) => appliesIn(app, formation)));
+  const known = fromEach.get(formation) ?? CALL_IDS.filter((id) => STANDARD_APPLICATIONS[id].applications.some((app) => appliesIn(app, formation)));
+  fromEach.set(formation, known);
+  return known;
 }
+/** The charts don't change, and a search asks for these thousands of times. */
+const fromEach = new Map<FormationId, readonly ApplicationCallId[]>();
 
 /**
  * The formations `call` can end in when danced from `formation`: one per application from there

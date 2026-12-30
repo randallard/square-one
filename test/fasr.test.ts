@@ -294,7 +294,7 @@ describe("a hint towards the Grand", () => {
   const away = (set: SquareSet) => FAR.get(keyOf(set)) ?? NaN;
   it("is every call that's one nearer, and no other, each with a way on to the end of it", () => {
     let [asked, straight] = [0, 0];
-    for (const [n, { set, now }] of [...REACHED.values()].entries()) if (n % 197 === 0) {
+    for (const [n, { set, now }] of [...REACHED.values()].entries()) if (n % 23 === 0) {
       const far = away(set);
       const hints = towardsGrand(set);
       const nearer = now.filter((d) => d.call.call !== "right-and-left-grand" && away(d.after) === far - 1);
@@ -303,7 +303,7 @@ describe("a hint towards the Grand", () => {
       if (far > 0) asked++;
       if (far < (TO_ALLEMANDE.get(keyOf(set)) ?? NaN)) straight++;
     }
-    expect(asked).toBeGreaterThan(50);
+    expect(asked).toBeGreaterThan(400);
     expect(straight).toBeGreaterThan(2);
   }, 60_000);
   it("is none when there's nothing left but to finish, and leaves out what it's told to", () => {

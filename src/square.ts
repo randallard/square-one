@@ -1661,23 +1661,30 @@ function key(set: SquareSet): string {
   }
   return least;
 }
-/** The same for a set however it's turned, and whichever couple is called number 1: all that matters is who is whose. */
-function whoseKey(set: SquareSet): string {
+const marksOf = (set: SquareSet): string => DANCERS.map((k) => mark(set[k])).join("");
+/** The same for a set, from everybody's marks, however it's turned, and whichever couple is called number 1: all that matters is who is whose. */
+function whoseOf(all: string): string {
   let least = "";
-  let now = set;
+  let marks = all;
   for (let n = 0; n < 4; n++) {
-    const marks = DANCERS.map((k) => mark(now[k])).join("");
     // Two characters a couple, so each start is a couple further on.
     for (let from = 0; from < 8; from += 2) {
       const these = marks.slice(from) + marks.slice(0, from);
       if (least === "" || these < least) least = these;
     }
-    now = turnedSet(now);
+    marks = Array.from(marks, markTurned).join("");
   }
   return least;
 }
-/** A set by where the boys and the girls are, whoever's who, and however it's turned. */
-const patternKey = (set: SquareSet): string => leastTurned(set, (marks) => marks.filter((_, n) => n % 2 === 0).sort().join("") + marks.filter((_, n) => n % 2 === 1).sort().join(""));
+const turnedMarks = new Map<string, string>();
+/** A {@link mark} for somebody a quarter further round the set. */
+function markTurned(of: string): string {
+  const known = turnedMarks.get(of);
+  if (known !== undefined) return known;
+  const turnedTo = of === " " ? of : mark(quarter(placeOf(of)));
+  turnedMarks.set(of, turnedTo);
+  return turnedTo;
+}
 /** By where each boy is, and where the girls are, whichever is which. */
 const boysKey = (set: SquareSet): string => leastTurned(set, (marks) => marks.filter((_, n) => n % 2 === 0).join("") + marks.filter((_, n) => n % 2 === 1).sort().join(""));
 /** The first, in order, of what a set and the three it turns into are written as. {@link DANCERS} has a boy, then a girl. */
@@ -1705,7 +1712,8 @@ function estimateBy(key: (set: SquareSet) => string, could: (set: SquareSet) => 
   for (let set = waiting.pop(); set !== undefined; set = waiting.pop()) {
     const here = key(set);
     if (could(set)) far.set(here, 0);
-    for (const { after } of callsNow(set)) {
+    for (const { after: marks } of goesTo(marksOf(set))) {
+      const after = setFrom(marks);
       const next = key(after);
       const from = before.get(next);
       if (from === undefined) { before.set(next, [here]); waiting.push(after); } else from.push(here);
@@ -1717,7 +1725,6 @@ function estimateBy(key: (set: SquareSet) => string, could: (set: SquareSet) => 
   return (set) => far.get(key(set)) ?? 0;
 }
 const estimateHome = once(() => estimateBy(boysKey, (set) => boysKey(set) === boysKey(SQUARED_SET)));
-const estimateAllemande = once(() => estimateBy(patternKey, (set) => dance(set, { call: "allemande-left", who: "all" }) !== null && isStandard("allemande-left", formationOf(set) ?? "rlg-circle")));
 /** What a search is after. */
 interface Goal {
   readonly reached: (set: SquareSet) => boolean;
@@ -1726,7 +1733,7 @@ interface Goal {
   readonly key: (set: SquareSet) => string;
 }
 /** The fewest calls to a goal, or null if none within `most` gets there. The sets that could be nearest it are looked at first (A*). */
-function fewestCalls(set: SquareSet, { reached, atLeast, key }: Goal, most: number, may: (danced: Danced) => boolean): readonly Danced[] | null {
+function fewestCalls(set: SquareSet, { reached, atLeast, key }: Goal, most: number, may: May): readonly Danced[] | null {
   if (most < 0) return null;
   interface Reached { readonly at: SquareSet; readonly key: string; readonly by: readonly Danced[] }
   const start = key(set);
@@ -1753,11 +1760,128 @@ function fewestCalls(set: SquareSet, { reached, atLeast, key }: Goal, most: numb
   return null;
 }
 
+/** Which calls a search can use. */
+type May = (danced: Danced) => boolean;
+const ANY: May = () => true;
+/** A finish isn't on the way to one. */
+const onTheWay = (may: May): May => (danced) => danced.call.call !== "right-and-left-grand" && may(danced);
+
+/** A call as {@link dance} would give it, danced only if somebody looks at more than what was called. */
+function whenAsked(set: SquareSet, call: SquareCall): Danced {
+  let made: Danced | null = null;
+  const it = (): Danced => {
+    made ??= dance(set, call);
+    /* v8 ignore next -- it was danced from here when the map was made */
+    if (made === null) throw new Error(`${call.call} can't be danced from here`);
+    return made;
+  };
+  return { call, get steps() { return it().steps; }, get beats() { return it().beats; }, get after() { return it().after; }, get formation() { return it().formation; } };
+}
+/**
+ * **The map**: every set as far as who's whose goes ({@link whoseOf}), about a thousand of them, and which of them each call goes to. It's gone through once, whichever calls can be used,
+ * and after that how far any set is from a finish is looked up. A search from each set by itself took up to two seconds.
+ */
+const chart: { readonly ids: Map<string, number>; readonly sets: SquareSet[]; readonly to: (readonly { readonly id: number; readonly call: SquareCall }[])[] } = { ids: new Map(), sets: [], to: [] };
+/** A set back from its {@link mark}s, one for each of {@link DANCERS}. */
+function setFrom(marks: string): SquareSet {
+  const at = DANCERS.map((_, i) => placeOf(marks.charAt(i)));
+  return each((key) => at[DANCERS.indexOf(key)] ?? SQUARED_SET[key]);
+}
+const placeOf = (of: string): Placement => { const code = of.charCodeAt(0) - 48; const place = Math.floor(code / 16); return { x: Math.floor(place / 15) - 7, y: (place % 15) - 7, facing: (code % 16) * 22.5 }; };
+const turnedOnce = (marks: string): string => Array.from(marks, markTurned).join("");
+/** Where boys and girls are, turned the way that comes first of the four; how many quarters that is; and everybody's mark that way round. */
+function patternOf(marks: string): { readonly key: string; readonly marks: string; readonly turns: number } {
+  let least = { key: "", marks, turns: 0 };
+  let now = marks;
+  for (let turns = 0; turns < 4; turns++) {
+    const all = Array.from(now);
+    const key = [0, 1].map((sex) => all.filter((_, i) => i % 2 === sex).sort().join("")).join("");
+    if (turns === 0 || key < least.key) least = { key, marks: now, turns };
+    now = turnedOnce(now);
+  }
+  return least;
+}
+/** What can be called from one set with each pattern of boys and girls, and everybody's mark after it. */
+const patterns = new Map<string, { readonly marks: string; readonly calls: readonly { readonly call: SquareCall; readonly after: string }[] }>();
+/**
+ * Everywhere {@link callsNow} goes from here, as marks. What can be called, and where everybody goes, depends on where boys and girls are and never on which of them it is, so it's worked out
+ * once for each pattern, about 130 of them, and the names put in. Only a Promenade looks at whose home is where, and that's from the Grand circle.
+ */
+function goesTo(marks: string): readonly { readonly call: SquareCall; readonly after: string }[] {
+  const workedOut = (from: string) => callsNow(setFrom(from)).map(({ call, after }) => ({ call, after: marksOf(after) }));
+  if (formationOf(setFrom(marks)) === "rlg-circle") return workedOut(marks);
+  const here = patternOf(marks);
+  const known = patterns.get(here.key) ?? { marks: here.marks, calls: workedOut(here.marks) };
+  patterns.set(here.key, known);
+  // Whoever of the same sex is where each of them is there.
+  const who = Array.from(here.marks, (of, i) => [0, 2, 4, 6].map((n) => n + (i % 2)).find((n) => known.marks.charAt(n) === of) ?? i);
+  // And turned back again, which makes the heads the sides if it's a quarter.
+  const swapped = here.turns % 2 === 1;
+  return known.calls.map(({ call, after }) => {
+    let there = who.map((n) => after.charAt(n)).join("");
+    for (let n = here.turns; n > 0 && n < 4; n++) there = turnedOnce(there);
+    return { call: swapped && (call.who === "heads" || call.who === "sides") ? { ...call, who: call.who === "heads" ? "sides" : "heads" } : call, after: there };
+  });
+}
+/** Which set on the map this is, with everywhere that can be reached from it there too. */
+function onChart(set: SquareSet): number {
+  const { ids, sets, to } = chart;
+  const waiting: string[] = [];
+  const idOf = (marks: string): number => {
+    const k = whoseOf(marks);
+    const known = ids.get(k);
+    if (known !== undefined) return known;
+    ids.set(k, sets.length);
+    waiting.push(marks);
+    return sets.push(setFrom(marks)) - 1;
+  };
+  const id = idOf(marksOf(set));
+  // The list grows as it's gone through.
+  for (const marks of waiting) to.push(goesTo(marks).map(({ call, after }) => ({ id: idOf(after), call })));
+  return id;
+}
+type Wanted = (set: SquareSet) => boolean;
+/** How far each is from what's wanted by the calls that may be used, for as long as whoever chose those keeps them; -1 if there's no way. */
+const fars = new WeakMap<May, Map<Wanted, readonly number[]>>();
+/** How many calls this is from the nearest set that's `wanted`, or null if there's no way. */
+function howFar(set: SquareSet, wanted: Wanted, may: May): number | null {
+  const id = onChart(set);
+  const { sets, to } = chart;
+  const mine = fars.get(may) ?? new Map<Wanted, readonly number[]>();
+  fars.set(may, mine);
+  const known = mine.get(wanted);
+  // A map that's grown since has somewhere new on it, so it's gone over again.
+  if (known?.length === sets.length) return known[id] === -1 ? null : known[id] ?? null;
+  const mayGo = onTheWay(may);
+  const from: number[][] = sets.map(() => []);
+  to.forEach((all, n) => { const at = sets[n] ?? set; for (const { id: k, call } of all) if (mayGo(whenAsked(at, call))) from[k]?.push(n); });
+  const calls: number[] = sets.map((at) => (wanted(at) ? 0 : -1));
+  // The list grows as it's gone through, nearest first.
+  const next = [...calls.keys()].filter((n) => calls[n] === 0);
+  for (const n of next) for (const k of from[n] ?? []) if (calls[k] === -1) { calls[k] = (calls[n] ?? 0) + 1; next.push(k); }
+  mine.set(wanted, calls);
+  return calls[id] === -1 ? null : calls[id] ?? null;
+}
+/** The fewest calls to a set that's `wanted`, or null if none within `most` gets there: one nearer each time. */
+function shortest(set: SquareSet, wanted: Wanted, most: number, may: May): readonly Danced[] | null {
+  const far = howFar(set, wanted, may);
+  if (far === null || far > most) return null;
+  const by: Danced[] = [];
+  const mayGo = onTheWay(may);
+  for (let left = far - 1; left >= 0; left--) {
+    const next = callsNow(by.at(-1)?.after ?? set).find((danced) => mayGo(danced) && howFar(danced.after, wanted, may) === left);
+    /* v8 ignore next -- the map says there is one */
+    if (next === undefined) return null;
+    by.push(next);
+  }
+  return by;
+}
+
 /**
  * What `find` finds from here, or if that's nothing, the shortest it finds after one call of {@link legalNow}: from a few sets nobody gets to
  * by the charts (couples in lines of eight, not normal ones), no standard call gets anywhere.
  */
-function orAfterOne(set: SquareSet, most: number, may: (danced: Danced) => boolean, find: (set: SquareSet, most: number) => readonly Danced[] | null): readonly Danced[] | null {
+function orAfterOne(set: SquareSet, most: number, may: May, find: (set: SquareSet, most: number) => readonly Danced[] | null): readonly Danced[] | null {
   const now = find(set, most);
   if (now !== null || most === 0) return now;
   return legalNow(set).reduce<readonly Danced[] | null>((best, danced) => {
@@ -1770,7 +1894,7 @@ function orAfterOne(set: SquareSet, most: number, may: (danced: Danced) => boole
  * The fewest calls that get everybody home from here, or null if none within `most` does: a get-out. `may` leaves out calls you
  * don't want; it has to treat heads and sides alike, because only one of each four sets that are turns of each other is looked at.
  */
-export function wayHome(set: SquareSet, most = 12, may: (danced: Danced) => boolean = () => true): readonly Danced[] | null {
+export function wayHome(set: SquareSet, most = 12, may: May = ANY): readonly Danced[] | null {
   return orAfterOne(set, most, may, (from, within) => fewestCalls(from, { reached: isHome, atLeast: estimateHome(), key }, within, may));
 }
 
@@ -1807,24 +1931,20 @@ export function isGrand(set: SquareSet): boolean {
  * within `most` gets there. A Right and Left Grand is never one of them: it's a finish, and going home by it to start again isn't on the
  * way to an Allemande. `may` as for {@link wayHome}.
  */
-export function toAllemande(set: SquareSet, most = 12, may: (danced: Danced) => boolean = () => true): readonly Danced[] | null {
-  const mayBe = (danced: Danced) => danced.call.call !== "right-and-left-grand" && may(danced);
-  return orAfterOne(set, most, mayBe, (from, within) => fewestCalls(from, { reached: isAllemande, atLeast: estimateAllemande(), key: whoseKey }, within, mayBe));
+export function toAllemande(set: SquareSet, most = 12, may: May = ANY): readonly Danced[] | null {
+  return orAfterOne(set, most, onTheWay(may), (from, within) => shortest(from, isAllemande, within, may));
 }
 
 /** Right and Left Grand is next and right, straight away or after an Allemande Left. */
 const isFinish = (set: SquareSet): boolean => isGrand(set) || isAllemande(set);
-const estimateFinish = once(() => estimateBy(patternKey, (set) => (["allemande-left", "right-and-left-grand"] as const).some((call) => isStandard(call, formationOf(set) ?? "rlg-circle") && dance(set, { call, who: "all" }) !== null)));
 /** The fewest calls until {@link isGrand} or {@link isAllemande}, whichever's nearer; otherwise as {@link toAllemande}. */
-function toFinish(set: SquareSet, most: number, may: (danced: Danced) => boolean): readonly Danced[] | null {
-  return fewestCalls(set, { reached: isFinish, atLeast: estimateFinish(), key: whoseKey }, most, (danced) => danced.call.call !== "right-and-left-grand" && may(danced));
-}
+const toFinish = (set: SquareSet, most: number, may: May): readonly Danced[] | null => shortest(set, isFinish, most, may);
 /**
  * A hint: every call from here that's one nearer to a Right and Left Grand, with its own partners all round and everybody in order, each
  * with the fewest that follow it to the end. `then` stops where the finish can be called ({@link isGrand} or {@link isAllemande}). None
  * when it can be called now, or when nothing within `most` gets there. `may` as for {@link wayHome}.
  */
-export function towardsGrand(set: SquareSet, most = 12, may: (danced: Danced) => boolean = () => true): readonly { readonly next: Danced; readonly then: readonly Danced[] }[] {
+export function towardsGrand(set: SquareSet, most = 12, may: May = ANY): readonly { readonly next: Danced; readonly then: readonly Danced[] }[] {
   const straight = toFinish(set, most, may);
   if (straight === null) {
     // As `orAfterOne`, but every one of the shortest.
@@ -1834,27 +1954,8 @@ export function towardsGrand(set: SquareSet, most = 12, may: (danced: Danced) =>
   }
   const far = straight.length;
   if (far === 0) return [];
-  const on = (at: SquareSet) => callsNow(at).filter((danced) => danced.call.call !== "right-and-left-grand" && may(danced));
-  const atLeast = estimateFinish();
-  const first = on(set);
-  /** One call further each time: the sets there's still time to finish from, and which of the first calls got there. */
-  let reached = new Map<string, { readonly at: SquareSet; readonly by: Set<number> }>();
-  const reach = (into: typeof reached, at: SquareSet, by: Iterable<number>, left: number) => {
-    if (atLeast(at) > left) return;
-    const k = whoseKey(at);
-    const there = into.get(k) ?? { at, by: new Set<number>() };
-    for (const n of by) there.by.add(n);
-    into.set(k, there);
-  };
-  first.forEach(({ after }, n) => { reach(reached, after, [n], far - 1); });
-  for (let left = far - 2; left >= 0; left--) {
-    const next: typeof reached = new Map();
-    for (const { at, by } of reached.values()) for (const { after } of on(at)) reach(next, after, by, left);
-    reached = next;
-  }
-  const nearer = new Set([...reached.values()].flatMap(({ at, by }) => (isFinish(at) ? [...by] : [])));
-  return first.flatMap((next, n) => {
-    const then = nearer.has(n) ? toFinish(next.after, far - 1, may) : null;
+  return callsNow(set).filter(onTheWay(may)).flatMap((next) => {
+    const then = howFar(next.after, isFinish, may) === far - 1 ? toFinish(next.after, far - 1, may) : null;
     return then === null ? [] : [{ next, then }];
   });
 }
