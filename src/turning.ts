@@ -149,6 +149,12 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "star-promenade":
       // The boys turn to put their left hands in, with a girl beside each, and they all turn in at home.
       return { turns: [{ by: -90, round: "couple" }, ...turn(90 * ((step.to - step.from - 4) / 3), "set"), { by: 90, round: "couple" }], hands: across > 0 ? [use("left", "beside", "end")] : [use("left", "partner", "end")], flow: FORWARD, open: ["hands"] };
+    case "sashay": {
+      const flow = danced.call.way === "right" ? "right" : "left";
+      return { turns: turn(short(from, to), "set"), hands: [], flow: { start: flow, end: flow } };
+    }
+    case "step-in-and-out":
+      return { turns: [], hands: [], flow: { start: "forward", end: "back" } };
     case "grand-square": {
       // They turn as each side begins, and back in at the very end if they've come home facing their partner.
       const along = n === 7 ? danced.steps[0]?.after[dancer] ?? to : to;
@@ -171,7 +177,7 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "step-to-wave": case "extend":
       return { turns: [], hands: other === undefined || hand === null ? [] : [use(hand, "partner", "kept")], flow: FORWARD };
     case "touch": case "wave-turn":
-      return { turns: turn(going(from, to, byHand), "partner"), hands: hand === null ? [] : [use(hand, "partner", "kept")], flow: FORWARD };
+      return { turns: turn(going(from, to, byHand, part.figure === "wave-turn"), "partner"), hands: hand === null ? [] : [use(hand, "partner", "kept")], flow: FORWARD };
     case "run":
       if (!first) { const flow = moving(from, to); return { turns: [], hands: [], flow: { start: flow, end: flow } }; }
       return { turns: turn(going(from, to, across > 0 ? 1 : -1), "partner"), hands: [], flow: FORWARD };

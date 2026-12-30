@@ -40,6 +40,8 @@ fewest calls that get everybody home.
 | Right Hand Star, Left Hand Star | the heads, sides, boys or girls from a squared set or a circle; everybody from an Eight Chain Thru or facing lines; the centers of a Double Pass Thru or a Trade By | `count` quarters, two beats each, all four if it isn't said. Facing couples end as facing couples, turned that far; boys or girls end that far round the square. Offered from half way round |
 | Promenade, for the heads or the sides | squared set, circle | `count` quarters round the outside, four beats each, all four if it isn't said. After a quarter or three quarters they're behind the others: a Double Pass Thru |
 | Promenade, for everybody | squared set; left-hand two-faced lines with normal couples in order | home |
+| Arm Turn | waves and tidal waves by the hand they have, the centers of waves by the other, and the Alamo ring by either | `way` is the hand, and `count` quarters: half, three quarters (everybody in waves only) or all the way |
+| Ladies In, Men Sashay | a circle, boys on their partners' left | `who` is whoever steps in: the girls, or the boys for Men In, Ladies Sashay. The others go one place on, the way the circle was going, which `legalNow` takes from `last` |
 | Grand Square | squared set | `who` is the heads or the sides, whichever turn to face their partner first. 32 beats, and where they began |
 | Weave the Ring | where a Right and Left Grand goes from, but not a wave | the same with no hands |
 | Wrong Way Grand | the Grand circle with the boys clockwise | the Grand, the other way round for each |

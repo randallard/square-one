@@ -831,6 +831,38 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       expect([swing(other, "partner"), swing(other, "corner")?.formation]).toEqual([null, "squared-set"]);
       expect(callsNow(SQUARED_SET).filter((d) => d.call.call === "swing").map((d) => d.call.with)).toEqual([undefined, "corner"]);
     });
+    it("turns by the arm they have in a wave or a ring, half, three quarters, or all the way", () => {
+      const waves = after(SQUARED_SET, heads("square-thru"), all("ocean-wave"));
+      const turn = (set: SquareSet, way: "left" | "right", count: 2 | 3 | 4, who: SquareCall["who"] = "all") => dance(set, { call: "arm-turn", who, way, count });
+      expect([turn(waves, "right", 2)?.beats, turn(waves, "right", 3)?.beats, turn(waves, "right", 4)?.beats]).toEqual([4, 6, 8]);
+      // Twice half is all the way, which is where they were; and it's the first half of a Swing Thru.
+      sameAs(need(turn(need(turn(waves, "right", 2)).after, "right", 2)).after, waves);
+      sameAs(need(turn(waves, "right", 4)).after, waves);
+      sameAs(need(turn(waves, "right", 2)).after, need(need(dance(waves, all("swing-thru"))).steps[0]).after);
+      sameAs(need(turn(waves, "right", 3)).after, after(waves, all("cast-off-three-quarters")));
+      // By the left it's only the centers who have that hand.
+      expect([turn(waves, "left", 2), turn(waves, "left", 2, "centers")?.steps[0]?.pairs.length]).toEqual([null, 2]);
+      const ring = after(SQUARED_SET, all("alamo-style"));
+      for (const way of ["left", "right"] as const) expect(turn(ring, way, 2)?.formation).toBe("alamo-ring");
+      expect(turn(SQUARED_SET, "right", 2)).toBeNull();
+      // Every one there is, half is halfway: called twice it's back.
+      for (const { set, now } of REACHED.values()) for (const d of now) if (d.call.call === "arm-turn" && d.call.count === 2 && keyOf(after(d.after, d.call)) !== keyOf(set)) expect.fail(keyOf(set));
+    });
+    it("sashays the men behind a lady, or the ladies behind a man, the way the circle's going", () => {
+      const circle = need(dance(SQUARED_SET, all("circle-left")));
+      const [men, ladies] = (["girls", "boys"] as const).map((who) => need(dance(circle.after, { call: "ladies-in-men-sashay", who })));
+      expect([need(men).formation, need(men).beats]).toEqual(["circle", 4]);
+      // The ladies are where they were, and each man's one place on to his left, with his corner for a partner.
+      for (const k of DANCERS) expect((need(slotOf(need(men).after[k])) - need(slotOf(circle.after[k])) + 8) % 8).toBe(k.endsWith("g") ? 0 : 6);
+      expect(((need(slotOf(need(men).after["4g"])) - need(slotOf(need(men).after["1b"])) + 8) % 8)).toBe(1);
+      for (const k of DANCERS) expect((need(slotOf(need(ladies).after[k])) - need(slotOf(circle.after[k])) + 8) % 8).toBe(k.endsWith("b") ? 0 : 6);
+      // From a Circle Right they go right.
+      const right = need(dance(SQUARED_SET, all("circle-right")));
+      const offered = legalNow(right.after, right).filter((d) => d.call.call === "ladies-in-men-sashay");
+      expect(offered.map((d) => [d.call.who, d.call.way])).toEqual([["girls", "right"], ["boys", "right"]]);
+      expect((need(slotOf(need(offered[0]).after["1b"])) - need(slotOf(right.after["1b"])) + 8) % 8).toBe(2);
+      expect(dance(SQUARED_SET, { call: "ladies-in-men-sashay", who: "girls" })).toBeNull();
+    });
     it("goes forward and back in eight beats, and leaves everybody where they were", () => {
       const from = new Set<string>();
       for (const { set, now } of REACHED.values()) for (const danced of now) {
