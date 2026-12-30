@@ -20,6 +20,7 @@ serves the PDF publicly — no CALLERLAB membership required, verified):
 | `basic-and-mainstream-timing-charts.pdf` | <https://www.callerlab.org/download/basic-and-mainstream-timing-charts/> |
 | `basic-standard-applications.pdf` | <https://www.callerlab.org/download/basic-standard-applications/> |
 | `standard-mainstream-applications.pdf` | <https://www.callerlab.org/download/standard-mainstream-applications/> |
+| `plus-definitions-2025-08-20.pdf` | <https://knowledge.callerlab.org/programdocuments/> (revised 2025-08-20; before the 2026 Mainstream) |
 | `additional-details-for-square-dance-definitions.pdf` | <https://callerlab.org/download/additional-details-for-square-dance-definitions/> |
 | `choreographic-guidelines-1996-rev-2004.pdf` | <http://eodance.ca/eodance.com/oaca/linked/choreographic_guidelines_04-07-03_.pdf> — CALLERLAB Choreographic Applications Committee; the authority behind [`flow-and-variety.md`](flow-and-variety.md). Note: permits quoting with notice, prohibits internet republication — extra reason it stays git-ignored |
 
