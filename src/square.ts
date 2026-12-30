@@ -254,7 +254,9 @@ export type SquareCallId =
   | "alamo-style" | "balance"
   | "right-hand-star" | "left-hand-star" | "forward-and-back"
   // `single-file-promenade` has no chart of its own; `star-promenade` goes on from a star.
-  | "wrong-way-promenade" | "star-promenade" | "single-file-promenade";
+  | "wrong-way-promenade" | "star-promenade" | "single-file-promenade"
+  // In a Grand Square it's whoever turns to face their partner first who's named.
+  | "grand-square" | "weave-the-ring" | "wrong-way-grand" | "swing";
 export interface SquareCall {
   readonly call: SquareCallId;
   readonly who: Who;
@@ -331,7 +333,11 @@ export interface CallPart {
     /** Four couples with the inside hands in a star. */
     | "star-promenade"
     /** One behind another round the set, and four of them round the inside of it. */
-    | "file" | "file-inside";
+    | "file" | "file-inside"
+    /** Four steps along a side of their own quarter of the set. */
+    | "grand-square"
+    /** Round each other by the right, on the spot, and open out side by side. */
+    | "swing";
   /** The hand both of them give, for a pull by, an arm turn or anything in a wave. */
   readonly hand: Hand;
   /** Who does it with whom. Somebody who isn't in a pair, or {@link alone}, stands still. */
@@ -891,7 +897,7 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
   if (formation === "circle" && call === "forward-and-back" && who === "all") return [{ figure: "up-and-back", pairs: [], alone: DANCERS, beats: 8, after: set }];
   if (formation === "circle") {
     if (isHalf(who)) return drafts(squaredFrom(set), { call, who, count, ...(way === undefined ? {} : { way }), ...(into === undefined ? {} : { into }) });
-    if (call !== "allemande-left" && call !== "alamo-style" && call !== "single-file-promenade") return null;
+    if (call !== "allemande-left" && call !== "alamo-style" && call !== "single-file-promenade" && call !== "swing") return null;
   }
   if (call === "forward-and-back") {
     // Eight beats, as the older timing has it for lines that aren't close together already: three steps each way, and a touch.
@@ -931,6 +937,30 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
     const starred = straightOn(set, pairs);
     const turning = DANCERS.filter(isBoy).map((boy) => [boy, besideOf(set, boy)] as const).flatMap(([boy, own]) => pairs.flatMap(([a, b]) => (a === own ? [[boy, b] as const] : b === own ? [[boy, a] as const] : [])));
     return [{ figure: "star", hand: "right", pairs, beats: 4, after: starred }, { figure: "courtesy-turn", hand: "left", pairs: turning, beats: 4, after: halfTurned(set, pairs) }];
+  }
+  if (call === "grand-square") {
+    if (!fromHome || (who !== "heads" && who !== "sides")) return null;
+    // Each round the sides of their own quarter, four steps to a side and a quarter turn between: those who don't face their partner go straight in first. Then back the way they came.
+    const path = (key: SquareDancer): readonly Placement[] => {
+      const { x, y } = set[key];
+      const [sx, sy] = [Math.sign(x), Math.sign(y)];
+      // Facing the middle along each way, a side is walked forward toward it, and backed away along from it.
+      const alongSide = (px: number, py: number, inX: boolean) => at({ x: px, y: py }, inX ? (sx < 0 ? 0 : 180) : sy < 0 ? 90 : 270);
+      const [middle, corner] = [[sx, sy], [3 * sx, 3 * sy]] as const;
+      const across = Math.abs(y) === 3 ? [3 * sx, sy] as const : [sx, 3 * sy] as const;
+      const inY = Math.abs(y) === 3;
+      return keys.includes(key)
+        ? [alongSide(...corner, inY), alongSide(...across, !inY), alongSide(...middle, inY), alongSide(x, y, !inY)]
+        : [alongSide(...middle, !inY), alongSide(...across, inY), alongSide(...corner, !inY), alongSide(x, y, inY)];
+    };
+    const paths = each(path);
+    // The second half is the first backwards: the same sides, facing the same way along each. At the end of it everybody faces in.
+    const after = (key: SquareDancer, n: number): Placement => {
+      const mine = paths[key];
+      if (n < 4) return mine[n] ?? set[key];
+      return n === 7 ? set[key] : { ...(mine[6 - n] ?? set[key]), facing: (mine[7 - n] ?? set[key]).facing };
+    };
+    return [0, 1, 2, 3, 4, 5, 6, 7].map((n): Draft => ({ figure: "grand-square", pairs: [], alone: DANCERS, beats: 4, after: each((key) => after(key, n)) }));
   }
   if (call === "star-promenade") {
     // The boys have their left hands in already: each with the girl beside him, round to his own home, and backing out there.
@@ -984,6 +1014,32 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
     const half = pairs && swap(set, pairs, (key) => set[key].facing + 180);
     const wave = half && drafts(half, { call: "ocean-wave", who });
     return pairs && half && wave && [{ figure: "single-circle", pairs, beats: 2, after: half }, ...wave];
+  }
+  if (call === "wrong-way-grand") {
+    // The Grand with the boys going clockwise. It's still the right hand first.
+    const slots = who === "all" ? onCircle(set, -1) : null;
+    if (slots === null) return null;
+    const step = (n: number) => each((key) => mod8(slots[key] - (isBoy(key) ? n : -n)));
+    return [0, 1, 2, 3].map((n): Draft => {
+      const now = step(n);
+      const pairs = pairsBy(DANCERS, (key) => bySlot(now, now[key] - (isBoy(key) ? 1 : -1))) ?? [];
+      return { figure: "pull-by", hand: n % 2 === 0 ? "right" : "left", pairs, beats: n === 0 || n === 3 ? 3 : 2, after: circled(step(n + 1), -1) };
+    });
+  }
+  if (call === "weave-the-ring") {
+    // A Right and Left Grand with no hands. From a wave they have one, and CALLERLAB advises against that.
+    const grand = formation === "rh-parallel-waves" ? null : drafts(set, { call: "right-and-left-grand", who });
+    return grand && grand.map((step): Draft => ({ ...step, hand: "none" }));
+  }
+  if (call === "swing") {
+    // Whoever they're facing on the circle, or their partner; and out as a couple facing in, her on his right, where he was.
+    if (who !== "all" || (formation !== "rlg-circle" && formation !== "squared-set" && formation !== "circle")) return null;
+    const wrong = onCircle(set, -1);
+    const slots = onCircle(set) ?? wrong ?? each((key) => slotOf(set[key]) ?? 0);
+    const pairs = DANCERS.some((key) => slots[key] % 2 !== (isBoy(key) ? 0 : 1)) ? null : pairsBy(DANCERS, (key) => bySlot(slots, slots[key] + (isBoy(key) === (wrong === null) ? 1 : -1)));
+    if (pairs === null) return null;
+    const to = new Map(pairs.flatMap(([a, b]) => { const [boy, girl] = isBoy(a) ? [a, b] : [b, a]; return [[boy, slots[boy]], [girl, mod8(slots[boy] + 1)]] as const; }));
+    return [{ figure: "swing", hand: "right", pairs, beats: 8, after: each((key) => { const slot = to.get(key) ?? 0; return at(spot(slot), 90 * (Math.floor(slot / 2) + 1)); }) }];
   }
   if (call === "right-and-left-grand") {
     // From home they face their partner first. From the rest of the chart it's who they face in an Eight Chain Thru, the one beside them
@@ -1569,7 +1625,7 @@ const CALLS_HERE = [
   "first-couple-go-left", "circle-to-a-line", "cloverleaf", "separate", "split-two",
   "single-hinge", "couples-hinge", "scoot-back", "recycle", "spin-the-top", "cast-off-three-quarters", "fold", "cross-fold", "cross-run", "centers-in",
   "tag-the-line", "three-quarter-tag", "half-tag", "quarter-tag",
-  "allemande-right", "single-circle-to-a-wave", "circle-left", "circle-right", "alamo-style", "balance", "right-hand-star", "left-hand-star", "forward-and-back", "wrong-way-promenade", "single-file-promenade",
+  "allemande-right", "single-circle-to-a-wave", "circle-left", "circle-right", "alamo-style", "balance", "right-hand-star", "left-hand-star", "forward-and-back", "wrong-way-promenade", "single-file-promenade", "grand-square", "weave-the-ring", "wrong-way-grand", "swing",
 ] as const satisfies readonly SquareCallId[];
 const COUNTS = [1, 2, 3, 4] as const;
 /** The 2026 definitions time a star from half way round. */

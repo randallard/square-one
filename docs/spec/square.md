@@ -40,6 +40,10 @@ fewest calls that get everybody home.
 | Right Hand Star, Left Hand Star | the heads, sides, boys or girls from a squared set or a circle; everybody from an Eight Chain Thru or facing lines; the centers of a Double Pass Thru or a Trade By | `count` quarters, two beats each, all four if it isn't said. Facing couples end as facing couples, turned that far; boys or girls end that far round the square. Offered from half way round |
 | Promenade, for the heads or the sides | squared set, circle | `count` quarters round the outside, four beats each, all four if it isn't said. After a quarter or three quarters they're behind the others: a Double Pass Thru |
 | Promenade, for everybody | squared set; left-hand two-faced lines with normal couples in order | home |
+| Grand Square | squared set | `who` is the heads or the sides, whichever turn to face their partner first. 32 beats, and where they began |
+| Weave the Ring | where a Right and Left Grand goes from, but not a wave | the same with no hands |
+| Wrong Way Grand | the Grand circle with the boys clockwise | the Grand, the other way round for each |
+| Swing | the Grand circle either way, with whoever they're facing; a squared set or a circle, with their partner | a squared set, each boy where he was with her on his right |
 | Wrong Way Promenade | as a Promenade from a squared set or a circle | clockwise |
 | Star Promenade | straight after a Left Hand Star by the boys | each to his own home with the girl beside him. `legalNow` needs `last` for it, as `callsNow` does for a Sweep |
 | Single File Promenade | everybody from a squared set or a circle, or the boys or the girls from a squared set | home. Legal, and not on a chart by itself |

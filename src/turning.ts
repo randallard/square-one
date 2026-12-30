@@ -34,6 +34,7 @@ export interface Part {
 }
 
 const FULL = 360;
+const GRANDS: ReadonlySet<string> = new Set(["right-and-left-grand", "weave-the-ring", "wrong-way-grand"]);
 const wrap = (degrees: number): number => ((degrees % FULL) + FULL) % FULL;
 /** From one facing to another going round by `way` (1 is to the left); all the way, if they end as they began and `whole` says they do go round. */
 const going = (from: Placement, to: Placement, way: 1 | -1, whole = false): number => {
@@ -93,13 +94,13 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
 
   switch (part.figure) {
     case "pull-by":
-      if (danced.call.call === "right-and-left-grand" && n === 0 && other !== undefined && short(from, before[other]) === 0) {
+      if (GRANDS.has(danced.call.call) && n === 0 && other !== undefined && short(from, before[other]) === 0) {
         // Side by side, they turn to each other first, the short way, and on round the ring from there.
         const toward = (Math.atan2(before[other].y - from.y, before[other].x - from.x) * 180) / Math.PI;
         return { turns: turn(short(from, at(from, toward)) + short(at(from, toward), to), "set"), hands: hand === null ? [] : [use(hand, "partner", "end")], flow: FORWARD };
       }
       // A quarter in between hands, and in a Grand a little round the ring from one to the next.
-      return { turns: turn(short(from, to), danced.call.call === "right-and-left-grand" ? "set" : "self"), hands: hand === null ? [] : [use(hand, "partner", "end")], flow: FORWARD };
+      return { turns: turn(short(from, to), GRANDS.has(danced.call.call) ? "set" : "self"), hands: hand === null ? [] : [use(hand, "partner", "end")], flow: FORWARD };
     case "pass":
       return { turns: turn(short(from, to), "self"), hands: [], flow: FORWARD };
     case "star-thru":
@@ -148,6 +149,15 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "star-promenade":
       // The boys turn to put their left hands in, with a girl beside each, and they all turn in at home.
       return { turns: [{ by: -90, round: "couple" }, ...turn(90 * ((step.to - step.from - 4) / 3), "set"), { by: 90, round: "couple" }], hands: across > 0 ? [use("left", "beside", "end")] : [use("left", "partner", "end")], flow: FORWARD, open: ["hands"] };
+    case "grand-square": {
+      // They turn as each side begins, and back in at the very end if they've come home facing their partner.
+      const along = n === 7 ? danced.steps[0]?.after[dancer] ?? to : to;
+      const flow = moving(from, to);
+      return { turns: [...turn(short(from, along), "self"), ...turn(short(along, to), "self")], hands: [], flow: { start: flow, end: flow }, open: ["flow"] };
+    }
+    case "swing":
+      // Round and round by the right, and how many times isn't said.
+      return { turns: turn(going(from, to, -1) - FULL, "partner"), hands: hand === null ? [] : [use(hand, "partner", "end")], flow: FORWARD, open: ["turns"] };
     case "file":
       return { turns: [{ by: -90, round: "self" }, ...turn(90 * ((step.to - step.from) / 4), "set"), ...turn(90 + short(at(from, from.facing + 90 * ((step.to - step.from) / 4)), to), "self")], hands: [], flow: FORWARD };
     case "file-inside":
