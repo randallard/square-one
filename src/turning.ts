@@ -137,9 +137,21 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
       const round = [...(isBoy(dancer) ? [] : turn(-180, "self")), ...turn(90 * ((step.to - step.from) / 4), "set"), ...turn(90, "self")];
       return { turns: round, hands: [use("right", "partner", "end"), use("left", "partner", "end")], flow: FORWARD, open: isBoy(dancer) ? ["hands"] : ["turns", "hands"] };
     }
-    case "promenade-out":
-      // As a couple, a quarter to the right to go round, and a quarter back at the end to face in.
-      return { turns: [{ by: -90, round: "couple" }, ...turn(90 * (danced.call.count ?? 4), "set"), { by: 90, round: "couple" }], hands: inside, flow: FORWARD };
+    case "promenade-out": {
+      // As a couple, a quarter to the right to go round, or to the left to go the wrong way, and a quarter back at the end to face in. From lines they're facing the way they go.
+      const way = part.hand === "left" ? -1 : 1;
+      const squared = Math.max(Math.abs(from.x), Math.abs(from.y)) === 3 && Math.min(...DANCERS.map((key) => Math.abs(before[key].x) + Math.abs(before[key].y))) === 4;
+      const round = 90 * ((step.to - step.from) / 4);
+      if (!squared) return { turns: turn(round + short(at(from, from.facing + round), to), "set"), hands: inside, flow: FORWARD };
+      return { turns: [{ by: -90 * way, round: "couple" }, ...turn(90 * way * (danced.call.count ?? 4), "set"), { by: 90 * way, round: "couple" }], hands: inside, flow: FORWARD };
+    }
+    case "star-promenade":
+      // The boys turn to put their left hands in, with a girl beside each, and they all turn in at home.
+      return { turns: [{ by: -90, round: "couple" }, ...turn(90 * ((step.to - step.from - 4) / 3), "set"), { by: 90, round: "couple" }], hands: across > 0 ? [use("left", "beside", "end")] : [use("left", "partner", "end")], flow: FORWARD, open: ["hands"] };
+    case "file":
+      return { turns: [{ by: -90, round: "self" }, ...turn(90 * ((step.to - step.from) / 4), "set"), ...turn(90 + short(at(from, from.facing + 90 * ((step.to - step.from) / 4)), to), "self")], hands: [], flow: FORWARD };
+    case "file-inside":
+      return { turns: [{ by: -90, round: "self" }, { by: 360, round: "four" }, { by: 90, round: "self" }], hands: [], flow: FORWARD };
     case "let-by":
       return { turns: [], hands: [], flow: { start: "forward", end: (danced.call.count ?? 4) % 2 === 1 ? "forward" : "back" } };
     case "back-out": case "make-room": {

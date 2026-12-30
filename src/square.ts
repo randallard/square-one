@@ -252,7 +252,9 @@ export type SquareCallId =
   | "circle-left" | "circle-right"
   // `alamo-style` is Allemande Left in the Alamo Style.
   | "alamo-style" | "balance"
-  | "right-hand-star" | "left-hand-star" | "forward-and-back";
+  | "right-hand-star" | "left-hand-star" | "forward-and-back"
+  // `single-file-promenade` has no chart of its own; `star-promenade` goes on from a star.
+  | "wrong-way-promenade" | "star-promenade" | "single-file-promenade";
 export interface SquareCall {
   readonly call: SquareCallId;
   readonly who: Who;
@@ -325,7 +327,11 @@ export interface CallPart {
     /** Three steps up to the middle, and three back. */
     | "up-and-back"
     /** Couples side by side round the outside of the set, and in to the middle while they go by. */
-    | "promenade-out" | "let-by";
+    | "promenade-out" | "let-by"
+    /** Four couples with the inside hands in a star. */
+    | "star-promenade"
+    /** One behind another round the set, and four of them round the inside of it. */
+    | "file" | "file-inside";
   /** The hand both of them give, for a pull by, an arm turn or anything in a wave. */
   readonly hand: Hand;
   /** Who does it with whom. Somebody who isn't in a pair, or {@link alone}, stands still. */
@@ -860,6 +866,14 @@ function round(set: SquareSet, on: 0 | 1 = 0): Slots | null {
   return each((key) => slots.get(key) ?? 0);
 }
 const bySlot = (slots: Slots, slot: number): SquareDancer | null => DANCERS.find((key) => slots[key] === mod8(slot)) ?? null;
+/** How many quarters counterclockwise it is to every boy's own home from here, all the way round if they're there; null if it isn't the same for all of them. */
+function toHome(set: SquareSet): number | null {
+  const slots = each((key) => slotOf(set[key]) ?? -1);
+  const quarters = ((homeSlot("1b") - slots["1b"]) / 2 + 8) % 4;
+  return DANCERS.some((key) => slots[key] < 0 || (isBoy(key) && (slots[key] + 2 * quarters) % 8 !== homeSlot(key))) ? null : quarters === 0 ? 4 : quarters;
+}
+/** The same square so many quarters further round. */
+const roundTo = (set: SquareSet, quarters: number): SquareSet => (quarters % 4 === 0 ? set : each((key) => at(spot((slotOf(set[key]) ?? 0) + 2 * quarters), set[key].facing + 90 * quarters)));
 /** On the circle, from these slots, ready to go: boys counterclockwise, or with `way` -1 clockwise. */
 const circled = (slots: Slots, way: 1 | -1 = 1): SquareSet => each((key) => along(slots[key], isBoy(key) === (way === 1) ? 1 : -1));
 
@@ -877,7 +891,7 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
   if (formation === "circle" && call === "forward-and-back" && who === "all") return [{ figure: "up-and-back", pairs: [], alone: DANCERS, beats: 8, after: set }];
   if (formation === "circle") {
     if (isHalf(who)) return drafts(squaredFrom(set), { call, who, count, ...(way === undefined ? {} : { way }), ...(into === undefined ? {} : { into }) });
-    if (call !== "allemande-left" && call !== "alamo-style") return null;
+    if (call !== "allemande-left" && call !== "alamo-style" && call !== "single-file-promenade") return null;
   }
   if (call === "forward-and-back") {
     // Eight beats, as the older timing has it for lines that aren't close together already: three steps each way, and a touch.
@@ -917,6 +931,22 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
     const starred = straightOn(set, pairs);
     const turning = DANCERS.filter(isBoy).map((boy) => [boy, besideOf(set, boy)] as const).flatMap(([boy, own]) => pairs.flatMap(([a, b]) => (a === own ? [[boy, b] as const] : b === own ? [[boy, a] as const] : [])));
     return [{ figure: "star", hand: "right", pairs, beats: 4, after: starred }, { figure: "courtesy-turn", hand: "left", pairs: turning, beats: 4, after: halfTurned(set, pairs) }];
+  }
+  if (call === "star-promenade") {
+    // The boys have their left hands in already: each with the girl beside him, round to his own home, and backing out there.
+    const quarters = who === "boys" && fromHome && areNormal(set, DANCERS) ? toHome(set) : null;
+    const pairs = quarters === null ? null : couples(set, DANCERS);
+    return quarters === null || pairs === null ? null : [{ figure: "star-promenade", hand: "left", pairs: leftFirst(set, pairs), beats: 3 * quarters + 4, after: roundTo(set, quarters) }];
+  }
+  if (call === "single-file-promenade") {
+    // Everybody home, one behind another; or the boys or the girls once round the inside.
+    if ((who === "boys" || who === "girls") && fromHome) {
+      const slots = each((key) => slotOf(set[key]) ?? 0);
+      const pairs = pairsBy(keys, (key) => bySlot(slots, slots[key] + 4));
+      return pairs === null || pairs.flat().some((key) => !keys.includes(key)) ? null : [{ figure: "file-inside", pairs, beats: 8, after: set }];
+    }
+    const quarters = who === "all" && (fromHome || formation === "circle") ? toHome(set) : null;
+    return quarters === null ? null : [{ figure: "file", pairs: [], alone: DANCERS, beats: 4 * quarters, after: roundTo(squaredFrom(set), quarters) }];
   }
   if (isStar(call) && (who === "boys" || who === "girls")) {
     // In from home, and out again to the same place in the square, or that much further round it.
@@ -971,15 +1001,29 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
       return { figure: "pull-by", hand: n % 2 === 0 ? "right" : "left", pairs, beats: n === 0 || n === 3 ? 3 : 2, after: circled(step(n + 1)) };
     });
   }
-  if (call === "promenade" && fromHome) {
-    // Counterclockwise round the outside, as far as they're told, and all the way if nobody says; everybody together only all the way.
+  if ((call === "promenade" || call === "wrong-way-promenade") && fromHome) {
+    // Counterclockwise round the outside, or the wrong way, as far as they're told, and all the way if nobody says; everybody together only all the way.
     if (who !== "heads" && who !== "sides" && !(who === "all" && count === 4)) return null;
     const pairs = couples(set, keys);
     const others = othersThan(keys);
+    const round = call === "promenade" ? count : -count;
     // The others come in out of the way. After a half or the whole of it they step back; with the couples behind them, they stay.
     const stay = count % 2 === 1;
-    const moved = { ...(stay ? comeIn(set, others) : set), ...Object.fromEntries(keys.map((key) => [key, at(spot((slotOf(set[key]) ?? 0) + 2 * count), set[key].facing + 90 * count)])) };
-    return pairs && [{ figure: "promenade-out", pairs: leftFirst(set, pairs), ...(others.length === 0 ? {} : { also: [{ figure: "let-by", hand: "none", pairs: [], alone: others }] }), beats: 4 * count, after: count === 4 ? set : moved }];
+    const moved = { ...(stay ? comeIn(set, others) : set), ...Object.fromEntries(keys.map((key) => [key, at(spot((slotOf(set[key]) ?? 0) + 2 * round), set[key].facing + 90 * round)])) };
+    return pairs && [{ figure: "promenade-out", hand: call === "promenade" ? "none" : "left", pairs: leftFirst(set, pairs), ...(others.length === 0 ? {} : { also: [{ figure: "let-by", hand: "none", pairs: [], alone: others }] }), beats: 4 * count, after: count === 4 ? set : moved }];
+  }
+  if (call === "wrong-way-promenade") return null;
+  if (call === "promenade" && formation === "lh-two-faced-lines") {
+    // They're all going round counterclockwise already, two couples on each side of the set, and on home from there if they're in order.
+    const pairs = who === "all" ? couples(set, keys) : null;
+    if (pairs === null || !areNormal(set, keys)) return null;
+    const angle = (two: readonly [SquareDancer, SquareDancer]) => normaliseDeg((Math.atan2(set[two[0]].y + set[two[1]].y, set[two[0]].x + set[two[1]].x) * 180) / Math.PI);
+    // How far it is for each boy to his own spot, always some way ahead: the same for all of them but for how they're bunched up.
+    const far = pairs.map((two) => { const boy = isBoy(two[0]) ? two[0] : two[1]; return normaliseDeg(90 * (coupleOf(boy) + 2) - angle(two)); });
+    if (Math.max(...far) - Math.min(...far) > 60) return null;
+    const quarters = Math.max(1, Math.round(far.reduce((a, b) => a + b, 0) / 360));
+    const homes = each((key) => { const mate = pairs.find((two) => two.includes(key))?.find((k) => k !== key) ?? key; const boy = isBoy(key) ? key : mate; return { ...spot(homeSlot(boy) + (isBoy(key) ? 0 : 1)), facing: 90 * coupleOf(boy) }; });
+    return [{ figure: "promenade-out", pairs: leftFirst(set, pairs), beats: 4 * quarters, after: homes }];
   }
   if (call === "promenade") {
     // Home, for the boys: it's their spot the couple goes to. Only from the circle, facing somebody to promenade with.
@@ -1525,7 +1569,7 @@ const CALLS_HERE = [
   "first-couple-go-left", "circle-to-a-line", "cloverleaf", "separate", "split-two",
   "single-hinge", "couples-hinge", "scoot-back", "recycle", "spin-the-top", "cast-off-three-quarters", "fold", "cross-fold", "cross-run", "centers-in",
   "tag-the-line", "three-quarter-tag", "half-tag", "quarter-tag",
-  "allemande-right", "single-circle-to-a-wave", "circle-left", "circle-right", "alamo-style", "balance", "right-hand-star", "left-hand-star", "forward-and-back",
+  "allemande-right", "single-circle-to-a-wave", "circle-left", "circle-right", "alamo-style", "balance", "right-hand-star", "left-hand-star", "forward-and-back", "wrong-way-promenade", "single-file-promenade",
 ] as const satisfies readonly SquareCallId[];
 const COUNTS = [1, 2, 3, 4] as const;
 /** The 2026 definitions time a star from half way round. */
@@ -1540,6 +1584,8 @@ export function isStandard(call: SquareCallId, formation: FormationId): boolean 
   // No chart has these two. These are where the 2026 definition starts an Allemande Right, but for a ring; a Single Circle to a Wave is for any who are facing, so it goes wherever a Step to a Wave does.
   // The 2026 definitions have these from the ring; and Alamo Style from wherever an Allemande Left goes. Of what the older charts put under Alamo Style, the ring's own line is a Balance.
   if (formation === "alamo-ring") return call === "allemande-left" || call === "allemande-right" || call === "balance" || call === "swing-thru" || call === "left-swing-thru";
+  // Part of a Promenade on the charts, and only in a few places there.
+  if (call === "single-file-promenade") return false;
   if (call === "alamo-style") return isStandard("allemande-left", formation);
   // By the definition any facing couples, which is more than the older charts have.
   if (isStar(call)) return (["squared-set", "circle", "eight-chain-thru", "facing-lines", "double-pass-thru", "trade-by"] as readonly FormationId[]).includes(formation);
@@ -1553,7 +1599,7 @@ export function isStandard(call: SquareCallId, formation: FormationId): boolean 
 const EVERY_WAY = once(() => WHO.flatMap((who) => CALLS_HERE.filter((call) => who !== "couples" || call === "circulate").flatMap((call): readonly SquareCall[] =>
   (call === "square-thru" || call === "left-square-thru" || call === "circle-left" || call === "circle-right" ? COUNTS.map((count) => ({ call, who, count }))
     : isStar(call) ? STAR_COUNTS.map((count) => ({ call, who, count }))
-    : call === "promenade" && (who === "heads" || who === "sides") ? COUNTS.map((count) => ({ call, who, count }))
+    : (call === "promenade" || call === "wrong-way-promenade") && (who === "heads" || who === "sides") ? COUNTS.map((count) => ({ call, who, count }))
     : call === "separate" ? [{ call, who, count: 1 }, { call, who, count: 2 }, { call, who, count: 1, into: "middle" }, { call, who, count: 2, into: "middle" }]
     : call === "tag-the-line" ? [{ call, who }, { call, who, face: "in" }, { call, who, face: "out" }, { call, who, face: "left" }, { call, who, face: "right" }]
     : call === "first-couple-go-left" ? [{ call, who, way: "left" }, { call, who, way: "right" }]
@@ -1685,8 +1731,11 @@ export function callsNow(set: SquareSet, last?: Danced): readonly Danced[] {
  * Twirl, a Courtesy Turn) say who has to be where. {@link dance} sees to those, but for a Ladies Chain, which it will do for sashayed couples.
  */
 export function legalNow(set: SquareSet, last?: Danced): readonly Danced[] {
-  const now = callsNow(set, last);
+  const now = [...callsNow(set, last)];
   if (formationOf(set) === null) return now;
+  // A Star Promenade is for a star that's still turning: four boys, by the left.
+  const starred = last?.call.call === "left-hand-star" && last.call.who === "boys" ? dance(set, { call: "star-promenade", who: "boys" }) : null;
+  if (starred !== null) now.push(starred);
   const saying = ({ call, who, count, way, into, face }: SquareCall) => [call, who, count, way, into, face].join(" ");
   const have = new Set(now.map((d) => saying(d.call)));
   return [...now, ...EVERY_WAY().flatMap((call) => (have.has(saying(call)) || (call.call === "ladies-chain" && !fits(set, "squared-set", call)) ? [] : dance(set, call) ?? []))];
@@ -1852,11 +1901,12 @@ function patternOf(marks: string): { readonly key: string; readonly marks: strin
 const patterns = new Map<string, { readonly marks: string; readonly calls: readonly { readonly call: SquareCall; readonly after: string }[] }>();
 /**
  * Everywhere {@link callsNow} goes from here, as marks. What can be called, and where everybody goes, depends on where boys and girls are and never on which of them it is, so it's worked out
- * once for each pattern, about 130 of them, and the names put in. Only a Promenade looks at whose home is where, and that's from the Grand circle.
+ * once for each pattern, about 130 of them, and the names put in. Only a Promenade home looks at whose home is where, and that's from the Grand circle and left-hand two-faced lines.
  */
 function goesTo(marks: string): readonly { readonly call: SquareCall; readonly after: string }[] {
   const workedOut = (from: string) => callsNow(setFrom(from)).map(({ call, after }) => ({ call, after: marksOf(after) }));
-  if (formationOf(setFrom(marks)) === "rlg-circle") return workedOut(marks);
+  const formation = formationOf(setFrom(marks));
+  if (formation === "rlg-circle" || formation === "lh-two-faced-lines") return workedOut(marks);
   const here = patternOf(marks);
   const known = patterns.get(here.key) ?? { marks: here.marks, calls: workedOut(here.marks) };
   patterns.set(here.key, known);

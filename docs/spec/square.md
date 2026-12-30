@@ -39,7 +39,10 @@ fewest calls that get everybody home.
 | Forward and Back | everybody, the heads or the sides from a squared set or a circle; facing lines | everybody where they were. Eight beats |
 | Right Hand Star, Left Hand Star | the heads, sides, boys or girls from a squared set or a circle; everybody from an Eight Chain Thru or facing lines; the centers of a Double Pass Thru or a Trade By | `count` quarters, two beats each, all four if it isn't said. Facing couples end as facing couples, turned that far; boys or girls end that far round the square. Offered from half way round |
 | Promenade, for the heads or the sides | squared set, circle | `count` quarters round the outside, four beats each, all four if it isn't said. After a quarter or three quarters they're behind the others: a Double Pass Thru |
-| Promenade, for everybody | squared set | all the way, sixteen beats, and home |
+| Promenade, for everybody | squared set; left-hand two-faced lines with normal couples in order | home |
+| Wrong Way Promenade | as a Promenade from a squared set or a circle | clockwise |
+| Star Promenade | straight after a Left Hand Star by the boys | each to his own home with the girl beside him. `legalNow` needs `last` for it, as `callsNow` does for a Sweep |
+| Single File Promenade | everybody from a squared set or a circle, or the boys or the girls from a squared set | home. Legal, and not on a chart by itself |
 | Circle Left, Circle Right | squared set, circle, facing lines | `count` quarters, four beats each, all four if it isn't said. Ends in an infacing circle, which isn't home even where a square would be |
 | anything the heads or the sides do from a square | circle | the Circle Rule: they straighten up to a square first (`startOf`), and it's danced from there |
 | Allemande Right | the Grand circle, and an Eight Chain Thru or right-hand waves that a Right and Left Grand could start from | with whoever that Grand would start with. Everybody ends on the circle facing the other way, boys clockwise, and an Allemande Left can follow. Half a turn only |
