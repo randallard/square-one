@@ -132,6 +132,11 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
       const round = [...(isBoy(dancer) ? [] : turn(-180, "self")), ...turn(90 * ((step.to - step.from) / 4), "set"), ...turn(90, "self")];
       return { turns: round, hands: [use("right", "partner", "end"), use("left", "partner", "end")], flow: FORWARD, open: isBoy(dancer) ? ["hands"] : ["turns", "hands"] };
     }
+    case "promenade-out":
+      // As a couple, a quarter to the right to go round, and a quarter back at the end to face in.
+      return { turns: [{ by: -90, round: "couple" }, ...turn(90 * (danced.call.count ?? 4), "set"), { by: 90, round: "couple" }], hands: inside, flow: FORWARD };
+    case "let-by":
+      return { turns: [], hands: [], flow: { start: "forward", end: (danced.call.count ?? 4) % 2 === 1 ? "forward" : "back" } };
     case "back-out": case "make-room": {
       const flow = moving(from, to);
       return { turns: turn(short(from, to), "self"), hands: [], flow: { start: flow, end: flow }, open: ["turns", "flow"] };

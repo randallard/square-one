@@ -256,7 +256,7 @@ export type SquareCallId =
 export interface SquareCall {
   readonly call: SquareCallId;
   readonly who: Who;
-  /** Square Thru's hands, and Left Square Thru's; and how many quarters to circle, or to turn a star. */
+  /** Square Thru's hands, and Left Square Thru's; and how many quarters to circle, to turn a star, or for the heads or the sides to promenade. */
   readonly count?: 1 | 2 | 3 | 4;
   /** The way the first couple goes, in First Couple Go Left (or Right), Next Couple Go the other: left if it isn't said. The way a Sweep a Quarter circles: always there. */
   readonly way?: "left" | "right";
@@ -323,7 +323,9 @@ export interface CallPart {
     /** Four of them, that hand in the middle, walking round it. Each is with whoever's across it. */
     | "hand-star"
     /** Three steps up to the middle, and three back. */
-    | "up-and-back";
+    | "up-and-back"
+    /** Couples side by side round the outside of the set, and in to the middle while they go by. */
+    | "promenade-out" | "let-by";
   /** The hand both of them give, for a pull by, an arm turn or anything in a wave. */
   readonly hand: Hand;
   /** Who does it with whom. Somebody who isn't in a pair, or {@link alone}, stands still. */
@@ -969,6 +971,16 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
       return { figure: "pull-by", hand: n % 2 === 0 ? "right" : "left", pairs, beats: n === 0 || n === 3 ? 3 : 2, after: circled(step(n + 1)) };
     });
   }
+  if (call === "promenade" && fromHome) {
+    // Counterclockwise round the outside, as far as they're told, and all the way if nobody says; everybody together only all the way.
+    if (who !== "heads" && who !== "sides" && !(who === "all" && count === 4)) return null;
+    const pairs = couples(set, keys);
+    const others = othersThan(keys);
+    // The others come in out of the way. After a half or the whole of it they step back; with the couples behind them, they stay.
+    const stay = count % 2 === 1;
+    const moved = { ...(stay ? comeIn(set, others) : set), ...Object.fromEntries(keys.map((key) => [key, at(spot((slotOf(set[key]) ?? 0) + 2 * count), set[key].facing + 90 * count)])) };
+    return pairs && [{ figure: "promenade-out", pairs: leftFirst(set, pairs), ...(others.length === 0 ? {} : { also: [{ figure: "let-by", hand: "none", pairs: [], alone: others }] }), beats: 4 * count, after: count === 4 ? set : moved }];
+  }
   if (call === "promenade") {
     // Home, for the boys: it's their spot the couple goes to. Only from the circle, facing somebody to promenade with.
     const slots = who === "all" ? onCircle(set) : null;
@@ -1538,6 +1550,7 @@ export function isStandard(call: SquareCallId, formation: FormationId): boolean 
 const EVERY_WAY = once(() => WHO.flatMap((who) => CALLS_HERE.filter((call) => who !== "couples" || call === "circulate").flatMap((call): readonly SquareCall[] =>
   (call === "square-thru" || call === "left-square-thru" || call === "circle-left" || call === "circle-right" ? COUNTS.map((count) => ({ call, who, count }))
     : isStar(call) ? STAR_COUNTS.map((count) => ({ call, who, count }))
+    : call === "promenade" && (who === "heads" || who === "sides") ? COUNTS.map((count) => ({ call, who, count }))
     : call === "separate" ? [{ call, who, count: 1 }, { call, who, count: 2 }, { call, who, count: 1, into: "middle" }, { call, who, count: 2, into: "middle" }]
     : call === "tag-the-line" ? [{ call, who }, { call, who, face: "in" }, { call, who, face: "out" }, { call, who, face: "left" }, { call, who, face: "right" }]
     : call === "first-couple-go-left" ? [{ call, who, way: "left" }, { call, who, way: "right" }]
