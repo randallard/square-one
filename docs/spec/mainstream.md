@@ -31,9 +31,9 @@ There are no 2026 standard-application charts here yet.
 
 ## Formations and starts still missing
 
-- **Formations:** tidal lines facing one way, 1/4 lines (Centers Veer Left) and 1/4 boxes, inverted lines, thars, and a star with four outside it.
+- **Formations:** tidal lines facing one way, 1/4 lines (Centers Veer Left) and 1/4 boxes, thars, and a star with four outside it.
 - **Tags:** from left-hand two-faced lines, facing lines or waves, which the definition allows and the charts don't list; and of a line of eight as one.
-- **Of the ten from waves and lines:** Hinge by the centers of a two-faced line; Scoot Back from a quarter tag or columns; Recycle and Spin the Top by the center wave of a tag, and Spin the Top by the center four of a tidal wave; Cross Run from facing lines, which ends in inverted lines.
+- **Of the ten from waves and lines:** Hinge by the centers of a two-faced line; Recycle and Spin the Top by the center wave of a tag, and Spin the Top by the center four of a tidal wave; Cross Run from facing lines, and a Trade by the ends of lines when they all face in: the four of them would go round through each other in the middle.
 - **From tidal formations:** only a Hinge, Couples Hinge, Recycle, Spin the Top, Run, Trade, an Arm Turn, U-Turn Back, Pass Thru and Right and Left Thru. The charts have Bend the Line and Wheel and Deal too. Nothing gets to one but a Hinge, a Couples Hinge, a Cast Off or a Spin the Top.
 - **Of an Arm Turn:** from facing dancers, where how far comes from the next call; from columns and stars; and three quarters by the centers or in a ring or a tidal wave.
 - **Of a Swing:** from an Eight Chain Thru, waves, a Trade By and lines facing out. **Of a Grand Square:** so many steps of it.

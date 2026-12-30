@@ -76,7 +76,7 @@ const NUMBERED = {
   // Of a tidal wave the charts say "0" and "1/2", each wave of it as a wave of its own; and of a line, the couples.
   "rh-tidal-wave": { "boys-on-ends": "0", "girls-on-ends": "1/2" }, "lh-tidal-wave": {},
   "rh-tidal-two-faced-line": COUPLES, "lh-tidal-two-faced-line": COUPLES,
-  "rh-quarter-box": {},
+  "rh-quarter-box": {}, "inverted-lines-ends-in": {}, "inverted-lines-ends-out": {},
   "rlg-circle": {},
 } as const satisfies Partial<Record<FormationId, Numbers>>;
 type Readable = keyof typeof NUMBERED;
@@ -121,6 +121,13 @@ function arrangementOf(set: SquareSet, formation: Readable): ArrangementId | nul
     case "facing-lines": case "lines-facing-out":
       // The end of a line who's on the left of their couple is on the left of the line, and the center beside them is too.
       return whose(couples, [end, "boys-on-ends", "girls-on-ends"], [(key) => left(key) === end(key), "boys-on-left", "girls-on-left"]);
+    case "inverted-lines-ends-in": case "inverted-lines-ends-out": {
+      // From the left of each line, as somebody in it facing in would have it.
+      const { x, y } = set[DANCERS.find(end) ?? "1b"];
+      const inX = Math.abs(x) > Math.abs(y);
+      const long = (key: SquareDancer) => (inX ? -set[key].x * Math.sign(set[key].y) : set[key].y * Math.sign(set[key].x));
+      return whose([end, "boys-on-ends", "girls-on-ends"], [(key) => long(key) < 0, "boys-on-left", "girls-on-left"], [(key) => long(key) === -3 || long(key) === 1, "boys-lead-alternating", "girls-lead-alternating"]);
+    }
     case "rh-two-faced-lines": case "lh-two-faced-lines":
       return whose(couples, [out, "boys-facing-out", "girls-facing-out"], [(key) => left(key) === out(key), "out-facers-normal", "out-facers-half-sashayed"]);
     case "rh-parallel-waves": case "lh-parallel-waves":

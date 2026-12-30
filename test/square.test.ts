@@ -833,6 +833,44 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       expect([swing(other, "partner"), swing(other, "corner")?.formation]).toEqual([null, "squared-set"]);
       expect(callsNow(SQUARED_SET).filter((d) => d.call.call === "swing").map((d) => d.call.with)).toEqual([undefined, "corner"]);
     });
+    it("goes to inverted lines and on from them", () => {
+      const box = after(SQUARED_SET, heads("square-thru"));
+      const inverted = need(dance(box, all("centers-in")));
+      expect([inverted.formation, inverted.beats, need(fasr(inverted.after)).arrangement]).toEqual(["inverted-lines-ends-in", 2, "boys-lead-alternating"]);
+      const on = (call: SquareCall) => need(dance(inverted.after, call));
+      expect([on({ call: "run", who: "centers" }), on({ call: "run", who: "outsides" }), on({ call: "u-turn-back", who: "centers" }), on({ call: "trade", who: "centers" })].map((d) => d.formation)).toEqual(["facing-lines", "lines-facing-out", "facing-lines", "facing-lines"]);
+      // The pairs at the two ends of a line turn by different hands. Twice three quarters is half way round and the ends still ends; four times is back.
+      expect(need(fasr(on({ call: "u-turn-back", who: "centers" }).after)).arrangement).toBe("normal-couples");
+      const cast = on(all("cast-off-three-quarters"));
+      expect([cast.formation, cast.steps[0]?.hand, cast.steps[0]?.also?.[0]?.hand, cast.steps[0]?.pairs.length]).toEqual(["inverted-lines-ends-out", "right", "left", 2]);
+      const four = all("cast-off-three-quarters");
+      sameAs(after(inverted.after, four, four, four, four), inverted.after);
+      // From facing lines the ends of both couldn't trade or cross over without going through each other in the middle; facing out, a Cross Run has the floor.
+      const facing = after(box, all("slide-thru"));
+      expect([dance(facing, { call: "trade", who: "outsides" }), dance(facing, { call: "cross-run", who: "centers" }), dance(inverted.after, { call: "trade", who: "outsides" })]).toEqual([null, null, null]);
+      expect(dance(after(facing, all("u-turn-back")), { call: "cross-run", who: "centers" })?.formation).toBe("inverted-lines-ends-in");
+      // None of it is ever a hint.
+      for (const { now } of REACHED.values()) for (const d of now) if (d.formation.startsWith("inverted-lines")) expect.fail(d.call.call);
+    });
+    it("scoots back by either hand, from columns, and from a quarter tag to a three-quarter tag", () => {
+      const scoot = all("scoot-back");
+      const seen = new Map([...REACHED.values()].map(({ set }) => [need(formationOf(set)), set] as const));
+      for (const at of ["rh-parallel-waves", "lh-parallel-waves", "rh-columns", "lh-columns"] as const) {
+        const from = need(seen.get(at));
+        const d = need(dance(from, scoot));
+        expect([d.formation, d.beats, d.steps[0]?.hand, d.steps[0]?.pairs.length, d.steps[0]?.also?.[0]?.alone?.length]).toEqual([at, 6, at.startsWith("rh") ? "right" : "left", 2, 4]);
+        // It comes to a Trade by everybody with whoever's beside them.
+        sameAs(after(d.after, scoot), from);
+      }
+      for (const hand of ["rh", "lh"] as const) {
+        const tag = need(seen.get(`${hand}-quarter-tag`));
+        const d = need(dance(tag, scoot));
+        expect([d.formation, d.beats, d.steps.map(({ figure }) => figure)]).toEqual([`${hand}-three-quarter-tag`, 6, ["step-to-wave", "wave-turn", "extend"]]);
+        // The wave's the same four as it was.
+        const wave = (set: SquareSet) => DANCERS.filter((k) => set[k].x === 0 || set[k].y === 0);
+        expect(wave(d.after)).toEqual(wave(tag));
+      }
+    });
     it("has the heads or the sides touch a quarter to a box in the middle, which goes on", () => {
       const touched = need(dance(SQUARED_SET, heads("touch-a-quarter")));
       const box = touched.after;
@@ -875,8 +913,9 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       const zoomed = need(dance(through, all("zoom")));
       expect([zoomed.formation, zoomed.beats]).toEqual(["completed-double-pass-thru", 4]);
       sameAs(need(dance(zoomed.after, all("zoom"))).after, through);
-      // Two side by side is a Partner Trade; two with somebody between go over them. With four boys in one line "boys" isn't any two.
+      // Two side by side is a Partner Trade; two with somebody between go over them.
       const figures = new Set([...REACHED.values()].filter(({ set }) => formationOf(set) === "facing-lines").map(({ set }) => dance(set, { call: "trade", who: "boys" })?.steps[0]?.figure));
+      // Nor two on the ends.
       expect(figures).toEqual(new Set(["trade", "trade-over", undefined]));
     });
     it("turns by the arm they have in a wave or a ring, half, three quarters, or all the way", () => {

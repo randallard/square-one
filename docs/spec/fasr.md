@@ -36,6 +36,7 @@ CALLERLAB's program documents use arrangement numbers and don't define sequence 
   couples outside. 1 and 2 are "same gender wave", and the charts don't say which is which, so `number` is null for those. A left-hand 1/4 tag only
   has a 0, with the boys in the center.
 - **The right-hand 1/4 box** has four, none of them numbered: `box-boys-facing-in-outsides-normal`, or `half-sashayed`, and the same for girls. Facing in is into the box.
+- **Inverted lines** aren't numbered either. They use the words for lines and columns, by where each is in the line, from the left of somebody in it facing in: `boys-lead-alternating` is boy, girl, boy, girl.
 - **Tidal** waves and lines have four more that the charts don't number: `boys-in-center-four`, and `boys-nearer-center`, where he's the nearer the middle in each two; and the same for girls.
 - **`number` is null where CALLERLAB has none:** the grand circle (`alternating`), left-hand columns, and anything but 0 and 1/2 in lines
   facing out and left-hand two-faced lines and waves. Their 0 and 1/2 are in its Standard Applications (a left-hand wave's 0 is
