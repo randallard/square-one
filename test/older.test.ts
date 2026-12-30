@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { callsNow, dance, DANCERS, formationOf, legalNow, OLDER, SQUARED_SET, type SquareCall, type SquareSet } from "../src/square.js";
+import { callsNow, dance, DANCERS, formationOf, isAllemande, legalNow, OLDER, SQUARED_SET, toAllemande, type SquareCall, type SquareSet } from "../src/square.js";
+import { fasr } from "../src/fasr.js";
 import { turnedBy, partsIn } from "../src/turning.js";
 
 /** Dance these one after another from home. */
@@ -65,6 +66,65 @@ describe("the older calls", () => {
     expect(ends(after(FOUR, all("ocean-wave", { way: "left" })), all("spin-chain-thru"))).toBe("lh-parallel-waves");
     // Half by the right; and those in the center three quarters by the left twice over, two of them with half by the right between.
     if (danced) expect(DANCERS.map((key) => turnedBy(partsIn(waves, danced, key))).sort((a, b) => a - b)).toEqual([-180, -180, -180, -180, 180, 180, 360, 360]);
+  });
+  it("Do Paso ends at home, by the left, the right and a Courtesy Turn", () => {
+    const danced = dance(SQUARED_SET, all("do-paso"));
+    same(danced?.after ?? box, SQUARED_SET);
+    expect(danced?.beats).toBe(12);
+    expect(danced?.steps.map(({ figure, hand }) => `${figure} ${hand}`)).toEqual(["arm-turn left", "arm-turn right", "courtesy-turn left"]);
+    expect(danced?.steps.map(({ pairs }) => pairs.find((two) => two.includes("1b"))?.find((k) => k !== "1b"))).toEqual(["1g", "4g", "1g"]);
+  });
+  it("Walk Around the Corner and See Saw: once round each, and back to their own places", () => {
+    const walked = dance(SQUARED_SET, all("walk-around-the-corner"));
+    expect(walked?.steps[0]).toMatchObject({ hand: "right" });
+    expect(walked?.formation).toBe("rlg-circle");
+    expect(dance(walked?.after ?? box, all("right-and-left-grand"))).not.toBeNull();
+    const saw = dance(walked?.after ?? box, all("see-saw"));
+    // With their backs to their partners, they face their corners.
+    expect(saw?.formation).toBe("rlg-circle");
+    expect(dance(saw?.after ?? box, all("allemande-left"))).not.toBeNull();
+    for (const key of DANCERS) expect([saw?.after[key].x, saw?.after[key].y]).toEqual([SQUARED_SET[key].x, SQUARED_SET[key].y]);
+    // It goes on from a Walk Around: at home they aren't facing each other.
+    expect(dance(SQUARED_SET, all("see-saw"))).toBeNull();
+  });
+  it("an Allemande Thar: each boy's in the star with his right-hand lady, and slips the clutch to his corner", () => {
+    const danced = dance(SQUARED_SET, all("allemande-thar"));
+    expect(danced?.formation).toBe("thar");
+    expect(danced?.beats).toBe(12);
+    const thar = danced?.after ?? box;
+    expect(fasr(thar)).toMatchObject({ arrangement: "girls-outside", sequence: { boys: true, girls: true } });
+    expect(fasr(thar)?.relationship.map(({ is }) => is)).toEqual(Array(4).fill("right-hand"));
+    const slipped = dance(thar, all("slip-the-clutch"));
+    expect(slipped?.formation).toBe("thar");
+    expect(slipped?.beats).toBe(2);
+    expect(fasr(slipped?.after ?? box)?.relationship.map(({ is }) => is)).toEqual(Array(4).fill("corner"));
+    expect(isAllemande(slipped?.after ?? box)).toBe(true);
+    expect([isAllemande(thar), toAllemande(thar)?.map(({ call }) => call.call)]).toEqual([false, ["slip-the-clutch"]]);
+    // So an Allemande Left has them facing their partners, on the way home.
+    const home = dance(dance(slipped?.after ?? box, all("allemande-left"))?.after ?? box, all("right-and-left-grand"));
+    expect(home).not.toBeNull();
+    // From the Grand circle there's no Allemande first.
+    expect(dance(after(all("allemande-left")), all("allemande-thar"))?.steps.map(({ figure, hand }) => `${figure} ${hand}`)).toEqual(["pull-by right", "arm-turn left"]);
+    same(after(all("allemande-left"), all("allemande-thar")), thar);
+  });
+  it("a Wrong Way Thar has their partners by the right, and the two of them the other way about", () => {
+    const thar = after(all("wrong-way-thar"));
+    expect(formationOf(thar)).toBe("wrong-way-thar");
+    expect(fasr(thar)?.relationship.map(({ is }) => is)).toEqual(Array(4).fill("partner"));
+    expect(dance(thar, all("allemande-left"))).toBeNull();
+    expect(dance(thar, all("allemande-right"))?.formation).toBe("rlg-circle");
+    expect(dance(thar, all("slip-the-clutch"))?.formation).toBe("wrong-way-thar");
+  });
+  it("Shoot the Star: half round leaves him going the other way, and all the way round the way he was facing", () => {
+    for (const [thar, hand, half] of [["allemande-thar", "left", 1], ["wrong-way-thar", "right", -1]] as const) for (const [call, beats, way] of [["shoot-the-star", 4, half], ["shoot-the-star-full-around", 6, -half]] as const) {
+      const danced = dance(after(all(thar)), all(call));
+      expect(danced).toMatchObject({ formation: "rlg-circle", beats });
+      expect(danced?.steps).toMatchObject([{ figure: "arm-turn", hand }]);
+      const { x, y, facing } = danced?.after["1b"] ?? { x: 0, y: 0, facing: 0 };
+      // Counterclockwise has the middle of the set on his left.
+      expect(Math.sign(x * Math.sin((facing * Math.PI) / 180) - y * Math.cos((facing * Math.PI) / 180)), `${thar} ${call}`).toBe(way);
+    }
+    expect(dance(SQUARED_SET, all("shoot-the-star"))).toBeNull();
   });
   it("Dixie Style: whoever's on the right leads, and it ends in a left-hand wave", () => {
     expect(ends(lines, all("dixie-style"))).toBe("lh-parallel-waves");

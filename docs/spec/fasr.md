@@ -59,6 +59,7 @@ One for each boy: the girl he's **with**, and who she is to him. His corner is o
 | Columns | who he has by the hand, across the column |
 | Tags | outside, beside him in his couple; in the wave, the one in his half of it. With all boys or all girls in the wave, the one in his lane that an Extend goes to |
 | Grand circle | who he faces |
+| Thars | who he has by the arm |
 
 If that's another boy, it's the girl the other way in his quarter of the set. Every girl is with one boy.
 

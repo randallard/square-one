@@ -168,6 +168,11 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
       const flow = moving(from, to);
       return { turns: [...turn(short(from, along), "self"), ...turn(short(along, to), "self")], hands: [], flow: { start: flow, end: flow }, open: ["flow"] };
     }
+    case "slip":
+      return { turns: turn(short(from, to), "set"), hands: [], flow: FORWARD };
+    case "walk-around":
+      // Forward all the way round, and back to where they were with their back to each other.
+      return { turns: turn(going(from, to, byHand, true), "partner"), hands: [], flow: FORWARD };
     case "swing":
       // Round and round by the right, and how many times isn't said.
       return { turns: turn(going(from, to, -1) - FULL, "partner"), hands: hand === null ? [] : [use(hand, "partner", "end")], flow: FORWARD, open: ["turns"] };

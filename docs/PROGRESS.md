@@ -6,6 +6,12 @@ _Last updated: 2026-12-30_
 
 **Standards:** last compliance review 2026-12-26: mostly compliant, 3 gaps (stance review 55 days old, template ADRs 1026–1035 not taken, a stale next step and OSV local command), all three closed by #67 ([note](compliance/2026-12-26.md), [journal 42](journal/2026-12-26-1-compliance-and-stance-review-42.md)). Stance review [2026-12-26](reviews/2026-12-26-stance-review.md), next due 2027-01-25. fast-check 5 fixed on #57 (no default import; every `fc.assert` awaited; journal 43), merged. `pnpm-workspace.yaml` uses `audit.ignore` now (pnpm 13 drops `auditConfig`); the `project-conventions` line that names the key follows the template.
 
+**▶ 2026-12-30 (13): THE LAST OF THE OLDER CALLS, RELEASED AS `0.21.0`** ([journal 90](journal/2026-12-30-13-released-as-0-21-90.md)). Journals 87 and 89, on Ryan's word. The tag is `v0.21.0`, and the-lot re-pins to it. **Next:** Ryan's pick: a Swing's hold (the-lot), or dancers who keep moving between calls.
+
+**▶ 2026-12-30 (12): THE THARS, AND ALL OF THE OLDER CALLS** ([journal 89](journal/2026-12-30-12-the-thars-89.md)), on branch `legal-starts`. Every call in the voice vocabulary is danced but Backtrack. Released in `0.21.0`. **Next is Ryan's to pick:** a proper hold for Swing, or a Star Promenade by the girls.
+
+**▶ 2026-12-30 (10): DO PASO, WALK AROUND THE CORNER, SEE SAW** ([journal 87](journal/2026-12-30-10-partners-and-corners-87.md)), on branch `legal-starts`. **Next:** the thar family, which needs the two thars as formations. Released in `0.21.0`.
+
 **▶ 2026-12-30 (11): SIX OLDER CALLS, RELEASED AS `0.20.0`** ([journal 88](journal/2026-12-30-11-released-as-0-20-88.md)). Journal 86, on Ryan's word. The tag is `v0.20.0`, and the-lot re-pins to it. **Next:** Do Paso, Walk Around the Corner and See Saw, then the thars.
 
 **▶ 2026-12-30 (9): SIX OF THE OLDER CALLS** ([journal 86](journal/2026-12-30-9-six-older-calls-86.md)), on branch `legal-starts`: Walk and Dodge, Turn Thru and Left Turn Thru, Eight Chain Thru, Spin Chain Thru, Dixie Style. **Next:** Do Paso, Walk Around the Corner and See Saw; then the thar family, which needs the two thars as formations. Released in `0.20.0`.

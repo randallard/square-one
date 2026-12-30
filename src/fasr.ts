@@ -77,7 +77,7 @@ const NUMBERED = {
   "rh-tidal-wave": { "boys-on-ends": "0", "girls-on-ends": "1/2" }, "lh-tidal-wave": {},
   "rh-tidal-two-faced-line": COUPLES, "lh-tidal-two-faced-line": COUPLES,
   "rh-quarter-box": {}, "lh-quarter-box": {}, "inverted-lines-ends-in": {}, "inverted-lines-ends-out": {},
-  "rlg-circle": {},
+  "rlg-circle": {}, thar: {}, "wrong-way-thar": {},
 } as const satisfies Partial<Record<FormationId, Numbers>>;
 type Readable = keyof typeof NUMBERED;
 const isReadable = (formation: FormationId): formation is Readable => formation in NUMBERED;
@@ -149,6 +149,8 @@ function arrangementOf(set: SquareSet, formation: Readable): ArrangementId | nul
       const waves = formation.endsWith("wave");
       return whose(waves ? [(key) => far(key) === 1 || far(key) === 7, "boys-on-ends", "girls-on-ends"] : couples, [(key) => far(key) < 4, "boys-in-center-four", "girls-in-center-four"], [(key) => far(key) % 4 === 1, "boys-nearer-center", "girls-nearer-center"]);
     }
+    case "thar": case "wrong-way-thar":
+      return whose([end, "boys-outside", "girls-outside"]);
     case "rlg-circle":
       return "alternating";
   }
@@ -174,6 +176,11 @@ function girlWith(set: SquareSet, boy: SquareDancer, formation: Readable): Squar
     const way = x * Math.sin((facing * Math.PI) / 180) - y * Math.cos((facing * Math.PI) / 180) > 0 ? 1 : -1;
     const angle = (key: SquareDancer) => (Math.atan2(set[key].y, set[key].x) - Math.atan2(set[boy].y, set[boy].x) + 4 * Math.PI) % (2 * Math.PI);
     return DANCERS.filter((key) => !isBoy(key)).sort((a, b) => way * (angle(a) - angle(b)))[0] ?? null;
+  }
+  if (formation === "thar" || formation === "wrong-way-thar") {
+    // The one he has by the arm.
+    const { x, y } = set[boy];
+    return DANCERS.find((key) => key !== boy && Math.sign(set[key].x) === Math.sign(x) && Math.sign(set[key].y) === Math.sign(y)) ?? null;
   }
   if (formation === "squared-set" || formation === "inverted-square" || formation === "out-facing-square") {
     const beside = besideOf(set, boy);
