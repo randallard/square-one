@@ -1,6 +1,6 @@
-# 64. Where a call can start
+# 65. Where a call can start
 
-2026-12-29 (17). On branch `legal-starts`, cut from `stars` at f2072ef. **Nothing's changed yet; this is a survey.** Ryan, trying the page: calls that should be fine, a Wheel and Deal and a Flutterwheel for two, say they aren't available. Ryan wants every call checked and working from every legal position.
+2026-12-29 (18). On branch `legal-starts`, cut from `stars` at f2072ef. **Nothing's changed yet; this is a survey.** Ryan, trying the page: calls that should be fine, a Wheel and Deal and a Flutterwheel for two, say they aren't available. Ryan wants every call checked and working from every legal position.
 
 **Checked against** CALLERLAB's Mainstream definitions of 2004-03-04, read whole from a copy on another site. They're old: the 2026 text wins where they differ, and the chat that has it is making a table from that. CALLERLAB's own teaching pages refuse automated reading, so they weren't used.
 
