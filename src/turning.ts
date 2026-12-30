@@ -113,9 +113,13 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     }
     case "dosado":
       return { turns: [], hands: [], flow: { start: "forward", end: "back" } };
-    case "arm-turn":
+    case "arm-turn": {
+      // An arm turn is half round at the least, so somebody who ends an Alamo Style nearly as they began went all the way.
+      const by = going(from, to, byHand, true);
+      const all = danced.call.call === "alamo-style" && Math.abs(by) < 45 ? by + byHand * FULL : by;
       // A Flutterwheel goes on round by the same arm.
-      return { turns: turn(going(from, to, byHand, true), "partner"), hands: hand === null ? [] : [use(hand, "partner", danced.steps[n + 1]?.figure === "flutter" ? "kept" : "end")], flow: FORWARD };
+      return { turns: turn(all, "partner"), hands: hand === null ? [] : [use(hand, "partner", danced.steps[n + 1]?.figure === "flutter" ? "kept" : "end")], flow: FORWARD };
+    }
     case "flutter": {
       // Whoever led still has the other leader by the arm, and gives their free hand to whoever they pick up.
       const [arm, free] = part.hand === "left" ? ["left", "right"] as const : ["right", "left"] as const;
