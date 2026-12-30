@@ -11,9 +11,9 @@ distances on the grid. The eight spots of a squared set are also the eight place
 
 ## Formations
 
-`formationOf(set)` recognises sixteen: squared set, inverted square, out-facing square, Eight Chain Thru, Trade By, Double Pass Thru,
-Completed Double Pass Thru, facing lines, lines facing out, parallel waves, two-faced lines and columns (each right- or left-handed), and the Right and Left Grand circle, whichever way round they are and
-whoever is where. Anything else is `null`, and a call that would end there isn't danced. Tags, tidal waves and boxes come next.
+`formationOf(set)` recognises twenty-four: squared set, inverted square, out-facing square, Eight Chain Thru, Trade By, Double Pass Thru,
+Completed Double Pass Thru, facing lines, lines facing out, parallel waves, two-faced lines and columns (each right- or left-handed), 1/4 and 3/4 tags (each by either hand), tidal waves and tidal two-faced lines (each by either hand), and the Right and Left Grand circle, whichever way round they are and
+whoever is where. Anything else is `null`, and a call that would end there isn't danced. A tidal one is eight in one line, so the grid goes out to 7 each way. Boxes come next.
 
 ## Calls
 
@@ -28,43 +28,105 @@ fewest calls that get everybody home.
 | Square Thru 1–4 | normal couples facing | each four turns in to its own middle |
 | Right and Left Thru | normal couples facing; right-hand waves, boys on the ends | from a wave, as if they had stepped back to face (Ocean Wave Rule) |
 | Partner Trade, California Twirl | couples | the twirl needs him on the left |
-| Allemande Left | squared set, Eight Chain Thru, Trade By, lines facing out, left-hand waves with the girls on the ends | normal couples. From a Trade By the centers turn who they face and the outsides the one beside them; from a wave, who they have by the left hand |
+| Allemande Left | squared set, circle, Eight Chain Thru, Trade By, lines facing out, left-hand waves with the girls on the ends | normal couples. From a Trade By the centers turn who they face and the outsides the one beside them; from a wave, who they have by the left hand |
 | Right and Left Grand | the circle, or home; half-sashayed couples in an Eight Chain Thru, Trade By or lines facing out; right-hand waves with the boys in the center | with who they face, or the one beside them if they face nobody, or who they have by the right. From home they face their partner first |
-| Step to a Wave | Eight Chain Thru | right hands; each lane makes room for two side by side |
+| Step to a Wave | Eight Chain Thru; the centers of a Double Pass Thru or Trade By | right hands; each lane makes room for two side by side. The centers make one wave across the set, a 1/4 or 3/4 tag |
+| Allemande Left in the Alamo Style | wherever an Allemande Left goes from | the Alamo ring, boys facing in, with the corner by the left and the next one by the right |
+| Swing Thru, Left Swing Thru, Allemande Left, Allemande Right, Balance | the Alamo ring | all eight as one ring. With the boys facing out, an Allemande goes half round further to come out |
+| Touch a Quarter | the Grand circle | the Alamo ring, girls facing in |
+| Balance | waves, tidal waves | nobody ends up anywhere else |
+| Step to a Wave | facing lines | a right-hand tidal wave |
+| Forward and Back | everybody, the heads or the sides from a squared set or a circle; facing lines | everybody where they were. Eight beats |
+| Right Hand Star, Left Hand Star | the heads, sides, boys or girls from a squared set or a circle; everybody from an Eight Chain Thru or facing lines; the centers of a Double Pass Thru or a Trade By | `count` quarters, two beats each, all four if it isn't said. Facing couples end as facing couples, turned that far; boys or girls end that far round the square. Offered from half way round |
+| Circle Left, Circle Right | squared set, circle, facing lines | `count` quarters, four beats each, all four if it isn't said. Ends in an infacing circle, which isn't home even where a square would be |
+| anything the heads or the sides do from a square | circle | the Circle Rule: they straighten up to a square first (`startOf`), and it's danced from there |
+| Allemande Right | the Grand circle, and an Eight Chain Thru or right-hand waves that a Right and Left Grand could start from | with whoever that Grand would start with. Everybody ends on the circle facing the other way, boys clockwise, and an Allemande Left can follow. Half a turn only |
+| Single Circle to a Wave | wherever a Step to a Wave goes from | half round to the left by both hands, and the same wave with each two the other way round in it |
 | Touch a Quarter | Eight Chain Thru, facing lines | to parallel waves, and to columns |
-| Swing Thru | right-hand waves, Eight Chain Thru | from facing couples they step to a wave first (Facing Couples Rule) |
+| Swing Thru | right-hand waves, Eight Chain Thru; the centers of a right-hand tag, Double Pass Thru or Trade By | from facing couples they step to a wave first (Facing Couples Rule) |
 | Run (boys or girls) | waves, two-faced lines, columns | round the one beside them in their own half |
-| Trade (boys, girls or centers) | waves, two-faced lines | only two next to each other in the middle, by the hand they have |
+| Trade (boys, girls or centers) | waves, two-faced lines, tags | only two next to each other in the middle, by the hand they have |
+| Extend | Double Pass Thru, 1/4 tags, waves, 3/4 tags | on to the next of these, and out of the last to a Completed Double Pass Thru |
+| Double Pass Thru | Double Pass Thru, right-hand 1/4 tag | three passes: the centers, everybody, the other four |
+| Trade By | Trade By, right-hand 3/4 tag | the couples facing out normal. The centers pass, or go on out of their wave, while the outsides trade |
+| Zoom | Double Pass Thru | |
+| Pass the Ocean | heads, sides; facing lines | normal couples. Heads or sides make a tag |
+| Slide Thru | wherever there's a Star Thru, normal couples; two boys on the left of each facing line; heads or sides half-sashayed | |
+| Pass to the Center, Dive Thru | Eight Chain Thru | normal couples in the center |
+| Left Square Thru 1–4 | normal couples facing; heads or sides | |
+| Left Swing Thru | left-hand waves, Eight Chain Thru | |
+| Ferris Wheel, Couples Trade | two-faced lines | |
+| Lead Right, Lead Left | heads or sides at home | normal couples |
+| Veer Left, Veer Right | Eight Chain Thru; the two-faced line the other one makes | normal couples |
+| Box the Gnat | a boy facing a girl |  |
+| Half Sashay, Rollaway | couples | normal couples. They end the same |
+| U-Turn Back | anywhere but the circle | anybody, if it leaves a formation we name |
+| Courtesy Turn, Wheel Around | couples facing out; Wheel Around the centers of a Double Pass Thru too | normal couples |
+| Ladies Chain, Flutterwheel, Reverse Flutterwheel | heads or sides, facing lines; Ladies Chain an Eight Chain Thru and centers too | normal couples. `girls` from home is Four Ladies Chain |
+| Sweep a Quarter | straight after a Flutterwheel, Reverse Flutterwheel, Wheel and Deal or another Sweep; the centers after a Ferris Wheel | see below |
+| Chain Down the Line | right-hand two-faced lines, left-hand waves | girls in the center |
+| Circle to a Line | Eight Chain Thru | normal couples |
+| First Couple Go Left, Next Couple Go Right (`way` for the other) | Completed Double Pass Thru | normal couples |
+| Cloverleaf | Completed Double Pass Thru; whoever's facing out of an inverted square or a Trade By | four go behind the ones who stood still, who move up; out of a Trade By they go to the empty sides, and the centers back to theirs |
+| Separate, around 1 or 2 (`count`) | whoever's facing out of an inverted square; the outsides of a Trade By, around 1 | to a line, or `into: "middle"` for normal couples in an inverted square |
+| Split Two | the centers of an Eight Chain Thru | |
 | Bend the Line | two-faced lines, lines facing out | normal couples only from lines facing out |
 | Wheel and Deal | right-hand two-faced lines | normal couples |
 | Circulate: Boys, Girls | waves, two-faced lines | all four on the ends or all four in the centers (`"0"`, `"1/2"`) |
 | Circulate: Ends (`outsides`), Centers | waves, two-faced lines | |
 | Circulate: All Eight | two-faced lines; right-hand waves, boys on the ends; columns, not GGBB or BBGG | from columns it's Column Circulate |
 | Couples Circulate (`couples`) | two-faced lines | ends where All Eight does |
+| Hinge | waves, columns, tidal waves | a quarter by the hand they have. Parallel waves stay parallel waves; columns make a tidal wave, and it makes columns |
+| Couples Hinge | two-faced lines, tidal ones | normal couples. Side by side comes out end to end, and the other way about |
+| Scoot Back | right-hand waves; the centers of left-hand waves or right-hand two-faced lines | for everybody, those facing out are all boys or all girls |
+| Recycle | waves, right-hand tidal waves | the boys on the ends of a right-hand wave, the girls on a left-hand one's |
+| Spin the Top | right-hand waves, right-hand tidal waves | boys in the center of each wave |
+| Cast Off 3/4 | waves, columns, lines facing out | not two boys and then two girls. From lines each couple goes away from the middle of theirs |
+| Fold (boys, girls, `outsides`, centers) | waves, two-faced lines, lines facing out | boys or girls when they're all the ends, or all facing out of a right-hand wave |
+| Cross Fold | centers of waves; ends of right-hand waves or lines facing out | centers all boys or all girls; boys on the ends of the waves; in lines, two boys on the left of two girls |
+| Cross Run (centers) | waves | centers all boys or all girls, but not boys in right-hand waves |
+| Centers In | Completed Double Pass Thru | |
+| Tag the Line, and `face` in, out, left or right | right-hand two-faced lines, lines facing out | a quarter in to the middle of their own line, and all the way past. The last quarter has no beats of its own |
+| Half Tag | right-hand two-faced lines; lines facing out with two boys or two girls in each couple | right-hand waves |
+| Quarter Tag, Three-Quarter Tag | right-hand two-faced lines, couples all normal or all half-sashayed; lines facing out, two boys on the left of two girls; for the quarter, left-hand waves with the boys or the girls in the center | the charts have these as in use, and not yet standard |
 | Promenade (home) | the circle | to the boy's home; all the way round if he's there |
 
 - **Circulate** is one place on: straight ahead, or for somebody facing out with no place ahead, half round to the other side, facing
   back in. Ends stay ends and centers stay centers, except in a column. It's refused if anyone would land on somebody standing still.
   Its step has no pairs: `alone` says who moves by themselves. Couples Circulate has its couples in `pairs`, the one on the left first.
-- **The Ocean Wave Rule** is only used for Right and Left Thru, the only call the charts list by it from parallel waves. Pass Thru and
-  Square Thru from a wave aren't standard, and aren't danced.
-- **Squared Set Convention:** heads or sides who don't finish facing the couples who stood still go back to the squared set spots.
+- **The Ocean Wave Rule** is only used where the charts list a call by it: Right and Left Thru from right-hand waves, and that and Pass Thru from a right-hand
+  tidal wave. Pass Thru and Square Thru from parallel waves aren't standard, and aren't danced.
+- **After a Fold or a Cross Fold** the set is offset, and the next call would close it up. `after` is the formation it closes up to.
+- **Squared Set Convention:** heads or sides who don't finish facing the couples who stood still go back to the squared set spots. So do the
+  centers of a Double Pass Thru or a Trade By who finish facing across the set, as after a Square Thru 4 or a Star Thru: the empty spots are theirs.
+  CALLERLAB's call leaves them in the middle; backing out is ours.
 - **Heads are whoever stands where couples 1 and 3 do**, not a dancer's number: after a corner progression a girl is in another couple.
-- **Two the charts don't list** are offered as standard: a Grand from home ("face your partner"), and the couples facing in on an
+- **Three the charts don't list** are offered as standard: Extend from any 3/4 tag, not only when it leaves normal couples, because some of the others lead nowhere else; a Grand from home ("face your partner"), and the couples facing in on an
   inverted square doing what they could from a squared set.
 - `dance` also does calls that can be danced but aren't standard, such as Centers Partner Trade from an Eight Chain Thru, for whoever asks by name.
 
+## Two things at once
+
+A step can say what the others do meanwhile, in `also`: a list of parts, each with its figure, hand, pairs and `alone`. They share the step's beats, and nobody is
+in two parts. Whoever the call's name is about is in the step itself: the centers passing in a Trade By, with the outsides' trade in `also`.
+
+## A call that goes on from the last
+
+Sweep a Quarter circles the way the call before it was turning, and is improper after one that wasn't. Nothing in a set says which, so `dance` puts who can sweep, and
+which way, in `sweeps` on what it returns, and `callsNow(set, last)` offers it when it's given that. Without `last` it's never there, so no way home uses it.
+
 ## What's checked
 
-From home these calls reach 3,648 different positions. The tests go through every one: each has something to call next, none is more
-than eight calls from home, a call for everybody ends where [standard-applications.md](standard-applications.md) says, and every
+From home these calls reach 16,512 different positions. The tests go through every one: each has something to call next, none is more
+than six calls from home, a call for everybody ends where [standard-applications.md](standard-applications.md) says, and every
 Circulate keeps the formation. Random walks check that nobody shares a spot and that each step carries on from the last.
 
 How to read a set's formation, arrangement, sequence and relationship, and how far it is to an Allemande Left, is in [fasr.md](fasr.md).
 
-`wayHome` looks first at the positions that could be nearest home, by the fewest calls anybody could need from that formation
-(`AT_LEAST`), and at one of each four that are turns of each other. The tests check that bound over every position, and that the way found is the
-shortest, on one in 37. **A new call that's a shorter way home has to lower it**, and the test fails until it does.
+`wayHome` looks first at the positions that could be nearest home, and at one of each four that are turns of each other. How near they could be is
+worked out from the calls, the first time it's asked for: the same square with the girls not told apart has far fewer positions, so the distance of
+every one is known, and nobody can be nearer than that. `toAllemande` does the same without telling the boys apart either. The tests check that the way found
+is the shortest, on one in 37. On a desktop the first answer takes about a sixth of a second, and the rest about 15 ms, 50 at most.
 
 That check found some of our endings wrong. Touch a Quarter from an Eight Chain Thru ends in parallel waves, not columns.
 A half-sashayed Star Thru turns the other way out. Two were swapped: a Square Thru 4 from facing

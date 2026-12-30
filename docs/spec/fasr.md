@@ -25,13 +25,21 @@ CALLERLAB's program documents use arrangement numbers and don't define sequence 
 | Facing lines | normal-couples | half-sashayed-couples | boys-on-left | girls-on-left | girls-on-ends | boys-on-ends |
 | Right-hand two-faced lines | normal-couples | half-sashayed-couples | boys-facing-out | girls-facing-out | out-facers-normal | out-facers-half-sashayed |
 | Right-hand waves | boys-on-ends | girls-on-ends | girls-facing-out | boys-facing-out | out-facing-ends-girls | out-facing-ends-boys |
+| Right-hand 1/4 and 3/4 tags | wave-boys-on-ends-outsides-normal | wave-girls-on-ends-outsides-half-sashayed | boys-outside or girls-outside | the other | wave-girls-on-ends-outsides-normal | wave-boys-on-ends-outsides-half-sashayed |
+| Tidal waves | boys-on-ends (of each four) | girls-on-ends | | | | |
+| Tidal two-faced lines | normal-couples | half-sashayed-couples | | | | |
 | Right-hand columns | girls-lead-alternating | boys-lead-alternating | girls-in-front | boys-in-front | boys-on-ends | girls-on-ends |
 
 - `outsides-normal` means the outside couples are normal and the centers half-sashayed; `out-facers-normal` is the same for the couples facing out.
 - `boys-on-left` is the couple on the left of each line. `out-facing-ends-girls` is the end facing out and the dancer beside them.
+- **Tags** are read off the charts' own notes: Recycle's 0 and 4 have a BGGB wave, Spin the Top's 1/2 and 3 a GBBG, Trade By's 0 and 3 normal
+  couples outside. 1 and 2 are "same gender wave", and the charts don't say which is which, so `number` is null for those. A left-hand 1/4 tag only
+  has a 0, with the boys in the center.
+- **Tidal** waves and lines have four more that the charts don't number: `boys-in-center-four`, and `boys-nearer-center`, where he's the nearer the middle in each two; and the same for girls.
 - **`number` is null where CALLERLAB has none:** the grand circle (`alternating`), left-hand columns, and anything but 0 and 1/2 in lines
   facing out and left-hand two-faced lines and waves. Their 0 and 1/2 are in its Standard Applications (a left-hand wave's 0 is
-  girls on the ends). Squares only have 0 and 1/2.
+  girls on the ends). Squares only have 0 and 1/2; with two boys and two girls together they're `boys-at-heads` or `girls-at-heads`, and with two couples normal and two not `heads-normal` or `heads-half-sashayed`, or
+  `out-facers-…` in an inverted square.
 
 ## Sequence
 
@@ -45,8 +53,9 @@ One for each boy: the girl he's **with**, and who she is to him. His corner is o
 |---|---|
 | Lines, two-faced lines, waves | the one beside him in his half of the line; in a wave, his mini-wave |
 | Eight Chain Thru | who he faces |
-| Trade By, Double Pass Thru, Completed Double Pass Thru, squares | beside him in his couple |
+| Trade By, Double Pass Thru, Completed Double Pass Thru, squares | beside him in his couple; in a square with two boys together, the girl next round the corner from him |
 | Columns | who he has by the hand, across the column |
+| Tags | outside, beside him in his couple; in the wave, the one in his half of it. With all boys or all girls in the wave, the one in his lane that an Extend goes to |
 | Grand circle | who he faces |
 
 If that's another boy, it's the girl the other way in his quarter of the set. Every girl is with one boy.
@@ -79,13 +88,17 @@ Promenade Home from the end of it. Partners alone aren't enough: out of sequence
 It's true at home, and on the circle after a true Allemande, as well as from the setups that need no Allemande. `toAllemande` doesn't
 count it, and never goes through a Grand: finishing and starting again from home isn't on the way to an Allemande.
 
+## Towards either
+
+`towardsGrand(set, most, may)`: every call that's one nearer to a true Allemande or a true Grand, whichever's nearer, each with the fewest that follow. `[]` when there's only the finish left.
+
 ## What's checked
 
-Over all 3,648 positions the calls reach:
+Over all 16,512 positions the calls reach:
 
 - `fasr` reads every one, and its arrangement and number agree with all8's diagrams, transcribed separately in the test. So do the ones no call reaches yet.
 - Every true Allemande, then the Grand and Promenade, is home; and the boys and girls were both in sequence.
 - Every true Grand, then the Promenade, is home, from each start the charts have.
-- There's always a way to an Allemande, seven calls at most. That `toAllemande` finds the shortest is checked on one in 37.
+- There's always a way to an Allemande, five calls at most. That `toAllemande` finds the shortest is checked on one in 37.
 
 Nineteen of all8's named setups (`B1c`, `L4r`, `W2p`…) read as he names them, and five get-outs he lists end where an Allemande can be called.

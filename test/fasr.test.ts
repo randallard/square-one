@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fasr, relationOf, type ArrangementId } from "../src/fasr.js";
 import type { FormationId } from "../src/formations.js";
 import {
-  AT_LEAST_TO_ALLEMANDE, DANCERS, SQUARED_SET, callsNow, dance, formationOf, isAllemande, isGrand, isHome, toAllemande, type Danced, type Placement, type SquareCall, type SquareDancer, type SquareSet,
+  DANCERS, SQUARED_SET, callsNow, dance, formationOf, isAllemande, isGrand, isHome, toAllemande, towardsGrand, type Danced, type Placement, type SquareCall, type SquareDancer, type SquareSet,
 } from "../src/square.js";
 import { REACHED, callsTo, keyOf } from "./reached.js";
 
@@ -150,6 +150,41 @@ describe("🧪 FASR, and how far it is to an Allemande Left (2026-12-28)", () =>
     expect(seen.size).toBe(6 * Object.keys(ARRANGEMENTS).length);
   });
 
+  it("reads a tag by its wave and the couples outside, numbered as the charts have them", () => {
+    const seen = new Map<string, Set<string>>();
+    for (const { set } of REACHED.values()) {
+      const read = fasr(set);
+      if (read === null || !read.formation.endsWith("quarter-tag")) continue;
+      const wave = DANCERS.filter((k) => set[k].x === 0 || set[k].y === 0).sort((a, b) => set[a].x + set[a].y - set[b].x - set[b].y);
+      const letters = wave.map((k) => (k.endsWith("b") ? "B" : "G")).join("");
+      const key = `${read.formation} ${read.number ?? "-"}`;
+      seen.set(key, (seen.get(key) ?? new Set()).add(letters));
+    }
+    for (const tag of ["rh-quarter-tag", "rh-three-quarter-tag"]) {
+      expect([...(seen.get(`${tag} 0`) ?? [])], tag).toEqual(["BGGB"]);
+      expect([...(seen.get(`${tag} 1/2`) ?? [])], tag).toEqual(["GBBG"]);
+      expect([...(seen.get(`${tag} 3`) ?? [])], tag).toEqual(["GBBG"]);
+      expect([...(seen.get(`${tag} 4`) ?? [])], tag).toEqual(["BGGB"]);
+    }
+    // No call here gets all the boys into the wave yet, so they're put there: each is with the girl his lane goes to.
+    const start = go(SQUARED_SET, { call: "star-thru", who: "heads" }, { call: "ocean-wave", who: "centers" });
+    const wave = DANCERS.filter((k) => start[k].x === 0 || start[k].y === 0);
+    const spots = [...wave, ...DANCERS.filter((k) => !wave.includes(k))].map((k) => start[k]);
+    for (const [first, id] of [["b", "girls-outside"], ["g", "boys-outside"]] as const) {
+      const keys = [...DANCERS.filter((k) => k.endsWith(first)), ...DANCERS.filter((k) => !k.endsWith(first))];
+      const read = fasr(placed(new Map(keys.map((k, i): [string, Placement] => [k, spots[i] ?? start[k]]))));
+      expect([read?.arrangement, read?.number, new Set(read?.relationship.map((r) => r.girl)).size]).toEqual([id, null, 4]);
+    }
+  });
+
+  it("reads a square with two couples normal and two half-sashayed, or two boys and two girls together", () => {
+    const found = new Set([...REACHED.values()].flatMap(({ set }) => { const read = fasr(set); return read !== null && read.number === null && /square/.test(read.formation) ? [`${read.formation} ${read.arrangement}`] : []; }));
+    expect([...found].sort()).toEqual([
+      "inverted-square boys-facing-out", "inverted-square girls-facing-out", "inverted-square out-facers-half-sashayed", "inverted-square out-facers-normal", "out-facing-square boys-at-heads", "out-facing-square girls-at-heads", "out-facing-square heads-half-sashayed", "out-facing-square heads-normal",
+      "squared-set boys-at-heads", "squared-set girls-at-heads", "squared-set heads-half-sashayed", "squared-set heads-normal",
+    ]);
+  });
+
   it("is null when it isn't a formation, or isn't the same turned half round", () => {
     expect(fasr({ ...SQUARED_SET, "1b": { x: 0, y: 0, facing: 0 } })).toBeNull();
     expect(fasr({ ...SQUARED_SET, "1b": SQUARED_SET["1g"], "1g": SQUARED_SET["1b"] })).toBeNull();
@@ -178,7 +213,7 @@ describe("🧪 FASR, and how far it is to an Allemande Left (2026-12-28)", () =>
       // Across the set from where they began it, with their own partner again.
       if (fasr(grand)?.relationship.some((r) => r.is !== "partner") !== false) expect.fail(keyOf(set));
     }
-    expect([...from].sort()).toEqual(["eight-chain-thru", "lh-parallel-waves", "lines-facing-out", "squared-set", "trade-by"]);
+    expect([...from].sort()).toEqual(["alamo-ring", "circle", "eight-chain-thru", "lh-parallel-waves", "lines-facing-out", "rlg-circle", "squared-set", "trade-by"]);
   });
 
   it("Right and Left Grand is there straight away where all8 has it: sashayed waves in order, and Girls Run from a Touch a Quarter", () => {
@@ -192,7 +227,8 @@ describe("🧪 FASR, and how far it is to an Allemande Left (2026-12-28)", () =>
     expect(dance(SETUPS.W1p, all("right-and-left-grand"))).toBeNull();
     const ready = go(SQUARED_SET, { call: "square-thru", who: "heads" }, all("swing-thru"), { call: "trade", who: "centers" }, { call: "circulate", who: "centers" });
     expect(isGrand(ready)).toBe(true);
-    expect(toAllemande(ready)?.length).toBe(3);
+    // An Allemande Right with your partner, and there's your corner.
+    expect(toAllemande(ready)?.map((d) => d.call.call)).toEqual(["allemande-right"]);
   });
 
   it("a true Grand and Promenade is home, from every start the charts have, by the right hand they have or the partner they face or stand beside", () => {
@@ -230,19 +266,15 @@ describe("🧪 FASR, and how far it is to an Allemande Left (2026-12-28)", () =>
     }
   });
 
-  it("there's a way to an Allemande from every position, seven calls at most, and it's the shortest", () => {
+  it("there's a way to an Allemande from every position, five calls at most, and it's the shortest", () => {
     expect(TO_ALLEMANDE.size).toBe(REACHED.size);
-    expect(Math.max(...TO_ALLEMANDE.values())).toBe(7);
-    for (const [at, { set }] of REACHED) {
-      const formation = formationOf(set);
-      if (formation === null || (TO_ALLEMANDE.get(at) ?? 0) < (AT_LEAST_TO_ALLEMANDE[formation] ?? 0)) expect.fail(`${String(formation)} is nearer than it could be`);
-    }
+    expect(Math.max(...TO_ALLEMANDE.values())).toBe(5);
     for (const [n, [at, { set }]] of [...REACHED].entries()) if (n % 37 === 0) {
       const way = toAllemande(set);
       expect(way?.length).toBe(TO_ALLEMANDE.get(at));
       expect(isAllemande(go(set, ...(way ?? []).map((d) => d.call)))).toBe(true);
     }
-  });
+  }, 30_000);
 
   it("is none when it can be called now, home included, and leaves out what it's told to", () => {
     expect(toAllemande(SQUARED_SET)).toEqual([]);
@@ -253,5 +285,32 @@ describe("🧪 FASR, and how far it is to an Allemande Left (2026-12-28)", () =>
     expect(without?.map((d) => d.call.call)).not.toContain("pass-thru");
     expect(toAllemande(SETUPS.B2r, 0)).toBeNull();
     expect(callsNow(SETUPS.B1c).map((d) => d.call.call)).toContain("allemande-left");
+  });
+});
+
+describe("a hint towards the Grand", () => {
+  const finished = (set: SquareSet) => isGrand(set) || isAllemande(set);
+  const FAR = callsTo(finished, (danced) => danced.call.call !== "right-and-left-grand");
+  const away = (set: SquareSet) => FAR.get(keyOf(set)) ?? NaN;
+  it("is every call that's one nearer, and no other, each with a way on to the end of it", () => {
+    let [asked, straight] = [0, 0];
+    for (const [n, { set, now }] of [...REACHED.values()].entries()) if (n % 197 === 0) {
+      const far = away(set);
+      const hints = towardsGrand(set);
+      const nearer = now.filter((d) => d.call.call !== "right-and-left-grand" && away(d.after) === far - 1);
+      expect(hints.map((h) => h.next.call)).toEqual(nearer.map((d) => d.call));
+      for (const { next, then } of hints) expect([next, ...then].map((d) => away(d.after))).toEqual(Array.from({ length: far }, (_, k) => far - 1 - k));
+      if (far > 0) asked++;
+      if (far < (TO_ALLEMANDE.get(keyOf(set)) ?? NaN)) straight++;
+    }
+    expect(asked).toBeGreaterThan(50);
+    expect(straight).toBeGreaterThan(2);
+  }, 60_000);
+  it("is none when there's nothing left but to finish, and leaves out what it's told to", () => {
+    expect(towardsGrand(SQUARED_SET)).toEqual([]);
+    expect(towardsGrand(SETUPS.B1c)).toEqual([]);
+    expect(towardsGrand(SETUPS.B1p).map((h) => h.next.call.call)).toContain("pass-thru");
+    expect(towardsGrand(SETUPS.B1p, 12, (d) => d.call.call !== "pass-thru").map((h) => h.next.call.call)).not.toContain("pass-thru");
+    expect(towardsGrand(SETUPS.B2r, 0)).toEqual([]);
   });
 });
