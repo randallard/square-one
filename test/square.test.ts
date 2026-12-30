@@ -334,12 +334,14 @@ describe("🧪 the square of eight (2026-12-28)", () => {
     }
   });
 
-  it("only the two in the very middle of a tag's wave trade, by the left, and Boys or Girls only if that's who they are", () => {
+  it("the two in the very middle of a tag's wave trade by the left, and the two on its ends go over them", () => {
     const wave = end(go(heads("star-thru"), centers("ocean-wave")));
     const [boysTrade, girlsTrade, traded] = [dance(wave, boys("trade")), dance(wave, girls("trade")), dance(wave, centers("trade"))];
-    expect([boysTrade, girlsTrade].filter((d) => d !== null).length).toBe(1);
+    // Whichever of the boys and the girls are in the middle, the others are on the ends.
+    const [middle, ends] = boysTrade?.steps[0]?.figure === "wave-turn" ? [boysTrade, girlsTrade] : [girlsTrade, boysTrade];
+    expect([middle?.beats, ends?.steps[0]?.figure, ends?.beats, ends?.formation]).toEqual([3, "trade-over", 4, formationOf(wave)]);
     expect(traded?.steps.map((s) => [s.hand, s.pairs.length])).toEqual([["left", 1]]);
-    expect((boysTrade ?? girlsTrade)?.after).toEqual(traded?.after);
+    expect(middle?.after).toEqual(traded?.after);
     expect(traded && dance(traded.after, centers("trade"))?.after).toEqual(wave);
     expect(dance(wave, { call: "trade", who: "outsides" })).toBeNull();
   });
@@ -590,8 +592,10 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       for (const { set, now } of REACHED.values()) for (const { call, after: to, formation } of now) {
         if (call.call !== "recycle") continue;
         seen++;
-        expect(["eight-chain-thru", "facing-lines"]).toContain(formation);
-        for (const boy of DANCERS.filter((k) => k.endsWith("b"))) {
+        // From a tag it's only the four in the wave, who come out between the couples outside.
+        const tag = formationOf(set)?.endsWith("quarter-tag") === true;
+        expect(tag ? ["double-pass-thru", "trade-by"] : ["eight-chain-thru", "facing-lines"]).toContain(formation);
+        for (const boy of DANCERS.filter((k) => k.endsWith("b") && (!tag || set[k].x === 0 || set[k].y === 0))) {
           const girl = need(besideOf(to, boy));
           if (!onLeftOf(to, boy, girl)) expect.fail(`${boy} isn't on the left after a recycle from ${keyOf(set)}`);
           if (Math.abs(set[boy].x - set[girl].x) + Math.abs(set[boy].y - set[girl].y) !== 2) expect.fail(`${boy} and ${girl} weren't together in ${keyOf(set)}`);
@@ -832,6 +836,23 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       const other = after(circle, all("allemande-right"));
       expect([swing(other, "partner"), swing(other, "corner")?.formation]).toEqual([null, "squared-set"]);
       expect(callsNow(SQUARED_SET).filter((d) => d.call.call === "swing").map((d) => d.call.with)).toEqual([undefined, "corner"]);
+    });
+    it("dances the center wave of a tag, and turns by the hand across a column", () => {
+      const tag = after(SQUARED_SET, heads("pass-the-ocean"));
+      const four: SquareCall["who"] = "centers";
+      const recycled = need(dance(tag, { call: "recycle", who: four }));
+      expect([recycled.formation, recycled.beats]).toEqual(["double-pass-thru", 4]);
+      // The couples outside haven't stirred.
+      for (const k of ["2b", "2g", "4b", "4g"] as const) expect(recycled.after[k]).toEqual(tag[k]);
+      // By the left it's the very middle two first, and then everybody in the wave by the right: a Swing Thru backwards.
+      const left = need(dance(tag, { call: "left-swing-thru", who: four }));
+      expect(left.steps.map((s) => [s.hand, s.pairs.length])).toEqual([["left", 1], ["right", 2]]);
+      sameAs(after(left.after, { call: "swing-thru", who: four }), tag);
+      const columns = after(SQUARED_SET, heads("square-thru"), all("slide-thru"), all("touch-a-quarter"));
+      const turn = (call: SquareCall) => need(dance(columns, call)).after;
+      sameAs(turn({ call: "arm-turn", who: "all", way: "right", count: 2 }), turn(all("scoot-back")));
+      sameAs(after(turn({ call: "trade", who: "centers" }), { call: "trade", who: "outsides" }), turn(all("scoot-back")));
+      expect(dance(columns, { call: "arm-turn", who: "all", way: "left", count: 2 })).toBeNull();
     });
     it("goes to inverted lines and on from them", () => {
       const box = after(SQUARED_SET, heads("square-thru"));

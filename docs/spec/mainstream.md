@@ -32,14 +32,14 @@ There are no 2026 standard-application charts here yet.
 ## Formations and starts still missing
 
 - **Formations:** tidal lines facing one way, 1/4 lines (Centers Veer Left) and 1/4 boxes, thars, and a star with four outside it.
-- **Tags:** from left-hand two-faced lines, facing lines or waves, which the definition allows and the charts don't list; and of a line of eight as one.
-- **Of the ten from waves and lines:** Hinge by the centers of a two-faced line; Recycle and Spin the Top by the center wave of a tag, and Spin the Top by the center four of a tidal wave; Cross Run from facing lines, and a Trade by the ends of lines when they all face in: the four of them would go round through each other in the middle.
-- **From tidal formations:** only a Hinge, Couples Hinge, Recycle, Spin the Top, Run, Trade, an Arm Turn, U-Turn Back, Pass Thru and Right and Left Thru. The charts have Bend the Line and Wheel and Deal too. Nothing gets to one but a Hinge, a Couples Hinge, a Cast Off or a Spin the Top.
-- **Of an Arm Turn:** from facing dancers, where how far comes from the next call; from columns and stars; and three quarters by the centers or in a ring or a tidal wave.
+- **Tags:** of a line of eight as one.
+- **Of the ten from waves and lines:** Hinge by the centers of a two-faced line; Spin the Top by the center wave of a tag or the center four of a tidal wave; Cross Run from facing lines, and a Trade by the ends of lines when they all face in: the four of them would go round through each other in the middle.
+- **From tidal formations:** a Cast Off 3/4, a Fold, and what only the center four would do.
+- **Of an Arm Turn:** from facing dancers, where how far comes from the next call; from stars and the center wave of a tag; and three quarters by the centers, or in a ring, a column or a tidal wave.
 - **Of a Swing:** from an Eight Chain Thru, waves, a Trade By and lines facing out. **Of a Grand Square:** so many steps of it.
 - **Of the promenades:** Backtrack, which is only from one that's still going; keeping on walking; wrong way from right-hand two-faced lines and the Grand circle; single file the wrong way or from columns; a Star Promenade by the girls or with a corner.
 - **Of stars:** all eight at once, from the Grand circle, and a quarter, which the 2026 definitions give no beats for.
 - **Of the Alamo ring:** a Hinge.
 - **Of circles:** four of them circling a fraction, and two; a Rollaway, a Swing, a Star or a single file promenade from a circle of eight.
 - **Of the two on no chart:** an Allemande Right from a Trade By, or further round than half; and a Single Circle three quarters to a wave.
-- **Of the calls danced:** Touch a Quarter for the centers (from a Double Pass Thru it ends in a box with the couples beside it, which nothing we have goes on from), Run by the centers of a tag's wave or by those facing out, Trade in columns, Trade by the ends of a tag's wave, Courtesy Turn from facing dancers, Wheel Around by the leaders of two-faced lines or from a promenade, Separate around one into the middle of a Trade By, Wheel and Deal from lines facing out, a left-hand Step to a Wave, Dosado to a Wave.
+- **Of the calls danced:** Touch a Quarter for the centers (from a Double Pass Thru it ends in a box with the couples beside it, which nothing we have goes on from), Run by the centers of a tag's wave or by those facing out, Courtesy Turn from facing dancers, Wheel Around by the leaders of two-faced lines or from a promenade, Separate around one into the middle of a Trade By, a left-hand Step to a Wave, Dosado to a Wave.
