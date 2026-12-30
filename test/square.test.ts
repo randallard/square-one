@@ -754,6 +754,20 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       const right = need(dance(SQUARED_SET, { call: "right-hand-star", who: "boys", count: 4 }));
       expect(legalNow(right.after, right).some((d) => d.call.call === "star-promenade")).toBe(false);
     });
+    it("goes on from four girls' right hand star too, the wrong way round to his home, with whoever she's come to", () => {
+      for (const [count, girl, picks] of [[2, "3g", undefined], [3, "4g", "corner"], [4, "1g", "partner"]] as const) {
+        const star = need(dance(SQUARED_SET, { call: "right-hand-star", who: "girls", count }));
+        const on = need(legalNow(star.after, star).find((d) => d.call.call === "star-promenade"));
+        expect([on.call.who, on.steps[0]?.hand, on.picksUp]).toEqual(["girls", "right", picks]);
+        expect(on.formation).toBe("squared-set");
+        // The boys haven't gone anywhere, so for them it's all the way round.
+        expect(slotOf(on.after["1b"])).toBe(slotOf(SQUARED_SET["1b"]));
+        expect(besideOf(on.after, "1b")).toBe(girl);
+        expect(on.beats).toBe(16);
+      }
+      const left = need(dance(SQUARED_SET, { call: "left-hand-star", who: "girls", count: 4 }));
+      expect(legalNow(left.after, left).some((d) => d.call.call === "star-promenade")).toBe(false);
+    });
     it("promenades single file: everybody home, or the boys or girls round the inside", () => {
       expect([need(dance(SQUARED_SET, all("single-file-promenade"))).beats, isHome(after(SQUARED_SET, all("single-file-promenade")))]).toEqual([16, true]);
       const quarter = after(SQUARED_SET, { call: "circle-left", who: "all", count: 1 });

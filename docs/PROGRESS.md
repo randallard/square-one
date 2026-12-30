@@ -6,6 +6,8 @@ _Last updated: 2026-12-30_
 
 **Standards:** last compliance review 2026-12-26: mostly compliant, 3 gaps (stance review 55 days old, template ADRs 1026–1035 not taken, a stale next step and OSV local command), all three closed by #67 ([note](compliance/2026-12-26.md), [journal 42](journal/2026-12-26-1-compliance-and-stance-review-42.md)). Stance review [2026-12-26](reviews/2026-12-26-stance-review.md), next due 2027-01-25. fast-check 5 fixed on #57 (no default import; every `fc.assert` awaited; journal 43), merged. `pnpm-workspace.yaml` uses `audit.ignore` now (pnpm 13 drops `auditConfig`); the `project-conventions` line that names the key follows the template.
 
+**▶ 2026-12-30 (14): A STAR PROMENADE BY THE GIRLS** ([journal 91](journal/2026-12-30-14-the-girls-star-91.md)), on branch `legal-starts`. **Next:** a thar's star turns while they wait, which is mostly the-lot's. Not released.
+
 **▶ 2026-12-30 (12): THE THARS, AND ALL OF THE OLDER CALLS** ([journal 89](journal/2026-12-30-12-the-thars-89.md)), on branch `legal-starts`. Every call in the voice vocabulary is danced but Backtrack. Not released. **Next is Ryan's to pick:** a proper hold for Swing, or a Star Promenade by the girls.
 
 **▶ 2026-12-30 (10): DO PASO, WALK AROUND THE CORNER, SEE SAW** ([journal 87](journal/2026-12-30-10-partners-and-corners-87.md)), on branch `legal-starts`. **Next:** the thar family, which needs the two thars as formations. Not released.

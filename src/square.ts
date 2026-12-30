@@ -399,9 +399,9 @@ export interface Danced {
   readonly formation: FormationId;
   /** Who could go straight on with a Sweep a Quarter, and which way they're already turning. Left out after a call that nobody can. */
   readonly sweeps?: Pick<SquareCall, "who" | "way">;
-  /** How many quarters the boys have gone round in a star they're still in, with any before this one. {@link legalNow} says, as it's what knows. */
+  /** How many quarters the boys or the girls have gone round in a star they're still in, with any before this one. {@link legalNow} says, as it's what knows. */
   readonly round?: number;
-  /** Who each boy picks up in a Star Promenade, as they stood when the star began: left out if it's neither. */
+  /** Who each of those in the star picks up in a Star Promenade, as they stood when the star began: left out if it's neither. */
   readonly picksUp?: "partner" | "corner";
 }
 
@@ -1063,10 +1063,12 @@ function drafts(set: SquareSet, { call, who, count = call === "eight-chain-thru"
     return [0, 1, 2, 3, 4, 5, 6, 7].map((n): Draft => ({ figure: "grand-square", pairs: [], alone: DANCERS, beats: 4, after: each((key) => after(key, n)) }));
   }
   if (call === "star-promenade") {
-    // The boys have their left hands in already: each with the girl beside him, round to his own home, and backing out there.
-    const quarters = who === "boys" && fromHome && areNormal(set, DANCERS) ? toHome(set) : null;
+    // Four boys with their left hands in already, each with the girl beside him; or four girls with their right, each with the boy beside her, and that's the wrong way round. To his own home either way, backing out there.
+    const quarters = (who === "boys" || who === "girls") && fromHome && areNormal(set, DANCERS) ? toHome(set) : null;
     const pairs = quarters === null ? null : couples(set, DANCERS);
-    return quarters === null || pairs === null ? null : [{ figure: "star-promenade", hand: "left", pairs: leftFirst(set, pairs), beats: 3 * quarters + 4, after: roundTo(set, quarters) }];
+    if (quarters === null || pairs === null) return null;
+    const far = who === "boys" || quarters === 4 ? quarters : 4 - quarters;
+    return [{ figure: "star-promenade", hand: who === "boys" ? "left" : "right", pairs: leftFirst(set, pairs), beats: 3 * far + 4, after: roundTo(set, quarters) }];
   }
   if (call === "single-file-promenade") {
     // Everybody home, one behind another; or the boys or the girls once round the inside.
@@ -2261,6 +2263,9 @@ export function callsNow(set: SquareSet, last?: Danced): readonly Danced[] {
   return sweep ? [...now, sweep] : now;
 }
 
+/** Who's in a star that a Star Promenade can go on from. */
+const starOf = ({ call, who }: SquareCall): "boys" | "girls" | null => (call === "left-hand-star" && who === "boys" ? "boys" : call === "right-hand-star" && who === "girls" ? "girls" : null);
+
 /**
  * Every call that's proper from here by CALLERLAB's 2026 definitions, danced: {@link callsNow} first, and then what the charts leave out.
  * The charts have the arrangements dancers are used to. The definitions say where a call starts, and only a few (a Star Thru, a California
@@ -2272,15 +2277,16 @@ export function legalNow(set: SquareSet, last?: Danced): readonly Danced[] {
   // They sashay the way the circle was going.
   if (last?.call.call === "circle-right") for (const who of ["girls", "boys"] as const) { const right = dance(set, { call: "ladies-in-men-sashay", who, way: "right" }); if (right !== null) now.push(right); }
   const rightward = last?.call.call === "circle-right";
-  // A Star Promenade is for a star that's still turning: four boys, by the left.
-  const round = last?.call.call === "left-hand-star" && last.call.who === "boys" ? last.round ?? last.call.count ?? 4 : null;
-  const starred = round === null ? null : dance(set, { call: "star-promenade", who: "boys" });
-  // By the left each quarter is on to the girl of the next couple round, so three is to the one before his own.
+  // A Star Promenade is for a star that's still turning: four boys by the left, or four girls by the right, so that whoever they pick up is outside on the right side of them.
+  const whose = last === undefined ? null : starOf(last.call);
+  const round = whose === null ? null : last?.round ?? last?.call.count ?? 4;
+  const starred = whose === null ? null : dance(set, { call: "star-promenade", who: whose });
+  // By the left each quarter is on to the girl of the next couple round, so three is to the one before his own: his corner. The girls go the other way, and it comes to the same.
   if (starred !== null && round !== null) now.push(round % 4 === 0 ? { ...starred, picksUp: "partner" } : round % 4 === 3 ? { ...starred, picksUp: "corner" } : starred);
   const saying = ({ call, who, count, way, into, face, with: whom }: SquareCall) => [call, who, count, way, into, face, whom].join(" ");
   const have = new Set(now.map((d) => saying(d.call)));
   const all = [...now, ...EVERY_WAY().flatMap((call) => (have.has(saying(call)) || (rightward && call.call === "ladies-in-men-sashay") || (call.call === "ladies-chain" && !fits(set, "squared-set", call)) ? [] : dance(set, call) ?? []))];
-  return round === null ? all : all.map((d) => (d.call.call === "left-hand-star" && d.call.who === "boys" ? { ...d, round: round + (d.call.count ?? 4) } : d));
+  return round === null ? all : all.map((d) => (starOf(d.call) === whose ? { ...d, round: round + (d.call.count ?? 4) } : d));
 }
 
 /** The set turned a quarter, and everybody's number with it: couple 1 stands where couple 2 would have. Home stays home. */
