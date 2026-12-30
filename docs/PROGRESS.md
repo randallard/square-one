@@ -6,6 +6,8 @@ _Last updated: 2026-12-30_
 
 **Standards:** last compliance review 2026-12-26: mostly compliant, 3 gaps (stance review 55 days old, template ADRs 1026–1035 not taken, a stale next step and OSV local command), all three closed by #67 ([note](compliance/2026-12-26.md), [journal 42](journal/2026-12-26-1-compliance-and-stance-review-42.md)). Stance review [2026-12-26](reviews/2026-12-26-stance-review.md), next due 2027-01-25. fast-check 5 fixed on #57 (no default import; every `fc.assert` awaited; journal 43), merged. `pnpm-workspace.yaml` uses `audit.ignore` now (pnpm 13 drops `auditConfig`); the `project-conventions` line that names the key follows the template.
 
+**▶ 2026-12-30 (20): HINTS CAN HAVE THE OLDER CALLS** ([journal 98](journal/2026-12-30-20-older-hints-98.md)). `callsNow`, `towardsGrand`, `toAllemande`, `wayHome` and `isStandard` take a last argument, `older`, for dancers who've been taught them. Left out, nothing changes. On `legal-now`, not released. **Next:** the-lot passes it by who's dancing, and the Plus calls from the definitions of August 20, 2025.
+
 **▶ 2026-12-30 (19): BACKTRACK, RELEASED AS `0.23.0`** ([journal 97](journal/2026-12-30-19-released-as-0-23-97.md)). Journals 94 and 95, on Ryan's word. The tag is `v0.23.0`, and the-lot re-pins to it. **Next:** stars that turn while they wait for a Star Promenade, on branch `legal-starts`.
 
 **▶ 2026-12-30 (18): TWO CIRCLES** ([journal 95](journal/2026-12-30-18-two-circles-95.md)), on branch `legal-starts`: Backtrack by the boys or the girls. Not released. **Next:** the-lot's: the boys' and girls' stars turn while they wait.
