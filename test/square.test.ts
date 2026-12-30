@@ -695,6 +695,27 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       }
       expect(danced).toBeGreaterThan(5000);
     });
+    it("promenades the heads or the sides round the outside by quarters, and everybody all the way", () => {
+      const go4 = (who: SquareCall["who"], count?: 1 | 2 | 3 | 4) => dance(SQUARED_SET, { call: "promenade", who, ...(count === undefined ? {} : { count }) });
+      expect(([1, 2, 3, 4] as const).map((n) => [need(go4("heads", n)).formation, need(go4("heads", n)).beats])).toEqual([["double-pass-thru", 4], ["squared-set", 8], ["double-pass-thru", 12], ["squared-set", 16]]);
+      // Nobody says how far: all the way, and home.
+      for (const who of ["heads", "sides", "all"] as const) expect([need(go4(who)).beats, isHome(need(go4(who)).after)]).toEqual([16, true]);
+      expect(go4("all", 2)).toBeNull();
+      expect(go4("boys")).toBeNull();
+      // A quarter counterclockwise puts couple 1 behind couple 2, facing in; and three quarters behind couple 4.
+      const [one, three] = [need(go4("heads", 1)).after, need(go4("heads", 3)).after];
+      expect([slotOf(one["1b"]), slotOf(three["1b"])]).toEqual([slotOf(SQUARED_SET["2b"]), slotOf(SQUARED_SET["4b"])]);
+      expect([one["1b"].facing % 360, Math.abs(one["2b"].x)]).toEqual([180, 1]);
+      // Halfway, each boy's still with his own partner, where the other couple was.
+      const half = need(go4("sides", 2)).after;
+      expect([slotOf(half["2b"]), besideOf(half, "2b")]).toEqual([slotOf(SQUARED_SET["4b"]), "2g"]);
+      // From a circle too, and it's still the Grand's Promenade that goes home from the Grand circle.
+      const circle = after(SQUARED_SET, { call: "circle-left", who: "all", count: 2 });
+      expect(need(dance(circle, { call: "promenade", who: "heads", count: 1 })).formation).toBe("double-pass-thru");
+      const from = new Set<string>();
+      for (const { set, now } of REACHED.values()) for (const d of now) if (d.call.call === "promenade") from.add(`${String(formationOf(set))} ${d.call.who}`);
+      expect([...from].sort()).toEqual(["circle heads", "circle sides", "rlg-circle all", "squared-set all", "squared-set heads", "squared-set sides"]);
+    });
     it("goes forward and back in eight beats, and leaves everybody where they were", () => {
       const from = new Set<string>();
       for (const { set, now } of REACHED.values()) for (const danced of now) {
