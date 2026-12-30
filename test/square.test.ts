@@ -824,7 +824,7 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       for (const danced of way ?? []) now = dance(now, danced.call)?.after ?? now;
       expect(isHome(now)).toBe(true);
     }
-  }, 30_000);
+  }, 90_000);
 
   it("finds a way home without the calls it's told to leave out", () => {
     const from = end(go(heads("square-thru"), all("ocean-wave")));

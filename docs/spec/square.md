@@ -62,7 +62,8 @@ fewest calls that get everybody home.
 | Half Sashay, Rollaway | couples | normal couples. They end the same |
 | U-Turn Back | anywhere but the circle | anybody, if it leaves a formation we name |
 | Courtesy Turn, Wheel Around | couples facing out; Wheel Around the centers of a Double Pass Thru too | normal couples |
-| Ladies Chain, Flutterwheel, Reverse Flutterwheel | heads or sides, facing lines; Ladies Chain an Eight Chain Thru and centers too | normal couples. `girls` from home is Four Ladies Chain |
+| Ladies Chain | heads or sides, facing lines, an Eight Chain Thru, centers | normal couples. `girls` from home is Four Ladies Chain |
+| Flutterwheel, Reverse Flutterwheel | any facing couples | whoever's on the right leads, or for a Reverse on the left. Standard with normal couples, from a square or facing lines |
 | Sweep a Quarter | straight after a Flutterwheel, Reverse Flutterwheel, Wheel and Deal or another Sweep; the centers after a Ferris Wheel | see below |
 | Chain Down the Line | right-hand two-faced lines, left-hand waves | girls in the center |
 | Circle to a Line | Eight Chain Thru | normal couples |
@@ -71,7 +72,7 @@ fewest calls that get everybody home.
 | Separate, around 1 or 2 (`count`) | whoever's facing out of an inverted square; the outsides of a Trade By, around 1 | to a line, or `into: "middle"` for normal couples in an inverted square |
 | Split Two | the centers of an Eight Chain Thru | |
 | Bend the Line | two-faced lines, lines facing out | normal couples only from lines facing out |
-| Wheel and Deal | right-hand two-faced lines | normal couples |
+| Wheel and Deal | two-faced lines of either hand, lines facing out or in, tidal two-faced lines | any couples, and standard with normal ones. From lines facing one way the couple on the right end in front |
 | Circulate: Boys, Girls | waves, two-faced lines | all four on the ends or all four in the centers (`"0"`, `"1/2"`) |
 | Circulate: Ends (`outsides`), Centers | waves, two-faced lines | |
 | Circulate: All Eight | two-faced lines; right-hand waves, boys on the ends; columns, not GGBB or BBGG | from columns it's Column Circulate |
