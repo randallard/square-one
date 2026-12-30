@@ -86,8 +86,10 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
   const byHand = part.hand === "left" ? 1 : -1;
   /** Hand in hand with whoever's beside them, all the way. */
   const inside = other === undefined ? [] : [use(across > 0 ? "left" : "right", "beside", "kept")];
-  /** Everybody nearer the middle of these is the one who hardly moves. */
-  const inner = other !== undefined && Math.hypot(from.x, from.y) < Math.hypot(before[other].x, before[other].y);
+  /** Everybody nearer the middle of these is the one who hardly moves: the middle of the set, or in a tidal line of their own four. */
+  const tidal = DANCERS.some((key) => Math.max(Math.abs(before[key].x), Math.abs(before[key].y)) === 7);
+  const off = ({ x, y }: Placement) => (tidal ? Math.abs(Math.abs(x + y) - 4) : Math.hypot(x, y));
+  const inner = other !== undefined && off(from) < off(before[other]);
 
   switch (part.figure) {
     case "pull-by":

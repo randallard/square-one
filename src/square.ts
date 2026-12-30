@@ -449,6 +449,7 @@ const WAVES: ReadonlySet<FormationId> = new Set<FormationId>(["rh-parallel-waves
 const TWO_FACED: ReadonlySet<FormationId> = new Set<FormationId>(["rh-two-faced-lines", "lh-two-faced-lines"]);
 const COLUMNS: ReadonlySet<FormationId> = new Set<FormationId>(["rh-columns", "lh-columns"]);
 const TIDAL: ReadonlySet<FormationId> = new Set<FormationId>(["rh-tidal-wave", "lh-tidal-wave", "rh-tidal-two-faced-line", "lh-tidal-two-faced-line"]);
+const TIDAL_LINES: ReadonlySet<FormationId> = new Set<FormationId>(["rh-tidal-two-faced-line", "lh-tidal-two-faced-line"]);
 const TIDAL_WAVES: ReadonlySet<FormationId> = new Set<FormationId>(["rh-tidal-wave", "lh-tidal-wave"]);
 
 /** Each to the other's place, and facing as they did there. */
@@ -758,6 +759,26 @@ function bend(set: SquareSet): SquareSet {
     return place(inX, side, 2 * line + (onLeft ? left : -left), facing);
   });
 }
+/** Wheel and Deal from lines that face one way: the couple on the right half round in front of the other, who step forward first and come round behind them. */
+function wheelInFront(set: SquareSet): SquareSet {
+  const inX = alongX(set);
+  return each((key) => {
+    const p = set[key];
+    const [long, line] = inX ? [p.x, p.y] : [p.y, p.x];
+    const way = ahead(p) ?? { x: 0, y: 0 };
+    const on = inX ? way.y : way.x;
+    return place(inX, Math.abs(long) === 1 ? long : -Math.sign(long), 2 * line + (onLeftOfMiddle(p) ? on : -on), p.facing + 180);
+  });
+}
+/** Wheel and Deal in a tidal line, each four by themselves: two couples facing, side by side with the other two. */
+const wheelTidal = (set: SquareSet): SquareSet => each((key) => {
+  const p = set[key];
+  const way = ahead(p) ?? { x: 0, y: 0 };
+  const long = p.x + p.y;
+  const middle = 4 * Math.sign(long);
+  const along = middle / 2 + (Math.abs(long - middle) === 1 ? long - middle : -Math.sign(long - middle));
+  return at(p.y === 0 ? { x: along, y: way.y } : { x: way.x, y: along }, p.facing + 180);
+});
 /** Wheel and Deal from two-faced lines: each couple half round their center dancer, to face the other couple. */
 function wheel(set: SquareSet): SquareSet {
   const inX = alongX(set);
@@ -1124,13 +1145,19 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
     if (pairs === null || first === undefined || pairs.some(([a, b]) => !opposite(set, a, b))) return null;
     return [{ figure: "wave-turn", hand: handTo(set, first[0], first[1]), pairs, beats: 3, after: halfRound(set, pairs) }];
   }
-  if (call === "bend-the-line" || call === "wheel-and-deal") {
-    const pairs = who === "all" && (inLines || (formation === "lines-facing-out" && call === "bend-the-line")) ? couples(set, keys) : null;
+  if (call === "wheel-and-deal") {
+    // Any couples: the definition is of couples, and doesn't say who's in them.
+    const after = who !== "all" ? null : inLines ? wheel(set) : formation === "lines-facing-out" || formation === "facing-lines" ? wheelInFront(set) : TIDAL_LINES.has(formation) ? wheelTidal(set) : null;
+    const pairs = after && couples(set, keys);
+    return after && pairs && [{ figure: "wheel", pairs, beats: 4, after }];
+  }
+  if (call === "bend-the-line") {
+    const pairs = who === "all" && (inLines || formation === "lines-facing-out") ? couples(set, keys) : null;
     if (pairs === null) return null;
     // The charts have any couples bend from two-faced lines, and only normal ones otherwise.
     const normal = pairs.every(([a, b]) => isBoy(a) !== isBoy(b) && onLeftOf(set, a, b) === isBoy(a));
-    if (!normal && !(inLines && call === "bend-the-line")) return null;
-    return [call === "bend-the-line" ? { figure: "bend", pairs, beats: 4, after: bend(set) } : { figure: "wheel", pairs, beats: 4, after: wheel(set) }];
+    if (!normal && !inLines) return null;
+    return [{ figure: "bend", pairs, beats: 4, after: bend(set) }];
   }
 
   if (call === "circulate") {
@@ -1194,11 +1221,13 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
       ]);
     }
     case "flutterwheel": case "reverse-flutterwheel": {
-      // The girls, or for a Reverse the boys, all the way round each other, each picking up who they faced on the way back.
-      const leads = keys.filter((key) => isBoy(key) === (call === "reverse-flutterwheel"));
+      // Whoever's on the right of each couple, or for a Reverse on the left, all the way round each other, each picking up who they faced on the way back.
+      const sides = couples(near, keys);
+      if (sides === null) return null;
+      const leads = leftFirst(near, sides).map(([left, right]) => (call === "reverse-flutterwheel" ? left : right));
       const others = (list: readonly SquareDancer[]) => pairsBy(list, (key) => { const facing = facingOf(near, key); return facing && besideOf(near, facing); });
       const [arms, brought] = [others(leads), others(keys.filter((key) => !leads.includes(key)))];
-      if (arms === null || brought === null || !areNormal(near, keys)) return null;
+      if (arms === null || brought === null) return null;
       const hand = call === "flutterwheel" ? "right" : "left";
       return settle([
         { figure: "arm-turn", hand, pairs: arms, beats: 4, after: halfRound(near, arms) },
@@ -1222,7 +1251,7 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
     case "sweep-a-quarter": {
       const sides = couples(near, keys);
       const middles = keys.map((key) => [key, middleOfFour(near, key)] as const);
-      if (way === undefined || sides === null || !areNormal(near, keys)) return null;
+      if (way === undefined || sides === null) return null;
       const moved: Moved = {};
       for (const [key, m] of middles) {
         if (m === null) return null;
@@ -1429,11 +1458,13 @@ export function dance(set: SquareSet, call: SquareCall): Danced | null {
 }
 /** Who's still turning round the middle of a facing four at the end of a call, and which way: by the right hand or shoulder is clockwise, to the left. */
 function sweepAfter(set: SquareSet, { call, who, way }: SquareCall): Pick<SquareCall, "who" | "way"> | null {
-  const right = formationOf(set) === "rh-two-faced-lines";
+  const from = formationOf(set);
+  const right = from === "rh-two-faced-lines" || from === "rh-tidal-two-faced-line";
   if (call === "flutterwheel") return { who, way: "left" };
   if (call === "reverse-flutterwheel") return { who, way: "right" };
   if (call === "sweep-a-quarter" && way !== undefined) return { who, way };
-  if (call === "wheel-and-deal" && right) return { who, way: "left" };
+  // From lines that face one way nobody ends facing anybody they've turned with.
+  if (call === "wheel-and-deal") return right || from === "lh-two-faced-lines" || from === "lh-tidal-two-faced-line" ? { who, way: right ? "left" : "right" } : null;
   return call === "ferris-wheel" ? { who: "centers", way: right ? "left" : "right" } : null;
 }
 
@@ -1524,7 +1555,7 @@ const areNormal = (set: SquareSet, keys: readonly SquareDancer[] | null): boolea
 };
 /** Whether a dancer in a line has the middle of it on their right. */
 const onLeftOfMiddle = (p: Placement): boolean => { const right = ahead(turned(p, -90)); return right !== null && right.x * p.x + right.y * p.y < 0; };
-const NORMAL_ONLY: ReadonlySet<SquareCallId> = new Set(["pass-the-ocean", "lead-right", "lead-left", "veer-left", "veer-right", "half-sashay", "rollaway", "courtesy-turn", "wheel-around", "reverse-wheel-around", "first-couple-go-left"]);
+const NORMAL_ONLY: ReadonlySet<SquareCallId> = new Set(["pass-the-ocean", "lead-right", "lead-left", "veer-left", "veer-right", "half-sashay", "rollaway", "courtesy-turn", "wheel-around", "reverse-wheel-around", "first-couple-go-left", "wheel-and-deal", "flutterwheel", "reverse-flutterwheel"]);
 /** {@link fits}, for the calls in {@link fromLines}. */
 function lineFits(set: SquareSet, formation: FormationId, call: LineCall, who: Who): boolean {
   const end = (key: SquareDancer) => Math.abs(inFour(set, key).long) === 3;
