@@ -9,7 +9,8 @@ _Status: 🧪 working list (2026-12-30). From CALLERLAB's Plus Definitions, revi
 | Trade the Wave (p. 12) | parallel and tidal waves | 6 |
 | Fan the Top (p. 6) | parallel and tidal waves and two-faced lines; facing couples step to a wave first | 4 |
 | Chase Right (p. 4) | lines facing out | 6 |
+| (Anything) & Roll (p. 2) | after any call that somebody was turning at the end of | 2 |
 
-**To do (23):** (Anything) & Roll, (Anything) & Spread, All 8 Spin the Top, Coordinate, Crossfire, Cut the Diamond, Diamond Circulate, Dixie Grand, Explode and (Anything), Flip the Diamond, Follow Your Neighbor, Grand Swing Thru, Linear Cycle, Load the Boat, Peel Off, Peel the Top, Ping Pong Circulate, Relay the Deucey, Spin Chain & Exchange the Gears, Spin Chain the Gears, Teacup Chain, Track 2, Triple Scoot.
+**To do (22):** (Anything) & Spread, All 8 Spin the Top, Coordinate, Crossfire, Cut the Diamond, Diamond Circulate, Dixie Grand, Explode and (Anything), Flip the Diamond, Follow Your Neighbor, Grand Swing Thru, Linear Cycle, Load the Boat, Peel Off, Peel the Top, Ping Pong Circulate, Relay the Deucey, Spin Chain & Exchange the Gears, Spin Chain the Gears, Teacup Chain, Track 2, Triple Scoot.
 
 Diamonds are a formation we haven't got: Cut, Flip and Circulate wait for them.

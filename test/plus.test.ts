@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fasr } from "../src/fasr.js";
 import { callsNow, dance, DANCERS, formationOf, legalNow, OLDER, PLUS, SQUARED_SET, toAllemande, towardsGrand, type Danced, type SquareCall, type SquareSet } from "../src/square.js";
-import { partsIn, turnedBy } from "../src/turning.js";
+import { partsIn, rollsAfter, turnedBy } from "../src/turning.js";
 
 const all = (call: SquareCall["call"], more: Partial<SquareCall> = {}): SquareCall => ({ call, who: "all", ...more });
 const danced = (set: SquareSet, call: SquareCall): Danced => { const d = dance(set, call); if (d === null) throw new Error(`can't dance ${call.call} from ${String(formationOf(set))}`); return d; };
@@ -90,5 +90,34 @@ describe("the Plus calls", () => {
     }
     for (const [lead, chaser] of d.steps[0]?.pairs ?? []) { const was = at(out, d.after[chaser].x, d.after[chaser].y); expect(was !== undefined && !ladies.includes(was)).toBe(true); expect(lead).not.toBe(chaser); }
     expect(dance(waves, all("chase-right"))).toBeNull();
+  });
+  it("& Roll: a quarter more on the spot for whoever was turning, the way they were going", () => {
+    const rolled = (from: SquareSet, call: SquareCall) => { const d = danced(from, call); return { d, roll: legalNow(d.after, d).find((n) => n.call.call === "and-roll") }; };
+    const box = after(FOUR);
+    const lines = after(FOUR, all("slide-thru"));
+    for (const [from, call, ends] of [
+      [box, all("touch-a-quarter"), "eight-chain-thru"], [box, all("slide-thru"), "eight-chain-thru"], [lines, all("right-and-left-thru"), "rh-columns"], [waves, all("recycle"), "lh-parallel-waves"],
+    ] as const) {
+      const { d, roll } = rolled(from, call);
+      expect([roll?.beats, roll?.formation], call.call).toEqual([2, ends]);
+      for (const [i, key] of DANCERS.entries()) {
+        const way = roll?.call.rolls?.[i];
+        const last = partsIn(from, d, key).at(-1)?.turns.at(-1)?.by ?? 0;
+        expect(way, `${call.call} ${key}`).toBe(last > 0 ? "l" : last < 0 ? "r" : "-");
+        expect([roll?.after[key].x, roll?.after[key].y]).toEqual([d.after[key].x, d.after[key].y]);
+        expect(((roll?.after[key].facing ?? 0) - d.after[key].facing + 720) % 360).toBe(way === "l" ? 90 : way === "r" ? 270 : 0);
+      }
+    }
+    // In a Partner Trade he turns to his right, toward her, and she to her left.
+    expect(rollsAfter(SQUARED_SET, danced(SQUARED_SET, all("partner-trade")))).toBe("rlrlrlrl");
+    // Touch a Quarter & Roll has them facing back the way they'd come from, with somebody.
+    expect(rolled(box, all("touch-a-quarter")).roll?.call.rolls).toBe("rrrrrrrr");
+    // Walking when it ended, or only round a ring, there's nothing to go on with; nor twice.
+    for (const [from, call] of [[box, all("pass-thru")], [box, all("square-thru", { count: 3 })], [SQUARED_SET, all("circle-left")], [SQUARED_SET, all("right-and-left-grand")], [SQUARED_SET, all("promenade")]] as const) expect(rolled(from, call).roll, call.call).toBeUndefined();
+    const { roll } = rolled(box, all("touch-a-quarter"));
+    expect(roll && legalNow(roll.after, roll).some(({ call }) => call.call === "and-roll")).toBe(false);
+    // It says which way for everybody, so that a list of calls still says where they end.
+    expect(dance(box, all("and-roll"))).toBeNull();
+    expect(callsNow(waves, danced(waves, all("trade-the-wave")), "plus").some(({ call }) => call.call === "and-roll")).toBe(false);
   });
 });

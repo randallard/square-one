@@ -75,6 +75,20 @@ function goingOn(from: Placement, to: Placement, round: number, before: SquareSe
   return [...turn(out, who), ...turn(round, "set"), ...turn(in0, who)];
 }
 
+/** What ends walking, though it's round something: along a ring or a star, or out of a hand. Whoever does one isn't turning any more by the end of it, wherever they're then facing. */
+const WALKED: ReadonlySet<CallPart["figure"]> = new Set<CallPart["figure"]>(["pull-by", "ring", "circle", "hand-star", "star", "file", "file-inside", "promenade", "promenade-out", "star-promenade", "grand-square", "back-out", "slip", "walk-on", "walk-around", "sashay", "step-in-and-out"]);
+/** Which way each dancer was still turning as the call ended, `l` or `r` in {@link DANCERS}' order and `-` for whoever was walking straight ahead or standing; null if nobody was. */
+export function rollsAfter(set: SquareSet, danced: Danced): string | null {
+  const last = danced.steps.length - 1;
+  const step = danced.steps[last];
+  const ways = DANCERS.map((key) => {
+    const part = step && partOf(step, key);
+    const by = part === undefined || WALKED.has(part.figure) ? 0 : flowOf(set, danced, last, key).turns.at(-1)?.by ?? 0;
+    return by > 0 ? "l" : by < 0 ? "r" : "-";
+  });
+  return ways.every((way) => way === "-") ? null : ways.join("");
+}
+
 /** What `dancer` does in step `n` of a call danced from `set`. */
 export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: SquareDancer): Part {
   const step = danced.steps[n];

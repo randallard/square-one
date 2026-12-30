@@ -11,6 +11,7 @@
  * as everywhere in this package.
  */
 
+import { rollsAfter } from "./turning.js";
 import type { FormationId } from "./formations.js";
 import { normaliseDeg, type Degrees } from "./geometry.js";
 import { callsFrom } from "./standard-applications.js";
@@ -323,7 +324,7 @@ export type SquareCallId =
   // Only from a promenade that's still going.
   | "backtrack"
   // The Plus program: {@link PLUS}.
-  | "acey-deucey" | "explode-the-wave" | "trade-the-wave" | "fan-the-top" | "chase-right";
+  | "acey-deucey" | "explode-the-wave" | "trade-the-wave" | "fan-the-top" | "chase-right" | "and-roll";
 /** Quarters of the way round. */
 export type Gone = 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5;
 export interface SquareCall {
@@ -341,6 +342,8 @@ export interface SquareCall {
   readonly with?: "partner" | "corner";
   /** How many quarters a thar's star had gone round before it, while they waited, or they'd gone on round in a promenade: a star the way it backs up, counterclockwise, or clockwise in a wrong way one. Nobody says it, but it's where the call starts from, so it's kept with it. Only two circles going opposite ways have halves: that's as often as everybody's passing somebody. */
   readonly on?: Gone;
+  /** Which way each of them rolls, in {@link DANCERS}' order: the way they were turning as the call before ended, or `-` for nobody who wasn't. Always there for an & Roll, which nobody could dance without it. */
+  readonly rolls?: string;
 }
 
 /** What some of the dancers do together. */
@@ -1015,7 +1018,12 @@ const roundTo = (set: SquareSet, quarters: number): SquareSet => (quarters % 4 =
 /** On the circle, from these slots, ready to go: boys counterclockwise, or with `way` -1 clockwise. */
 const circled = (slots: Slots, way: 1 | -1 = 1): SquareSet => each((key) => along(slots[key], isBoy(key) === (way === 1) ? 1 : -1));
 
-function drafts(set: SquareSet, { call, who, count = call === "eight-chain-thru" ? 8 : 4, way, into, face, with: whom }: SquareCall): readonly Draft[] | null {
+function drafts(set: SquareSet, { call, who, count = call === "eight-chain-thru" ? 8 : 4, way, into, face, with: whom, rolls }: SquareCall): readonly Draft[] | null {
+  if (call === "and-roll") {
+    // Plus Definitions, p. 2: a quarter more on the spot, for whoever was turning.
+    const turning = DANCERS.filter((_, i) => rolls?.[i] === "l" || rolls?.[i] === "r");
+    return who !== "all" || rolls?.length !== DANCERS.length || turning.length === 0 ? null : [{ figure: "face-in", pairs: [], alone: turning, beats: 2, after: move(set, Object.fromEntries(turning.map((key) => [key, turned(set[key], rolls[DANCERS.indexOf(key)] === "l" ? 90 : -90)]))) }];
+  }
   const formation = formationOf(set);
   const keys = called(set, who);
   if (keys === null || formation === null) return null;
@@ -2249,6 +2257,8 @@ function castCouples(set: SquareSet): readonly Draft[] | null {
   }) }];
 }
 
+/** Where each dance began, by its steps, which stay the same whatever else is said of it. */
+const begun = new WeakMap<readonly CallStep[], SquareSet>();
 /** Dance `call` from here. Null when it can't be called: the wrong formation, the wrong people facing, or an ending we can't name. */
 export function dance(set: SquareSet, call: SquareCall): Danced | null {
   const from = call.on === undefined ? set : starred(set, call.on);
@@ -2264,6 +2274,7 @@ export function dance(set: SquareSet, call: SquareCall): Danced | null {
   const formation = formationOf(after);
   if (formation === null || (BOXES.has(formation) && isStuck(after))) return null;
   const sweeps = sweepAfter(set, call);
+  begun.set(steps, set);
   return { call, steps, beats: beat, after, formation, ...(sweeps === null ? {} : { sweeps }) };
 }
 /** Four boys or four girls in a 1/4 box: none of them has anybody to run round, so there'd be no way on. */
@@ -2300,7 +2311,7 @@ const CALLS_HERE = [
 /** How far past the 2026 Mainstream a hint can go: not at all, to the older calls for dancers who've been taught them, or to those and the Plus ones. */
 export type Beyond = "mainstream" | "older" | "plus";
 /** Of CALLERLAB's Plus program, by its definitions of 2025-08-20: danced for whoever asks, and hinted only to dancers who know it. */
-export const PLUS: ReadonlySet<SquareCallId> = new Set<SquareCallId>(["acey-deucey", "explode-the-wave", "trade-the-wave", "fan-the-top", "chase-right"]);
+export const PLUS: ReadonlySet<SquareCallId> = new Set<SquareCallId>(["acey-deucey", "explode-the-wave", "trade-the-wave", "fan-the-top", "chase-right", "and-roll"]);
 /** Where each starts, as its definition has it. */
 const PLUS_FROM: Readonly<Record<PlusCall, readonly FormationId[]>> = {
   "acey-deucey": ["rh-parallel-waves", "lh-parallel-waves", "rh-two-faced-lines", "lh-two-faced-lines"],
@@ -2323,6 +2334,8 @@ const WALKS: ReadonlySet<SquareCallId> = new Set<SquareCallId>(["promenade", "wr
  * `beyond` lets in the {@link OLDER} ones, from where the older charts had them, or the {@link PLUS} ones too, which no chart has: those are from where their definitions start.
  */
 export function isStandard(call: SquareCallId, formation: FormationId, beyond: Beyond = "mainstream"): boolean {
+  // It goes on from a call, and not from a formation.
+  if (call === "and-roll") return false;
   if (isPlus(call)) return beyond === "plus" && PLUS_FROM[call].includes(formation);
   // No chart has a promenade going on from one, and nothing there is hinted at: the way on is only ever the way home.
   if ((OLDER.has(call) && beyond === "mainstream") || call === "backtrack" || WALKING.has(formation) || isOpposed(formation)) return false;
@@ -2508,6 +2521,11 @@ const starOf = ({ call, who }: SquareCall): "boys" | "girls" | null => (call ===
 export function legalNow(set: SquareSet, last?: Danced): readonly Danced[] {
   const now = [...callsNow(set, last)];
   if (formationOf(set) === null) return now;
+  // Whoever was still turning as the call before ended can go a quarter more.
+  const from = last === undefined || last.call.call === "and-roll" ? undefined : begun.get(last.steps);
+  const rolls = last === undefined || from === undefined ? null : rollsAfter(from, last);
+  const rolled = rolls === null ? null : dance(set, { call: "and-roll", who: "all", rolls });
+  if (rolled !== null) now.push(rolled);
   // They sashay the way the circle was going.
   if (last?.call.call === "circle-right") for (const who of ["girls", "boys"] as const) { const right = dance(set, { call: "ladies-in-men-sashay", who, way: "right" }); if (right !== null) now.push(right); }
   const rightward = last?.call.call === "circle-right";
