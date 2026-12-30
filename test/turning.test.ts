@@ -118,7 +118,10 @@ describe("every call from everywhere", () => {
           const name = `${danced.call.who} ${danced.call.call}, ${step.figure}`;
           if ((((before[dancer].facing + turnedBy([part]) - step.after[dancer].facing) % 360) + 360) % 360 !== 0) wrong.add(`${name}: facing`);
           if (new Set(part.hands.map(({ hand }) => hand)).size !== part.hands.length) wrong.add(`${name}: hands`);
-          if (part.turns.some(({ by }) => by === 0 || Math.abs(by) > 390)) wrong.add(`${name}: turns`);
+          // Home from the back of a two-faced line is nearly once round, and in.
+          // A Swing goes round more than once.
+          const most = step.figure === "swing" ? 720 : step.figure === "promenade-out" ? 450 : 390;
+          if (part.turns.some(({ by }) => by === 0 || Math.abs(by) > most)) wrong.add(`${name}: turns`);
           if (JSON.stringify(part) !== JSON.stringify(flowOf(set, danced, n, OPPOSITE[dancer]))) wrong.add(`${name}: opposite`);
         }
       });

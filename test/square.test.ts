@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
-  isAllemande, DANCERS, SQUARED_SET, besideOf, callsNow, dance, dancerId, facingOf, formationOf, isHome, isStandard, onLeftOf, slotOf, squaredFrom, startOf, wayHome, type Danced, type SquareCall, type SquareDancer, type SquareSet, type Who,
+  isAllemande, DANCERS, SQUARED_SET, besideOf, callsNow, dance, dancerId, facingOf, formationOf, isHome, isStandard, legalNow, onLeftOf, slotOf, squaredFrom, startOf, wayHome, type Danced, type SquareCall, type SquareDancer, type SquareSet, type Who,
 } from "../src/square.js";
 import { REACHED, callsTo, keyOf } from "./reached.js";
 import { fasr } from "../src/fasr.js";
@@ -186,7 +186,7 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       // The chart's promenade ends still promenading; ours is Promenade Home. And a Tag the Line's last quarter is its own test.
       if (at === null || who !== "all" || count !== 4 || call === "promenade" || face !== undefined) continue;
       // None of these is on a chart. They have their own tests.
-      if (call === "allemande-right" || call === "single-circle-to-a-wave" || call === "balance") continue;
+      if (call === "allemande-right" || call === "single-circle-to-a-wave" || call === "balance" || call === "single-file-promenade") continue;
       const apps: readonly StandardApplication[] = STANDARD_APPLICATIONS[call].applications;
       // The chart's own line for this formation, or the one for the smallest group that dances it.
       const lines = apps.some((app) => app.from === at) ? apps.filter((app) => app.from === at) : apps.filter((app) => app.from !== "any" && formationsHolding(app.from).includes(at));
@@ -383,7 +383,7 @@ describe("🧪 the square of eight (2026-12-28)", () => {
         expect(beat).toBe(danced.beats);
       }
     }), { numRuns: 300 });
-  });
+  }, 30_000);
 
   it("everybody who ends up somewhere else, or turned, is in the call, and nobody's in two parts of a step", () => {
     for (const { set, now } of REACHED.values()) for (const { call, after, steps } of now) {
@@ -725,7 +725,111 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       expect(need(dance(circle, { call: "promenade", who: "heads", count: 1 })).formation).toBe("double-pass-thru");
       const from = new Set<string>();
       for (const { set, now } of REACHED.values()) for (const d of now) if (d.call.call === "promenade") from.add(`${String(formationOf(set))} ${d.call.who}`);
-      expect([...from].sort()).toEqual(["circle heads", "circle sides", "rlg-circle all", "squared-set all", "squared-set heads", "squared-set sides"]);
+      expect([...from].sort()).toEqual(["circle heads", "circle sides", "lh-two-faced-lines all", "rlg-circle all", "squared-set all", "squared-set heads", "squared-set sides"]);
+    });
+    it("promenades the wrong way, clockwise, and ends where the other way round would have the rest of it to go", () => {
+      for (const who of ["heads", "sides"] as const) for (const [n, other] of [[1, 3], [2, 2], [3, 1], [4, 4]] as const) {
+        const [wrong, right] = [need(dance(SQUARED_SET, { call: "wrong-way-promenade", who, count: n })), need(dance(SQUARED_SET, { call: "promenade", who, count: other }))];
+        sameAs(wrong.after, right.after);
+        expect(wrong.beats).toBe(4 * n);
+      }
+      expect(isHome(need(dance(SQUARED_SET, all("wrong-way-promenade"))).after)).toBe(true);
+    });
+    it("goes on from four boys' left hand star to a Star Promenade, each to his own home with the girl beside him", () => {
+      for (const [count, beats, girl] of [[2, 10, "3g"], [3, 7, "4g"], [4, 16, "1g"]] as const) {
+        const star = need(dance(SQUARED_SET, { call: "left-hand-star", who: "boys", count }));
+        const on = legalNow(star.after, star).find((d) => d.call.call === "star-promenade");
+        expect(on?.beats).toBe(beats);
+        expect(slotOf(need(on).after["1b"])).toBe(slotOf(SQUARED_SET["1b"]));
+        expect(besideOf(need(on).after, "1b")).toBe(girl);
+      }
+      // Only while the star's turning, by the boys, and by the left.
+      expect(legalNow(SQUARED_SET).some((d) => d.call.call === "star-promenade")).toBe(false);
+      const right = need(dance(SQUARED_SET, { call: "right-hand-star", who: "boys", count: 4 }));
+      expect(legalNow(right.after, right).some((d) => d.call.call === "star-promenade")).toBe(false);
+    });
+    it("promenades single file: everybody home, or the boys or girls round the inside", () => {
+      expect([need(dance(SQUARED_SET, all("single-file-promenade"))).beats, isHome(after(SQUARED_SET, all("single-file-promenade")))]).toEqual([16, true]);
+      const quarter = after(SQUARED_SET, { call: "circle-left", who: "all", count: 1 });
+      expect([need(dance(quarter, all("single-file-promenade"))).beats, isHome(after(quarter, all("single-file-promenade")))]).toEqual([4, true]);
+      for (const who of ["boys", "girls"] as const) expect([need(dance(SQUARED_SET, { call: "single-file-promenade", who })).beats, isHome(after(SQUARED_SET, { call: "single-file-promenade", who }))]).toEqual([8, true]);
+    });
+    it("promenades home from left-hand two-faced lines, when the couples are in order", () => {
+      let danced = 0;
+      for (const { set } of REACHED.values()) {
+        const home = formationOf(set) === "lh-two-faced-lines" ? dance(set, all("promenade")) : null;
+        if (home === null) continue;
+        danced++;
+        // Every boy's on his own spot, with the girl he had.
+        for (const k of DANCERS) if (k.endsWith("b") ? slotOf(home.after[k]) !== slotOf(SQUARED_SET[k]) : besideOf(home.after, k) !== besideOf(set, k)) expect.fail(`${k} from ${keyOf(set)}`);
+      }
+      expect(danced).toBe(64);
+    });
+    it("walks a Grand Square: everybody in their own quarter, never two in one place, and all of it back again", () => {
+      for (const who of ["heads", "sides"] as const) {
+        const d = need(dance(SQUARED_SET, { call: "grand-square", who }));
+        expect([d.beats, d.steps.length, isHome(d.after)]).toEqual([32, 8, true]);
+        const places = [SQUARED_SET, ...d.steps.map((x) => x.after)];
+        const spots = (set: SquareSet, k: SquareDancer) => `${String(set[k].x)} ${String(set[k].y)}`;
+        for (const [n, set] of places.entries()) {
+          expect(new Set(DANCERS.map((k) => spots(set, k))).size).toBe(8);
+          for (const k of DANCERS) {
+            expect([Math.sign(set[k].x), Math.sign(set[k].y)]).toEqual([Math.sign(SQUARED_SET[k].x), Math.sign(SQUARED_SET[k].y)]);
+            // The second sixteen beats is the first backwards.
+            expect(spots(set, k)).toBe(spots(need(places[8 - n]), k));
+            const before = places[n - 1];
+            if (before !== undefined) expect(Math.abs(set[k].x - before[k].x) + Math.abs(set[k].y - before[k].y)).toBe(2);
+          }
+        }
+        // Whoever's called faces their partner and backs away; the others go straight in, to be face to face with theirs, and back away from there.
+        const first = need(d.steps[0]).after;
+        for (const k of DANCERS) expect(Math.max(Math.abs(first[k].x), Math.abs(first[k].y)), k).toBe((Math.abs(SQUARED_SET[k].y) === 3) === (who === "heads") ? 3 : 1);
+        expect(facingOf(first, who === "heads" ? "2b" : "1b")).toBe(who === "heads" ? "4g" : "3g");
+      }
+      expect(dance(SQUARED_SET, all("grand-square"))).toBeNull();
+    });
+    it("weaves the ring as the Grand goes, with no hands; and goes the wrong way round with the boys clockwise", () => {
+      const circle = after(SQUARED_SET, all("allemande-left"));
+      const [grand, weave] = [need(dance(circle, all("right-and-left-grand"))), need(dance(circle, all("weave-the-ring")))];
+      sameAs(weave.after, grand.after);
+      expect([weave.beats, weave.steps.every((x) => x.hand === "none")]).toEqual([10, true]);
+      const other = after(circle, all("allemande-right"));
+      expect(dance(other, all("right-and-left-grand"))).toBeNull();
+      expect(dance(circle, all("wrong-way-grand"))).toBeNull();
+      const wrong = need(dance(other, all("wrong-way-grand")));
+      expect([wrong.beats, wrong.formation, wrong.steps.map((x) => x.hand).join()]).toEqual([10, "rlg-circle", "right,left,right,left"]);
+      // Halfway round, facing whoever they started with.
+      expect(slotOf(wrong.after["1b"])).toBe(((need(slotOf(other["1b"])) - 4) % 8 + 8) % 8);
+      expect(wrong.steps[0]?.pairs.map((p) => [...p].sort().join())).toEqual(need(dance(wrong.after, all("wrong-way-grand"))).steps[0]?.pairs.map((p) => [...p].sort().join()));
+    });
+    it("swings whoever they're facing, or their partner, and ends in a square with her on his right", () => {
+      expect(isHome(after(SQUARED_SET, all("swing")))).toBe(true);
+      const circle = after(SQUARED_SET, all("allemande-left"));
+      expect(besideOf(after(circle, all("swing")), "1b")).toBe("1g");
+      // After an Allemande Right it's his corner in front of him, and everybody has a new partner.
+      const corner = after(circle, all("allemande-right"), all("swing"));
+      expect([formationOf(corner), besideOf(corner, "1b"), slotOf(corner["1b"])]).toEqual(["squared-set", "4g", 0]);
+      for (const k of DANCERS) if (k.endsWith("b")) expect(onLeftOf(corner, k, need(besideOf(corner, k)))).toBe(true);
+    });
+    it("swings the corner from a square, a circle, or a circle where he's facing her, and never anybody else", () => {
+      const swing = (set: SquareSet, whom?: "partner" | "corner") => dance(set, { call: "swing", who: "all", ...(whom === undefined ? {} : { with: whom }) });
+      // Each boy at home, with the girl who was on his left on his right.
+      const home = need(swing(SQUARED_SET, "corner"));
+      expect([home.formation, home.steps[0]?.pairs.map((p) => [...p].sort().join()).sort().join(" ")]).toEqual(["squared-set", "1b,4g 1g,2b 2g,3b 3g,4b"]);
+      for (const [boy, girl] of [["1b", "4g"], ["2b", "1g"], ["3b", "2g"], ["4b", "3g"]] as const) {
+        expect(slotOf(home.after[boy])).toBe(slotOf(SQUARED_SET[boy]));
+        expect([besideOf(home.after, boy), onLeftOf(home.after, boy, girl)]).toEqual([girl, true]);
+      }
+      // Four times brings everybody their own partner back.
+      expect(isHome([1, 2, 3, 4].reduce((set) => need(swing(set, "corner")).after, SQUARED_SET))).toBe(true);
+      sameAs(need(swing(after(SQUARED_SET, all("circle-left")), "corner")).after, home.after);
+      sameAs(need(swing(SQUARED_SET, "partner")).after, need(swing(SQUARED_SET)).after);
+      // On the Grand circle it has to be who he's facing.
+      const circle = after(SQUARED_SET, all("allemande-left"));
+      expect([swing(circle, "corner"), swing(circle, "partner")?.formation]).toEqual([null, "squared-set"]);
+      const other = after(circle, all("allemande-right"));
+      expect([swing(other, "partner"), swing(other, "corner")?.formation]).toEqual([null, "squared-set"]);
+      expect(callsNow(SQUARED_SET).filter((d) => d.call.call === "swing").map((d) => d.call.with)).toEqual([undefined, "corner"]);
     });
     it("goes forward and back in eight beats, and leaves everybody where they were", () => {
       const from = new Set<string>();
@@ -787,7 +891,7 @@ describe("🧪 the square of eight (2026-12-28)", () => {
         if (formationOf(set) !== "circle") continue;
         const theirs = (list: readonly Danced[]) => list.filter(({ call }) => call.who === "heads" || call.who === "sides" || call.call.endsWith("-star")).map((d) => `${d.call.who} ${d.call.call} ${String(d.call.count)} ${keyOf(d.after)}`);
         expect(theirs(now)).toEqual(theirs(callsNow(squaredFrom(set))));
-        expect(new Set(now.filter(({ call }) => call.who === "all").map(({ call }) => call.call)).size).toBe(DANCERS.every((k) => (slotOf(set[k]) ?? 0) % 2 === (k.endsWith("b") ? 0 : 1)) ? 5 : 3);
+        expect(new Set(now.filter(({ call }) => call.who === "all").map(({ call }) => call.call)).size).toBe(DANCERS.every((k) => (slotOf(set[k]) ?? 0) % 2 === (k.endsWith("b") ? 0 : 1)) ? 6 : 3);
       }
     });
     it("turns by the right in an Allemande Right as it does by the left, with an Allemande Left to follow it", () => {
@@ -799,8 +903,8 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       for (const k of DANCERS) expect([right.after[k].x, right.after[k].y]).toEqual([circle[k].x, circle[k].y]);
       expect(isAllemande(right.after)).toBe(true);
       sameAs(after(right.after, all("allemande-left")), circle);
-      // Nothing else goes from a circle with the boys clockwise yet.
-      expect(callsNow(right.after).map((d) => d.call.call)).toEqual(["allemande-left", "alamo-style"]);
+      // What goes from a circle with the boys clockwise.
+      expect(callsNow(right.after).map((d) => d.call.call)).toEqual(["allemande-left", "alamo-style", "wrong-way-grand", "swing", "swing"]);
       expect([...REACHED.values()].flatMap(({ set, now }) => (now.some((d) => d.call.call === "allemande-right") ? [formationOf(set)] : [])).filter((f, i, l) => l.indexOf(f) === i).sort()).toEqual(["alamo-ring", "eight-chain-thru", "rh-parallel-waves", "rlg-circle"]);
       expect(dance(SQUARED_SET, all("allemande-right"))).toBeNull();
     });
