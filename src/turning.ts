@@ -113,8 +113,9 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
         ? { turns: turn(by, "couple"), hands: [use("left", "partner", "end"), use("right", "partner", "end")], flow: { start: "forward", end: "back" }, open: ["turns"] }
         : { turns: turn(by, "couple"), hands: [use("left", "partner", "end")], flow: FORWARD, open: ["turns"] };
       // Coming to him in a chain she's facing the other way, so it's him by name.
-      return (danced.call.call.includes("chain") ? first : across < 0)
-        ? { turns: turn(by, "couple"), hands: [use("left", "partner", "end"), use("right", "partner", "end")], flow: { start: "back", end: "back" }, ...(danced.call.call.includes("chain") ? { open: ["turns"] as const } : {}) }
+      const chained = danced.call.call === "ladies-chain" || danced.call.call === "chain-down-the-line";
+      return (chained ? first : across < 0)
+        ? { turns: turn(by, "couple"), hands: [use("left", "partner", "end"), use("right", "partner", "end")], flow: { start: "back", end: "back" }, ...(chained ? { open: ["turns"] as const } : {}) }
         : { turns: turn(by, "couple"), hands: [use("left", "partner", "end")], flow: FORWARD };
     }
     case "trade": {
@@ -194,6 +195,10 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
       const near = inner ? -across : across;
       const turns = turn(going(from, to, near > 0 ? 1 : -1), "couple");
       return inner ? { turns, hands: inside, flow: { start: "forward", end: "still" }, open: ["flow"] } : { turns, hands: inside, flow: FORWARD };
+    }
+    case "dodge": {
+      const flow = moving(from, to);
+      return { turns: [], hands: [], flow: { start: flow, end: flow } };
     }
     case "circulate": {
       // Straight ahead, or from facing out round to the far side.
