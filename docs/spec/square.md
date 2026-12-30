@@ -43,7 +43,7 @@ fewest calls that get everybody home.
 | Grand Square | squared set | `who` is the heads or the sides, whichever turn to face their partner first. 32 beats, and where they began |
 | Weave the Ring | where a Right and Left Grand goes from, but not a wave | the same with no hands |
 | Wrong Way Grand | the Grand circle with the boys clockwise | the Grand, the other way round for each |
-| Swing | the Grand circle either way, with whoever they're facing; a squared set or a circle, with their partner | a squared set, each boy where he was with her on his right |
+| Swing | the Grand circle either way, with whoever they're facing; a squared set or a circle, with their partner, or `with` their corner. On the Grand circle `with` only fits if it's who he's facing | a squared set, each boy where he was with her on his right |
 | Wrong Way Promenade | as a Promenade from a squared set or a circle | clockwise |
 | Star Promenade | straight after a Left Hand Star by the boys | each to his own home with the girl beside him. `legalNow` needs `last` for it, as `callsNow` does for a Sweep |
 | Single File Promenade | everybody from a squared set or a circle, or the boys or the girls from a squared set | home. Legal, and not on a chart by itself |

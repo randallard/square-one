@@ -35,7 +35,7 @@ There are no 2026 standard-application charts here yet.
 - **Tags:** from left-hand two-faced lines, facing lines or waves, which the definition allows and the charts don't list; and of a line of eight as one.
 - **Of the ten from waves and lines:** Hinge by the centers of a two-faced line; Scoot Back from a quarter tag or columns; Recycle and Spin the Top by the center wave of a tag, and Spin the Top by the center four of a tidal wave; Cross Run by the ends, or by boys or girls.
 - **From tidal formations:** only a Hinge, Couples Hinge, Recycle, Spin the Top, Run, U-Turn Back, Pass Thru and Right and Left Thru. The charts have Trade, Bend the Line and Wheel and Deal too. Nothing gets to one but a Hinge, a Couples Hinge, a Cast Off or a Spin the Top.
-- **Of a Swing:** with a corner from a square or a circle, and from an Eight Chain Thru, waves, a Trade By and lines facing out. **Of a Grand Square:** so many steps of it.
+- **Of a Swing:** from an Eight Chain Thru, waves, a Trade By and lines facing out. **Of a Grand Square:** so many steps of it.
 - **Of the promenades:** Backtrack, which is only from one that's still going; keeping on walking; wrong way from right-hand two-faced lines and the Grand circle; single file the wrong way or from columns; a Star Promenade by the girls or with a corner.
 - **Of stars:** all eight at once, from the Grand circle, and a quarter, which the 2026 definitions give no beats for.
 - **Of the Alamo ring:** Trade by the right or the left, an Arm Turn, and a Hinge.

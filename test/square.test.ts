@@ -811,6 +811,26 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       expect([formationOf(corner), besideOf(corner, "1b"), slotOf(corner["1b"])]).toEqual(["squared-set", "4g", 0]);
       for (const k of DANCERS) if (k.endsWith("b")) expect(onLeftOf(corner, k, need(besideOf(corner, k)))).toBe(true);
     });
+    it("swings the corner from a square, a circle, or a circle where he's facing her, and never anybody else", () => {
+      const swing = (set: SquareSet, whom?: "partner" | "corner") => dance(set, { call: "swing", who: "all", ...(whom === undefined ? {} : { with: whom }) });
+      // Each boy at home, with the girl who was on his left on his right.
+      const home = need(swing(SQUARED_SET, "corner"));
+      expect([home.formation, home.steps[0]?.pairs.map((p) => [...p].sort().join()).sort().join(" ")]).toEqual(["squared-set", "1b,4g 1g,2b 2g,3b 3g,4b"]);
+      for (const [boy, girl] of [["1b", "4g"], ["2b", "1g"], ["3b", "2g"], ["4b", "3g"]] as const) {
+        expect(slotOf(home.after[boy])).toBe(slotOf(SQUARED_SET[boy]));
+        expect([besideOf(home.after, boy), onLeftOf(home.after, boy, girl)]).toEqual([girl, true]);
+      }
+      // Four times brings everybody their own partner back.
+      expect(isHome([1, 2, 3, 4].reduce((set) => need(swing(set, "corner")).after, SQUARED_SET))).toBe(true);
+      sameAs(need(swing(after(SQUARED_SET, all("circle-left")), "corner")).after, home.after);
+      sameAs(need(swing(SQUARED_SET, "partner")).after, need(swing(SQUARED_SET)).after);
+      // On the Grand circle it has to be who he's facing.
+      const circle = after(SQUARED_SET, all("allemande-left"));
+      expect([swing(circle, "corner"), swing(circle, "partner")?.formation]).toEqual([null, "squared-set"]);
+      const other = after(circle, all("allemande-right"));
+      expect([swing(other, "partner"), swing(other, "corner")?.formation]).toEqual([null, "squared-set"]);
+      expect(callsNow(SQUARED_SET).filter((d) => d.call.call === "swing").map((d) => d.call.with)).toEqual([undefined, "corner"]);
+    });
     it("goes forward and back in eight beats, and leaves everybody where they were", () => {
       const from = new Set<string>();
       for (const { set, now } of REACHED.values()) for (const danced of now) {
@@ -884,7 +904,7 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       expect(isAllemande(right.after)).toBe(true);
       sameAs(after(right.after, all("allemande-left")), circle);
       // What goes from a circle with the boys clockwise.
-      expect(callsNow(right.after).map((d) => d.call.call)).toEqual(["allemande-left", "alamo-style", "wrong-way-grand", "swing"]);
+      expect(callsNow(right.after).map((d) => d.call.call)).toEqual(["allemande-left", "alamo-style", "wrong-way-grand", "swing", "swing"]);
       expect([...REACHED.values()].flatMap(({ set, now }) => (now.some((d) => d.call.call === "allemande-right") ? [formationOf(set)] : [])).filter((f, i, l) => l.indexOf(f) === i).sort()).toEqual(["alamo-ring", "eight-chain-thru", "rh-parallel-waves", "rlg-circle"]);
       expect(dance(SQUARED_SET, all("allemande-right"))).toBeNull();
     });

@@ -268,6 +268,8 @@ export interface SquareCall {
   readonly into?: "middle";
   /** Which way everybody turns a quarter at the end of a Tag the Line: in and out are of the set. Nothing if it isn't said. */
   readonly face?: "in" | "out" | "left" | "right";
+  /** Who to Swing. Nothing is whoever they're facing on the Grand circle, and their partner anywhere else. */
+  readonly with?: "partner" | "corner";
 }
 
 /** What some of the dancers do together. */
@@ -883,7 +885,7 @@ const roundTo = (set: SquareSet, quarters: number): SquareSet => (quarters % 4 =
 /** On the circle, from these slots, ready to go: boys counterclockwise, or with `way` -1 clockwise. */
 const circled = (slots: Slots, way: 1 | -1 = 1): SquareSet => each((key) => along(slots[key], isBoy(key) === (way === 1) ? 1 : -1));
 
-function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: SquareCall): readonly Draft[] | null {
+function drafts(set: SquareSet, { call, who, count = 4, way, into, face, with: whom }: SquareCall): readonly Draft[] | null {
   const formation = formationOf(set);
   const keys = called(set, who);
   if (keys === null || formation === null) return null;
@@ -1032,11 +1034,14 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
     return grand && grand.map((step): Draft => ({ ...step, hand: "none" }));
   }
   if (call === "swing") {
-    // Whoever they're facing on the circle, or their partner; and out as a couple facing in, her on his right, where he was.
+    // Whoever they're facing on the circle, or their partner, or their corner; and out as a couple facing in, her on his right, where he was.
     if (who !== "all" || (formation !== "rlg-circle" && formation !== "squared-set" && formation !== "circle")) return null;
+    // His partner's the next one counterclockwise and his corner the next one clockwise, and on the Grand circle he's only facing one of them.
     const wrong = onCircle(set, -1);
+    const facing = formation !== "rlg-circle" ? whom ?? "partner" : wrong === null ? "partner" : "corner";
+    if (whom !== undefined && whom !== facing) return null;
     const slots = onCircle(set) ?? wrong ?? each((key) => slotOf(set[key]) ?? 0);
-    const pairs = DANCERS.some((key) => slots[key] % 2 !== (isBoy(key) ? 0 : 1)) ? null : pairsBy(DANCERS, (key) => bySlot(slots, slots[key] + (isBoy(key) === (wrong === null) ? 1 : -1)));
+    const pairs = DANCERS.some((key) => slots[key] % 2 !== (isBoy(key) ? 0 : 1)) ? null : pairsBy(DANCERS, (key) => bySlot(slots, slots[key] + (isBoy(key) === (facing === "partner") ? 1 : -1)));
     if (pairs === null) return null;
     const to = new Map(pairs.flatMap(([a, b]) => { const [boy, girl] = isBoy(a) ? [a, b] : [b, a]; return [[boy, slots[boy]], [girl, mod8(slots[boy] + 1)]] as const; }));
     return [{ figure: "swing", hand: "right", pairs, beats: 8, after: each((key) => { const slot = to.get(key) ?? 0; return at(spot(slot), 90 * (Math.floor(slot / 2) + 1)); }) }];
@@ -1659,6 +1664,7 @@ const EVERY_WAY = once(() => WHO.flatMap((who) => CALLS_HERE.filter((call) => wh
     : call === "separate" ? [{ call, who, count: 1 }, { call, who, count: 2 }, { call, who, count: 1, into: "middle" }, { call, who, count: 2, into: "middle" }]
     : call === "tag-the-line" ? [{ call, who }, { call, who, face: "in" }, { call, who, face: "out" }, { call, who, face: "left" }, { call, who, face: "right" }]
     : call === "first-couple-go-left" ? [{ call, who, way: "left" }, { call, who, way: "right" }]
+    : call === "swing" ? [{ call, who }, { call, who, with: "corner" }]
     : [{ call, who }]))));
 const standardFrom = new Map<FormationId, readonly SquareCall[]>();
 /** Every way of saying each standard call from a formation, whether or not it fits who's where. */
@@ -1792,7 +1798,7 @@ export function legalNow(set: SquareSet, last?: Danced): readonly Danced[] {
   // A Star Promenade is for a star that's still turning: four boys, by the left.
   const starred = last?.call.call === "left-hand-star" && last.call.who === "boys" ? dance(set, { call: "star-promenade", who: "boys" }) : null;
   if (starred !== null) now.push(starred);
-  const saying = ({ call, who, count, way, into, face }: SquareCall) => [call, who, count, way, into, face].join(" ");
+  const saying = ({ call, who, count, way, into, face, with: whom }: SquareCall) => [call, who, count, way, into, face, whom].join(" ");
   const have = new Set(now.map((d) => saying(d.call)));
   return [...now, ...EVERY_WAY().flatMap((call) => (have.has(saying(call)) || (call.call === "ladies-chain" && !fits(set, "squared-set", call)) ? [] : dance(set, call) ?? []))];
 }
