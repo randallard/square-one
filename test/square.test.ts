@@ -188,8 +188,8 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       // The chart's promenade ends still promenading; ours is Promenade Home. And a Tag the Line's last quarter is its own test.
       if (at === null || who !== "all" || count !== 4 || call === "promenade" || face !== undefined) continue;
       // None of these is on a chart. They have their own tests.
-      if (call === "allemande-right" || call === "single-circle-to-a-wave" || call === "balance" || call === "single-file-promenade" || call === "dosado-to-a-wave") continue;
-      const apps: readonly StandardApplication[] = STANDARD_APPLICATIONS[call].applications;
+      if (call === "allemande-right" || call === "single-circle-to-a-wave" || call === "balance" || call === "single-file-promenade" || call === "dosado-to-a-wave" || !(call in STANDARD_APPLICATIONS)) continue;
+      const apps: readonly StandardApplication[] = STANDARD_APPLICATIONS[call as keyof typeof STANDARD_APPLICATIONS].applications;
       // The chart's own line for this formation, or the one for the smallest group that dances it.
       const lines = apps.some((app) => app.from === at) ? apps.filter((app) => app.from === at) : apps.filter((app) => app.from !== "any" && formationsHolding(app.from).includes(at));
       // Star Thru and Slide Thru turn the boys one way and the girls the other. The chart's endings are for a boy and a girl side by side;
