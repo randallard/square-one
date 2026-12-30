@@ -10,7 +10,9 @@ _Last updated: 2026-12-30_
 
 **▶ 2026-12-30 (10): DO PASO, WALK AROUND THE CORNER, SEE SAW** ([journal 87](journal/2026-12-30-10-partners-and-corners-87.md)), on branch `legal-starts`. **Next:** the thar family, which needs the two thars as formations. Not released.
 
-**▶ 2026-12-30 (9): SIX OF THE OLDER CALLS** ([journal 86](journal/2026-12-30-9-six-older-calls-86.md)), on branch `legal-starts`: Walk and Dodge, Turn Thru and Left Turn Thru, Eight Chain Thru, Spin Chain Thru, Dixie Style. **Next:** Do Paso, Walk Around the Corner and See Saw; then the thar family, which needs the two thars as formations. Not released.
+**▶ 2026-12-30 (11): SIX OLDER CALLS, RELEASED AS `0.20.0`** ([journal 88](journal/2026-12-30-11-released-as-0-20-88.md)). Journal 86, on Ryan's word. The tag is `v0.20.0`, and the-lot re-pins to it. **Next:** Do Paso, Walk Around the Corner and See Saw, then the thars.
+
+**▶ 2026-12-30 (9): SIX OF THE OLDER CALLS** ([journal 86](journal/2026-12-30-9-six-older-calls-86.md)), on branch `legal-starts`: Walk and Dodge, Turn Thru and Left Turn Thru, Eight Chain Thru, Spin Chain Thru, Dixie Style. **Next:** Do Paso, Walk Around the Corner and See Saw; then the thar family, which needs the two thars as formations. Released in `0.20.0`.
 
 **▶ 2026-12-30 (8): THE REST OF THE LEGAL STARTS, RELEASED AS `0.19.0`** ([journal 85](journal/2026-12-30-8-released-as-0-19-85.md)). Journals 77 to 84, on Ryan's word. The tag is `v0.19.0`, and the-lot re-pins to it. **Next:** the older calls the 2026 Mainstream leaves out, on branch `legal-starts`, Walk and Dodge first.
 
