@@ -234,7 +234,16 @@ const isStar = (call: SquareCallId): boolean => call === "right-hand-star" || ca
 /** Half of a square, called from a circle. */
 const isHalf = (who: Who): boolean => who === "heads" || who === "sides" || who === "boys" || who === "girls";
 /** Where a call's danced from: here, or for half of the set in a circle, the square they make of it first, everybody straightening up. */
-export const startOf = (set: SquareSet, { call, who }: SquareCall): SquareSet => (isHalf(who) && call !== "ladies-in-men-sashay" && formationOf(set) === "circle" ? squaredFrom(set) : set);
+export const startOf = (set: SquareSet, { call, who, on }: SquareCall): SquareSet => (on !== undefined ? starred(set, on) ?? set : isHalf(who) && call !== "ladies-in-men-sashay" && formationOf(set) === "circle" ? squaredFrom(set) : set);
+
+/** A thar whose star's backed up so many quarters, everybody with it; null if they aren't in one. */
+function starred(set: SquareSet, quarters: 1 | 2 | 3): SquareSet | null {
+  const formation = formationOf(set);
+  if (formation !== "thar" && formation !== "wrong-way-thar") return null;
+  let now = set;
+  for (let n = formation === "thar" ? quarters : 4 - quarters; n > 0; n--) { const at = now; now = each((key) => quarter(at[key])); }
+  return now;
+}
 
 const recognised = new WeakMap<SquareSet, FormationId | null>();
 /** The formation they're in, whoever is where in it; null when it isn't one we name. Every call asks, so each set is looked at once. */
@@ -295,6 +304,8 @@ export interface SquareCall {
   readonly face?: "in" | "out" | "left" | "right";
   /** Who to Swing, or to turn by the arm face to face. Nothing is whoever they're facing on the Grand circle, and their partner anywhere else. */
   readonly with?: "partner" | "corner";
+  /** How many quarters a thar's star had gone round before it, while they waited: the way it backs up, counterclockwise, or clockwise in a wrong way one. Nobody says it, but it's where the call starts from, so it's kept with it. */
+  readonly on?: 1 | 2 | 3;
 }
 
 /** What some of the dancers do together. */
@@ -2037,15 +2048,16 @@ function castCouples(set: SquareSet): readonly Draft[] | null {
 
 /** Dance `call` from here. Null when it can't be called: the wrong formation, the wrong people facing, or an ending we can't name. */
 export function dance(set: SquareSet, call: SquareCall): Danced | null {
-  const list = drafts(set, call);
-  if (list === null) return null;
+  const from = call.on === undefined ? set : starred(set, call.on);
+  const list = from && drafts(from, call);
+  if (from === null || list === null) return null;
   let beat = 0;
   const steps = list.map(({ figure, hand = "none", pairs, alone, also, beats, after }): CallStep => {
     const from = beat;
     beat += beats;
     return { figure, hand, pairs, ...(alone === undefined ? {} : { alone }), ...(also === undefined ? {} : { also }), from, to: beat, after };
   });
-  const after = steps.at(-1)?.after ?? set;
+  const after = steps.at(-1)?.after ?? from;
   const formation = formationOf(after);
   if (formation === null || (BOXES.has(formation) && isStuck(after))) return null;
   const sweeps = sweepAfter(set, call);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { callsNow, dance, DANCERS, formationOf, isAllemande, legalNow, OLDER, SQUARED_SET, toAllemande, type SquareCall, type SquareSet } from "../src/square.js";
+import { callsNow, dance, DANCERS, formationOf, isAllemande, legalNow, OLDER, SQUARED_SET, startOf, toAllemande, type SquareCall, type SquareSet } from "../src/square.js";
 import { fasr } from "../src/fasr.js";
 import { turnedBy, partsIn } from "../src/turning.js";
 
@@ -125,6 +125,25 @@ describe("the older calls", () => {
       expect(Math.sign(x * Math.sin((facing * Math.PI) / 180) - y * Math.cos((facing * Math.PI) / 180)), `${thar} ${call}`).toBe(way);
     }
     expect(dance(SQUARED_SET, all("shoot-the-star"))).toBeNull();
+  });
+  it("goes on from a thar wherever its star has got to, if the call says how far that is", () => {
+    for (const thar of ["allemande-thar", "wrong-way-thar"] as const) {
+      const at = after(all(thar));
+      const way = thar === "allemande-thar" ? 1 : -1;
+      const angle = (p: { x: number; y: number }) => Math.atan2(p.y, p.x);
+      for (const on of [1, 2, 3] as const) for (const call of ["shoot-the-star", "slip-the-clutch"] as const) {
+        const [still, turned] = [dance(at, all(call)), dance(at, all(call, { on }))];
+        expect(turned?.formation).toBe(still?.formation);
+        for (const key of DANCERS) {
+          const by = (angle(turned?.after[key] ?? { x: 0, y: 0 }) - angle(still?.after[key] ?? { x: 0, y: 0 })) * way;
+          expect(Math.cos(by - (on * Math.PI) / 2)).toBeCloseTo(1);
+        }
+        expect(startOf(at, all(call, { on }))["1b"]).not.toEqual(at["1b"]);
+      }
+    }
+    // Only a thar has a star to turn, and nobody's offered it.
+    expect(dance(box, all("star-thru", { on: 1 }))).toBeNull();
+    expect(legalNow(after(all("allemande-thar"))).some(({ call }) => call.on !== undefined)).toBe(false);
   });
   it("Dixie Style: whoever's on the right leads, and it ends in a left-hand wave", () => {
     expect(ends(lines, all("dixie-style"))).toBe("lh-parallel-waves");

@@ -125,6 +125,7 @@ fewest calls that get everybody home.
 | Allemande Thar | wherever an Allemande Left goes; the Grand circle facing their partners, without the Allemande | twelve beats or six, to a thar |
 | Wrong Way Thar | the same | to a wrong way thar |
 | Slip the Clutch | either thar | two beats, each a quarter on, to the same |
+| Anything from a thar, with `on` | either thar, its star 1, 2 or 3 quarters further round | the same call from there. Kept with a call, never offered |
 | Shoot the Star, and full around | either thar | four beats or six, to the Grand circle |
 | Allemande Left; Allemande Right | a thar; a wrong way thar | six beats, half round the one they have by the arm |
 
