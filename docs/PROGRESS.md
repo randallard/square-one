@@ -6,6 +6,8 @@ _Last updated: 2026-12-29_
 
 **Standards:** last compliance review 2026-12-26: mostly compliant, 3 gaps (stance review 55 days old, template ADRs 1026–1035 not taken, a stale next step and OSV local command), all three closed by #67 ([note](compliance/2026-12-26.md), [journal 42](journal/2026-12-26-1-compliance-and-stance-review-42.md)). Stance review [2026-12-26](reviews/2026-12-26-stance-review.md), next due 2027-01-25. fast-check 5 fixed on #57 (no default import; every `fc.assert` awaited; journal 43), merged. `pnpm-workspace.yaml` uses `audit.ignore` now (pnpm 13 drops `auditConfig`); the `project-conventions` line that names the key follows the template.
 
+**▶ 2026-12-29 (29): PROMENADES, GRAND SQUARE AND SWING, RELEASED AS `0.18.0`** ([journal 76](journal/2026-12-29-29-released-as-0-18-76.md)). Journals 72 to 75, on Ryan's word. The tag is `v0.18.0`, and the-lot re-pins to it. **Next:** Arm Turn, Ladies In, Men Sashay, then the starts still refused.
+
 **▶ 2026-12-29 (24): CALLS FROM MORE OF THEIR LEGAL STARTS, RELEASED AS `0.17.0`** ([journal 71](journal/2026-12-29-24-released-as-0-17-71.md)). Journals 65 to 70, on Ryan's word: what's legal, hints off a map, Heads and Sides Promenade, and more starts. The tag is `v0.17.0`, and the-lot re-pins to it. **Next:** Star Promenade and the other promenades, then the starts still refused (listed in the journal).
 
 **▶ 2026-12-29 (19): 🧪 WHAT'S LEGAL, released in `0.17.0`** ([journal 66](journal/2026-12-29-19-what-is-legal-66.md)). On branch `legal-now`: `legalNow` offers every call the definitions allow that `dance` can do, and the searches get out of anywhere it leads. 366 tests. **Next:** the starts `dance` refuses, Wheel and Deal and Flutterwheel first.
