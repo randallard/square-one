@@ -129,6 +129,8 @@ fewest calls that get everybody home.
 | Promenade, Wrong Way Promenade, Single File Promenade, `into: "walking"` | squared set, circle; the first from the Grand circle too | four beats, a quarter round and still going. `legalNow` only, as are the next three |
 | The same without it | the same kind of promenade | home |
 | Backtrack | single file, either way round | two beats, to the other |
+| Backtrack (boys or girls) | any promenade that's keeping on walking, boys and girls by turns | two beats, to two circles |
+| Whatever the Grand circle has, and Allemande Left | two circles, with whoever they're passing | as from there |
 | Wheel Around, Reverse Wheel Around, U-Turn Back | couples promenading, either way round; the last from single file too | to the other way round |
 | Shoot the Star, and full around | either thar | four beats or six, to the Grand circle |
 | Allemande Left; Allemande Right | a thar; a wrong way thar | six beats, half round the one they have by the arm |

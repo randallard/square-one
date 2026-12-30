@@ -61,6 +61,7 @@ One for each boy: the girl he's **with**, and who she is to him. His corner is o
 | Grand circle | who he faces |
 | Thars | who he has by the arm |
 | Promenades | who he'd be beside if they stopped |
+| Two circles | who he's passing |
 
 If that's another boy, it's the girl the other way in his quarter of the set. Every girl is with one boy.
 

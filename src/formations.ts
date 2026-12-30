@@ -24,6 +24,9 @@ export const FORMATIONS = {
   "wrong-way-promenade": { name: "Wrong Way Promenade", dancers: 8 },
   "single-file-promenade": { name: "Single File Promenade", dancers: 8 },
   // CALLERLAB has no name for this one of its own: it's where a Backtrack from the one above ends.
+  // Four one way round and four the other, outside them: where a Backtrack by half of them ends. The name says which way it is on the inside.
+  "opposed-circles": { name: "Two circles, counterclockwise inside", dancers: 8 },
+  "reverse-opposed-circles": { name: "Two circles, clockwise inside", dancers: 8 },
   "reverse-single-file-promenade": { name: "Single File Promenade, clockwise", dancers: 8 },
   "inverted-square": { name: "Inverted Square (two couples facing out)", dancers: 8 },
   "out-facing-square": { name: "Out-Facing Square", dancers: 8 },

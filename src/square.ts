@@ -140,6 +140,8 @@ const along = (slot: number, way: 1 | -1): Placement => {
 /** Couples side by side going round the set, the inside one `1` out and the other `3`, or everybody one behind another. */
 const inPairs = (way: 1 | -1): Placement[] => [0, 2, 4, 6].flatMap((arm) => [1, 3].map((far) => walkingAt(arm, far, way)));
 const walkingAt = (arm: number, far: number, way: 1 | -1): Placement => { const [x, y] = ARMS[mod8(arm)] ?? [0, 0]; return { x: far * x, y: far * y, facing: normaliseDeg(45 * mod8(arm) + (way === 1 ? 0 : 180)) }; };
+/** Two circles. It's how a wrong way thar faces too, so they're further out. */
+const opposed = (way: 1 | -1, first: 0 | 1): Placement[] => [0, 2, 4, 6].map((n) => n + first).flatMap((arm) => [walkingAt(arm, 3, way), walkingAt(arm, 5, way === 1 ? -1 : 1)]);
 const inFile = (way: 1 | -1): Placement[] => SPOTS.map((_, slot) => along(slot, way));
 const SHAPES: readonly (readonly [FormationId, readonly Placement[]])[] = [
   ["squared-set", squared(0, 0)],
@@ -172,6 +174,10 @@ const SHAPES: readonly (readonly [FormationId, readonly Placement[]])[] = [
   ["wrong-way-thar", thar(0, 1)],
   ["promenade", inPairs(1)],
   ["wrong-way-promenade", inPairs(-1)],
+  ["opposed-circles", opposed(1, 0)],
+  ["opposed-circles", opposed(1, 1)],
+  ["reverse-opposed-circles", opposed(-1, 0)],
+  ["reverse-opposed-circles", opposed(-1, 1)],
   ["single-file-promenade", inFile(1)],
   ["reverse-single-file-promenade", inFile(-1)],
   ["rh-tidal-wave", tidal([90, 270, 90, 270])],
@@ -244,18 +250,28 @@ const isHalf = (who: Who): boolean => who === "heads" || who === "sides" || who 
 /** Where a call's danced from: here, or for half of the set in a circle, the square they make of it first, everybody straightening up. */
 export const startOf = (set: SquareSet, { call, who, on }: SquareCall): SquareSet => (on !== undefined ? starred(set, on) ?? set : isHalf(who) && call !== "ladies-in-men-sashay" && formationOf(set) === "circle" ? squaredFrom(set) : set);
 
-/** Which way everybody goes round while they wait for the next call: 1 is counterclockwise, and 0 is standing still. */
+/** Which way everybody goes round while they wait for the next call: 1 is counterclockwise, and 0 is standing still. In two circles it's the inside one; {@link wayRound} has each of them. */
 export function goingRound(set: SquareSet): 1 | -1 | 0 {
   const formation = formationOf(set);
-  return formation === "thar" || formation === "promenade" || formation === "single-file-promenade" ? 1 : formation === "wrong-way-thar" || formation === "wrong-way-promenade" || formation === "reverse-single-file-promenade" ? -1 : 0;
+  return formation === "opposed-circles" ? 1 : formation === "reverse-opposed-circles" ? -1 : formation === "thar" || formation === "promenade" || formation === "single-file-promenade" ? 1 : formation === "wrong-way-thar" || formation === "wrong-way-promenade" || formation === "reverse-single-file-promenade" ? -1 : 0;
 }
+/** Which way `key` does. */
+export function wayRound(set: SquareSet, key: SquareDancer): 1 | -1 | 0 {
+  const way = goingRound(set);
+  return isOpposed(formationOf(set)) && isOutside(set[key]) ? (way === 1 ? -1 : 1) : way;
+}
+/** Which arm somebody's on, wherever they are along it. */
+const armOf = ({ x, y }: Placement): number => ARMS.findIndex(([ax, ay]) => ax === Math.sign(x) && ay === Math.sign(y));
+const isOpposed = (formation: FormationId | null): boolean => formation === "opposed-circles" || formation === "reverse-opposed-circles";
+/** Of two circles, in the outer one. */
+const isOutside = ({ x, y }: Placement): boolean => Math.max(Math.abs(x), Math.abs(y)) === 5;
 /** A thar whose star's backed up so many quarters, everybody with it, or a promenade that's gone that much further; null if they're standing still. */
-function starred(set: SquareSet, quarters: 1 | 2 | 3): SquareSet | null {
+function starred(set: SquareSet, quarters: Gone): SquareSet | null {
   const way = goingRound(set);
   if (way === 0) return null;
-  let now = set;
-  for (let n = way === 1 ? quarters : 4 - quarters; n > 0; n--) { const at = now; now = each((key) => quarter(at[key])); }
-  return now;
+  if (isOpposed(formationOf(set))) return each((key) => { const mine = wayRound(set, key) === 1 ? 1 : -1; return walkingAt(armOf(set[key]) + 2 * quarters * mine, isOutside(set[key]) ? 5 : 3, mine); });
+  if (!Number.isInteger(quarters)) return null;
+  return each((key) => { let at = set[key]; for (let n = way === 1 ? quarters : 4 - quarters; n > 0; n--) at = quarter(at); return at; });
 }
 
 const recognised = new WeakMap<SquareSet, FormationId | null>();
@@ -306,6 +322,8 @@ export type SquareCallId =
   | "allemande-thar" | "wrong-way-thar" | "slip-the-clutch" | "shoot-the-star" | "shoot-the-star-full-around"
   // Only from a promenade that's still going.
   | "backtrack";
+/** Quarters of the way round. */
+export type Gone = 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5;
 export interface SquareCall {
   readonly call: SquareCallId;
   readonly who: Who;
@@ -319,8 +337,8 @@ export interface SquareCall {
   readonly face?: "in" | "out" | "left" | "right";
   /** Who to Swing, or to turn by the arm face to face. Nothing is whoever they're facing on the Grand circle, and their partner anywhere else. */
   readonly with?: "partner" | "corner";
-  /** How many quarters a thar's star had gone round before it, while they waited, or they'd gone on round in a promenade: a star the way it backs up, counterclockwise, or clockwise in a wrong way one. Nobody says it, but it's where the call starts from, so it's kept with it. */
-  readonly on?: 1 | 2 | 3;
+  /** How many quarters a thar's star had gone round before it, while they waited, or they'd gone on round in a promenade: a star the way it backs up, counterclockwise, or clockwise in a wrong way one. Nobody says it, but it's where the call starts from, so it's kept with it. Only two circles going opposite ways have halves: that's as often as everybody's passing somebody. */
+  readonly on?: Gone;
 }
 
 /** What some of the dancers do together. */
@@ -401,8 +419,8 @@ export interface CallPart {
     | "walk-around"
     /** Out of a thar's arms and forward a quarter of the way round: the four in the star one way, with their hands still in it, and the four outside the other. */
     | "slip"
-    /** Each by themselves, a small half circle away from the middle of the set, to go the other way. */
-    | "backtrack";
+    /** Each by themselves, a small half circle away from the middle of the set, to go the other way; and what the rest do if it's half of them, on round inside. */
+    | "backtrack" | "walk-on";
   /** The hand both of them give, for a pull by, an arm turn or anything in a wave. */
   readonly hand: Hand;
   /** Who does it with whom. Somebody who isn't in a pair, or {@link alone}, stands still. */
@@ -997,8 +1015,10 @@ function drafts(set: SquareSet, { call, who, count = call === "eight-chain-thru"
   const formation = formationOf(set);
   const keys = called(set, who);
   if (keys === null || formation === null) return null;
+  if (into === "walking" && isOpposed(formation)) { const facing = meeting(set); return facing && drafts(facing, { call, who, into }); }
   if (into === "walking") return who === "all" && WALKS.has(call) ? keepWalking(set, formation, call) : null;
-  if (WALKING.has(formation)) return who === "all" ? fromWalking(set, call) : null;
+  if (isOpposed(formation)) return who === "all" ? fromOpposed(set, { call, who, count, ...(way === undefined ? {} : { way }), ...(whom === undefined ? {} : { with: whom }) }) : null;
+  if (WALKING.has(formation)) return who === "all" ? fromWalking(set, call) : call === "backtrack" && (who === "boys" || who === "girls") ? backtrackBy(set, keys) : null;
   if (call === "backtrack") return null;
   if (formation === "thar" || formation === "wrong-way-thar") return who === "all" ? fromThar(set, formation, call) : null;
   if (isTharred(call)) return who === "all" && (call === "allemande-thar" || call === "wrong-way-thar") ? toThar(set, formation, call) : null;
@@ -1653,8 +1673,7 @@ export function squaredUp(set: SquareSet): SquareSet | null {
   if (walking === undefined) return null;
   if (walking.file) return squaredFrom(set);
   return each((key) => {
-    const { x, y } = set[key];
-    const arm = ARMS.findIndex(([ax, ay]) => ax === Math.sign(x) && ay === Math.sign(y));
+    const arm = armOf(set[key]);
     const slot = arm + (isCenter(set[key]) === (walking.way === 1) ? 0 : 1);
     return at(spot(slot), 90 * (arm / 2 + 1));
   });
@@ -1706,6 +1725,30 @@ function fromWalking(set: SquareSet, call: SquareCallId): readonly Draft[] | nul
   return !file && (call === "wheel-around" || call === "reverse-wheel-around") ? [{ figure: "wheel-around", hand: call === "wheel-around" ? "left" : "right", pairs, beats: 4, after: halfRound(set, pairs) }] : null;
 }
 
+/** Half of them turn back, and go round outside the other way; and the rest go on, one behind another, inside. In two beats each of them's an eighth of the way on. */
+function backtrackBy(set: SquareSet, keys: readonly SquareDancer[]): readonly Draft[] | null {
+  const walking = WALKING.get(formationOf(set) ?? "squared-set");
+  const square = squaredUp(set);
+  if (walking === undefined || square === null || !takeTurns(square)) return null;
+  const { way } = walking;
+  const after = each((key) => { const arm = 2 * Math.floor((slotOf(square[key]) ?? 0) / 2); const mine = keys.includes(key) ? -way as 1 | -1 : way; return walkingAt(arm + mine, mine === way ? 3 : 5, mine); });
+  return [{ figure: "backtrack", pairs: [], alone: keys, also: [{ figure: "walk-on", hand: "none", pairs: [], alone: othersThan(keys) }], beats: 2, after }];
+}
+/** Two circles as a Grand circle, each boy facing the girl he's passing: `left` if it's to be by the left, so he's gone by and turned back to her. */
+export function meeting(set: SquareSet, left = false): SquareSet | null {
+  if (!isOpposed(formationOf(set))) return null;
+  const way = wayRound(set, "1b") === 1 ? 1 : -1;
+  // A boy's always on one of the even spots there: the nearest he can be, and if he isn't near one, the next the way he's going. She's the next one that way from him.
+  const odd = armOf(set["1b"]) % 2 === 0 ? 0 : way;
+  const on = (boys: number, girls: number, facing: 1 | -1) => circled(each((key) => mod8(armOf(set[key]) + odd + (isBoy(key) ? boys : girls))), facing);
+  return way === 1 && left ? on(2, 1, -1) : on(0, way, way);
+}
+/** Anything there is to do with whoever they're meeting on the Grand circle, done from two circles. */
+function fromOpposed(set: SquareSet, call: SquareCall): readonly Draft[] | null {
+  const facing = meeting(set, call.call === "allemande-left");
+  return facing && drafts(facing, call);
+}
+
 type Tharred = "allemande-thar" | "wrong-way-thar" | "slip-the-clutch" | "shoot-the-star" | "shoot-the-star-full-around";
 const isTharred = (call: SquareCallId): call is Tharred => call === "allemande-thar" || call === "wrong-way-thar" || call === "slip-the-clutch" || call === "shoot-the-star" || call === "shoot-the-star-full-around";
 /** To a thar with the boys in the star, and out of one. */
@@ -1727,7 +1770,7 @@ function toThar(set: SquareSet, formation: FormationId, call: "allemande-thar" |
   ];
 }
 function fromThar(set: SquareSet, formation: "thar" | "wrong-way-thar", call: SquareCallId): readonly Draft[] | null {
-  const arm = each((key) => ARMS.findIndex(([x, y]) => x === Math.sign(set[key].x) && y === Math.sign(set[key].y)));
+  const arm = each((key) => armOf(set[key]));
   // Which way those in the star are facing round it, and the hand each has with the one outside.
   const [way, hand] = formation === "thar" ? [-1, "left"] as const : [1, "right"] as const;
   /* v8 ignore next -- it's always the boys who go in */
@@ -2192,7 +2235,7 @@ const WALKS: ReadonlySet<SquareCallId> = new Set<SquareCallId>(["promenade", "wr
  */
 export function isStandard(call: SquareCallId, formation: FormationId): boolean {
   // No chart has a promenade going on from one, and nothing there is hinted at: the way on is only ever the way home.
-  if (OLDER.has(call) || call === "backtrack" || WALKING.has(formation)) return false;
+  if (OLDER.has(call) || call === "backtrack" || WALKING.has(formation) || isOpposed(formation)) return false;
   if (call === "right-and-left-grand" && formation === "squared-set") return true;
   // No chart has these two. These are where the 2026 definition starts an Allemande Right, but for a ring; a Single Circle to a Wave is for any who are facing, so it goes wherever a Step to a Wave does.
   // The 2026 definitions have these from the ring; and Alamo Style from wherever an Allemande Left goes. Of what the older charts put under Alamo Style, the ring's own line is a Balance.
@@ -2648,8 +2691,8 @@ export function wayHome(set: SquareSet, most = 12, may: May = ANY): readonly Dan
  */
 export function isAllemande(set: SquareSet): boolean {
   const formation = formationOf(set);
-  // From a thar it's how a Slip the Clutch goes on, though no chart here says so.
-  if (formation === null || !(formation === "thar" || isStandard("allemande-left", formation))) return false;
+  // From a thar it's how a Slip the Clutch goes on, and from two circles it's with whoever they're passing, though no chart here says so.
+  if (formation === null || !(formation === "thar" || isOpposed(formation) || isStandard("allemande-left", formation))) return false;
   const allemande = dance(set, { call: "allemande-left", who: "all" });
   const grand = allemande && dance(allemande.after, { call: "right-and-left-grand", who: "all" });
   /** Every pair is a boy and the girl so many couples on from him. */
@@ -2665,7 +2708,7 @@ export function isAllemande(set: SquareSet): boolean {
  */
 export function isGrand(set: SquareSet): boolean {
   const formation = formationOf(set);
-  if (formation === null || !isStandard("right-and-left-grand", formation)) return false;
+  if (formation === null || !(isOpposed(formation) || isStandard("right-and-left-grand", formation))) return false;
   const grand = dance(set, { call: "right-and-left-grand", who: "all" });
   if (grand?.steps[0]?.pairs.every(([a, b]) => coupleOf(a) === coupleOf(b)) !== true) return false;
   const home = dance(grand.after, { call: "promenade", who: "all" });

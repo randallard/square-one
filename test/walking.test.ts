@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { fasr } from "../src/fasr.js";
-import { besideOf, callsNow, dance, DANCERS, formationOf, goingRound, isHome, legalNow, squaredUp, SQUARED_SET, startOf, toAllemande, wayHome, type Danced, type SquareCall, type SquareSet } from "../src/square.js";
+import { besideOf, callsNow, dance, DANCERS, formationOf, goingRound, isAllemande, isGrand, isHome, legalNow, squaredUp, SQUARED_SET, startOf, toAllemande, wayHome, wayRound, type Danced, type SquareCall, type SquareSet } from "../src/square.js";
 import { partsIn, turnedBy } from "../src/turning.js";
 
 const all = (call: SquareCall["call"], more: Partial<SquareCall> = {}): SquareCall => ({ call, who: "all", ...more });
 const WALK = { into: "walking" } as const;
 const danced = (set: SquareSet, call: SquareCall): Danced => { const d = dance(set, call); if (d === null) throw new Error(`can't dance ${call.call}`); return d; };
 const after = (...calls: readonly SquareCall[]): SquareSet => calls.reduce<SquareSet>((set, call) => danced(set, call).after, SQUARED_SET);
+const isBoyKey = (key: string): boolean => key.endsWith("b");
 const KINDS = [["promenade", "promenade", 1], ["wrong-way-promenade", "wrong-way-promenade", -1], ["single-file-promenade", "single-file-promenade", 1]] as const;
 
 describe("a promenade that keeps walking", () => {
@@ -60,6 +61,41 @@ describe("a promenade that keeps walking", () => {
     expect(isHome(danced(back.after, all("single-file-promenade")).after)).toBe(true);
     // Couples side by side aren't one behind another, and standing still there's nothing to turn back from.
     for (const set of [SQUARED_SET, after(all("promenade", WALK)), after(all("allemande-left"))]) expect(dance(set, all("backtrack"))).toBeNull();
+  });
+  it("lets half of them backtrack: they go round outside the other way, and everybody passes somebody new each eighth", () => {
+    for (const [call, way] of [["promenade", 1], ["wrong-way-promenade", -1], ["single-file-promenade", 1]] as const) for (const who of ["boys", "girls"] as const) {
+      const going = after(all(call, WALK));
+      const back = danced(going, { call: "backtrack", who });
+      expect(back.formation).toBe(way === 1 ? "opposed-circles" : "reverse-opposed-circles");
+      expect(fasr(back.after)?.arrangement).toBe(`${who}-outside`);
+      for (const k of DANCERS) { const turns = isBoyKey(k) === (who === "boys"); expect(wayRound(back.after, k)).toBe(turns ? -way : way); expect(Math.abs(turnedBy(partsIn(going, back, k)))).toBe(turns ? 225 : 45); }
+      const met = ([undefined, 0.5, 1, 1.5, 2, 2.5, 3, 3.5] as const).map((on) => fasr(on === undefined ? back.after : startOf(back.after, all("swing", { on })))?.relationship.map((r) => r.is));
+      for (const each of met) expect(new Set(each).size).toBe(1);
+      const by = met.map((each) => each?.[0]);
+      // An eighth on already, each side of their partners.
+      expect(new Set([by[0], by[2]])).toEqual(new Set(["corner", "right-hand"]));
+      expect(new Set([by[1], by[3]])).toEqual(new Set(["partner", "opposite"]));
+      expect(by.slice(4)).toEqual(by.slice(0, 4));
+    }
+  });
+  it("goes on from two circles with whoever they're passing: an Allemande Left if that's their corner, and a Grand if it's their partner", () => {
+    const back = after(all("promenade", WALK), { call: "backtrack", who: "girls" });
+    const places = ([undefined, 0.5, 1, 1.5] as const).map((on) => ({ on, at: on === undefined ? back : startOf(back, all("swing", { on })) }));
+    const met = (at: SquareSet) => fasr(at)?.relationship[0]?.is;
+    for (const { at } of places) expect([isGrand(at), isAllemande(at)]).toEqual([met(at) === "partner", met(at) === "corner"]);
+    const [partner, corner] = (["partner", "corner"] as const).map((who) => places.find(({ at }) => met(at) === who)?.at ?? back);
+    expect(isHome(danced(danced(partner ?? back, all("right-and-left-grand")).after, all("promenade")).after)).toBe(true);
+    const left = danced(corner ?? back, all("allemande-left"));
+    expect(left.steps[0]?.pairs.every(([a, b]) => { const [boy, girl] = isBoyKey(a) ? [a, b] : [b, a]; return Number(girl[0]) % 4 === (Number(boy[0]) + 3) % 4; })).toBe(true);
+    expect(isHome(danced(danced(left.after, all("right-and-left-grand")).after, all("promenade")).after)).toBe(true);
+    // There's always a way home, from every eighth of the way round.
+    for (const who of ["boys", "girls"] as const) for (const call of ["promenade", "wrong-way-promenade"] as const) {
+      const from = after(all(call, WALK), { call: "backtrack", who });
+      for (const on of [0.5, 1, 1.5, 2, 2.5, 3, 3.5] as const) { const at = startOf(from, all("swing", { on })); expect(isHome(wayHome(at)?.at(-1)?.after ?? at)).toBe(true); }
+    }
+    // Halves are only for two circles.
+    expect(dance(after(all("promenade", WALK)), all("promenade", { on: 0.5 }))).toBeNull();
+    expect(dance(back, all("backtrack"))).toBeNull();
   });
   it("is read as the square they'd make if they stopped, and isn't on any chart", () => {
     for (const [call, formation] of KINDS) {

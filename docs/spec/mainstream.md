@@ -38,7 +38,7 @@ There are no 2026 standard-application charts here yet.
 - **From tidal formations:** a Cast Off 3/4, a Fold, and what only the center four would do.
 - **Of an Arm Turn:** from facing dancers with nobody named, or a partner by the left, where how far comes from the next call; from stars; and three quarters by the centers, or in a ring, a column or a tidal wave.
 - **Of a Swing:** from waves, a Trade By and lines. **Of a Grand Square:** so many steps of it.
-- **Of the promenades:** Backtrack by four of them, or by couples; only the heads wheeling around; wrong way from right-hand two-faced lines and the Grand circle; single file the wrong way or from columns; a Star Promenade by the heads or the sides with their corners.
+- **Of the promenades:** Backtrack by the heads or the sides, by couples, or out of a Star Promenade; only the heads wheeling around; wrong way from right-hand two-faced lines and the Grand circle; single file the wrong way or from columns; a Star Promenade by the heads or the sides with their corners.
 - **Of stars:** all eight at once, from the Grand circle, and a quarter, which the 2026 definitions give no beats for.
 - **Of the Alamo ring:** a Hinge.
 - **Of circles:** a Circle Four from facing lines, which would need its own way of being said here; two of them circling; a quarter, which the 2026 definitions give no beats for; a Star by all eight.

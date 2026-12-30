@@ -186,8 +186,13 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "swing":
       // Round and round by the right, and how many times isn't said.
       return { turns: turn(going(from, to, -1) - FULL, "partner"), hands: hand === null ? [] : [use(hand, "partner", "end")], flow: FORWARD, open: ["turns"] };
-    case "backtrack":
-      return { turns: turn(seen(from, { x: 0, y: 0 }).left > 0 ? -HALF : HALF, "self"), hands: [], flow: FORWARD };
+    case "walk-on":
+      return { turns: turn(45 * goingRound(before), "set"), hands: [], flow: FORWARD };
+    case "backtrack": {
+      const way = seen(from, { x: 0, y: 0 }).left > 0 ? -1 : 1;
+      // If it's half of them, an eighth of the way back too.
+      return { turns: [...turn(way * HALF, "self"), ...(step.also === undefined ? [] : turn(45 * way, "set"))], hands: [], flow: FORWARD };
+    }
     case "file": {
       const way = part.hand === "left" ? -1 : 1;
       if (danced.call.into === "walking" || goingRound(before) !== 0) return { turns: goingOn(from, to, 90 * way * ((step.to - step.from) / 4), before, step.after, way, "self"), hands: [], flow: FORWARD };
