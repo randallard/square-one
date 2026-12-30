@@ -276,7 +276,7 @@ export interface SquareCall {
   readonly into?: "middle";
   /** Which way everybody turns a quarter at the end of a Tag the Line: in and out are of the set. Nothing if it isn't said. */
   readonly face?: "in" | "out" | "left" | "right";
-  /** Who to Swing. Nothing is whoever they're facing on the Grand circle, and their partner anywhere else. */
+  /** Who to Swing, or to turn by the arm face to face. Nothing is whoever they're facing on the Grand circle, and their partner anywhere else. */
   readonly with?: "partner" | "corner";
 }
 
@@ -949,8 +949,8 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face, with: w
     const by = way === "right" ? 2 : -2;
     return [{ figure: "sashay", pairs: [], alone: othersThan(keys), also: [{ figure: "step-in-and-out", hand: "none", pairs: [], alone: keys }], beats: 4, after: each((key) => inward(slots[key] + (keys.includes(key) ? 0 : by))) }];
   }
-  if (call === "circle-left" || call === "circle-right") {
-    if (who !== "all" || !(["squared-set", "circle", "facing-lines"] as readonly FormationId[]).includes(formation)) return null;
+  // All eight in one circle; any other's a Circle Four, below.
+  if ((call === "circle-left" || call === "circle-right") && who === "all" && (["squared-set", "circle", "facing-lines"] as readonly FormationId[]).includes(formation)) {
     // Lines bend round to a circle as they go: whoever's in the middle of one steps back to where a square has them.
     const slots = each((key) => { const { x, y } = set[key]; const middle = Math.abs(x) === 1 && Math.abs(y) === 1; return slotOf(at(!middle ? { x, y } : alongX(set) ? { x, y: 3 * y } : { x: 3 * x, y }, 0)) ?? 0; });
     // To the left is clockwise.
@@ -959,7 +959,7 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face, with: w
   if (formation === "circle" && call === "forward-and-back" && who === "all") return [{ figure: "up-and-back", pairs: [], alone: DANCERS, beats: 8, after: set }];
   if (formation === "circle") {
     if (isHalf(who)) return drafts(squaredFrom(set), { call, who, count, ...(way === undefined ? {} : { way }), ...(into === undefined ? {} : { into }) });
-    if (call !== "allemande-left" && call !== "alamo-style" && call !== "single-file-promenade" && call !== "swing") return null;
+    if (call !== "allemande-left" && call !== "alamo-style" && call !== "single-file-promenade" && call !== "swing" && call !== "arm-turn") return null;
   }
   if (call === "forward-and-back") {
     // Eight beats, as the older timing has it for lines that aren't close together already: three steps each way, and a touch.
@@ -976,7 +976,7 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face, with: w
   }
   const ring = ringOf(set);
   if (ring !== null) {
-    if (who !== "all") return null;
+    if (who !== "all" || (call === "arm-turn" && whom !== undefined)) return null;
     if (call === "swing-thru" || call === "left-swing-thru") {
       const [first, second] = call === "swing-thru" ? ["right", "left"] as const : ["left", "right"] as const;
       const half = ringHalf(ring, first);
@@ -1057,6 +1057,19 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face, with: w
   if ((who === "heads" || who === "sides") !== (inSquare && who !== "all")) return null;
   if (who === "couples" && call !== "circulate") return null;
 
+  if (call === "arm-turn" && whom !== undefined) {
+    // Face to face how far they turn comes from who they turn to next, and here that's settled: from his partner a boy goes on to his corner, and from his corner to his partner.
+    if (who !== "all" || count !== 4) return null;
+    // A partner by the left goes on to a star or a chain, so it isn't settled.
+    if (whom === "corner" && way === "left") return formation === "lh-parallel-waves" ? null : drafts(set, { call: "allemande-left", who });
+    if (way !== "right") return null;
+    if (whom === "partner" && formation === "rlg-circle") return drafts(set, { call: "allemande-right", who });
+    const slots = formation === "rlg-circle" ? onCircle(set, -1) : formation === "squared-set" || formation === "circle" ? each((key) => slotOf(set[key]) ?? 0) : null;
+    if (slots === null || DANCERS.some((key) => slots[key] % 2 !== (isBoy(key) ? 0 : 1))) return null;
+    const next = whom === "partner" ? 1 : -1;
+    const pairs = pairsBy(DANCERS, (key) => bySlot(slots, slots[key] + (isBoy(key) ? next : -next)));
+    return pairs && [{ figure: "arm-turn", hand: "right", pairs, beats: 8, after: circled(slots, whom === "partner" ? -1 : 1) }];
+  }
   if (call === "allemande-left") {
     // Definition 6, cases 1 and 2: from an Eight Chain Thru they're facing already; from the others they turn to face first.
     if (who !== "all" || !(["squared-set", "eight-chain-thru", "lines-facing-out", "trade-by", "lh-parallel-waves", "rlg-circle", "circle"] as readonly FormationId[]).includes(formation)) return null;
@@ -1097,7 +1110,22 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face, with: w
     const grand = formation === "rh-parallel-waves" ? null : drafts(set, { call: "right-and-left-grand", who });
     return grand && grand.map((step): Draft => ({ ...step, hand: "none" }));
   }
-  if (call === "swing") {
+  if ((call === "swing" || call === "courtesy-turn") && who === "all" && formation === "eight-chain-thru") {
+    // Whoever he's facing, who's his corner as an Allemande Left has it; and out as a couple facing the middle of the set, which is lines.
+    const pairs = whom === "partner" ? null : facingPairs(set, DANCERS);
+    if (pairs === null || pairs.some(([a, b]) => isBoy(a) === isBoy(b))) return null;
+    const inX = alongX(set);
+    const after = each((key) => {
+      const p = set[key];
+      const [side, lane] = inX ? [Math.sign(p.x), Math.sign(p.y)] : [Math.sign(p.y), Math.sign(p.x)];
+      const facing = inX ? (side > 0 ? 180 : 0) : side > 0 ? 270 : 90;
+      const left = ahead(at(p, facing + 90)) ?? { x: 0, y: 0 };
+      const long = 2 * lane + (isBoy(key) ? 1 : -1) * (inX ? left.y : left.x);
+      return at(inX ? { x: side, y: long } : { x: long, y: side }, facing);
+    });
+    return call === "swing" ? [{ figure: "swing", hand: "right", pairs, beats: 8, after }] : [{ figure: "courtesy-turn", hand: "left", pairs: pairs.map(([a, b]) => (isBoy(a) ? [a, b] : [b, a])), beats: 4, after }];
+  }
+  if (call === "swing" || (call === "courtesy-turn" && formation === "rlg-circle")) {
     // Whoever they're facing on the circle, or their partner, or their corner; and out as a couple facing in, her on his right, where he was.
     if (who !== "all" || (formation !== "rlg-circle" && formation !== "squared-set" && formation !== "circle")) return null;
     // His partner's the next one counterclockwise and his corner the next one clockwise, and on the Grand circle he's only facing one of them.
@@ -1108,7 +1136,8 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face, with: w
     const pairs = DANCERS.some((key) => slots[key] % 2 !== (isBoy(key) ? 0 : 1)) ? null : pairsBy(DANCERS, (key) => bySlot(slots, slots[key] + (isBoy(key) === (facing === "partner") ? 1 : -1)));
     if (pairs === null) return null;
     const to = new Map(pairs.flatMap(([a, b]) => { const [boy, girl] = isBoy(a) ? [a, b] : [b, a]; return [[boy, slots[boy]], [girl, mod8(slots[boy] + 1)]] as const; }));
-    return [{ figure: "swing", hand: "right", pairs, beats: 8, after: each((key) => { const slot = to.get(key) ?? 0; return at(spot(slot), 90 * (Math.floor(slot / 2) + 1)); }) }];
+    const after = each((key) => { const slot = to.get(key) ?? 0; return at(spot(slot), 90 * (Math.floor(slot / 2) + 1)); });
+    return call === "swing" ? [{ figure: "swing", hand: "right", pairs, beats: 8, after }] : [{ figure: "courtesy-turn", hand: "left", pairs: pairs.map(([a, b]) => (isBoy(a) ? [a, b] : [b, a])), beats: 4, after }];
   }
   if (call === "right-and-left-grand") {
     // From home they face their partner first. From the rest of the chart it's who they face in an Eight Chain Thru, the one beside them
@@ -1481,7 +1510,11 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face, with: w
         { figure: "flutter", hand, pairs: pairs.map(([a, b]) => (leads.includes(a) ? [a, b] : [b, a])), beats: 4, after: halfTurned(near, brought) },
       ]);
     }
-    case "right-hand-star": case "left-hand-star": {
+    case "circle-left": case "circle-right": case "right-hand-star": case "left-hand-star": {
+      // Circling to the left is the way a right-hand star turns.
+      const clockwise = call === "right-hand-star" || call === "circle-left";
+      // A circle's by halves, three quarters, or all the way: the 2026 definitions have no beats for a quarter.
+      if (count === 1 && call.startsWith("circle")) return null;
       // CALLERLAB leaves the way they face at the end to the next call. Here they're the same facing couples, turned as far as the star was.
       const middles = keys.map((key) => [key, middleOfFour(near, key)] as const);
       const across = pairsBy(keys, (key) => { const facing = facingOf(near, key); return facing === null ? null : besideOf(near, facing); });
@@ -1490,10 +1523,12 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face, with: w
       for (const [key, m] of middles) {
         if (m === null) return null;
         let [dx, dy] = [near[key].x - m.x, near[key].y - m.y];
-        for (let n = 0; n < count; n++) [dx, dy] = call === "right-hand-star" ? [dy, -dx] : [-dy, dx];
-        moved[key] = at({ x: m.x + dx, y: m.y + dy }, near[key].facing + (call === "right-hand-star" ? -90 : 90) * count);
+        for (let n = 0; n < count; n++) [dx, dy] = clockwise ? [dy, -dx] : [-dy, dx];
+        moved[key] = at({ x: m.x + dx, y: m.y + dy }, near[key].facing + (clockwise ? -90 : 90) * count);
       }
-      return settle([{ figure: "hand-star", hand: call === "right-hand-star" ? "right" : "left", pairs: across, beats: 2 * count, after: move(near, moved) }]);
+      const after = move(near, moved);
+      if (call === "circle-left" || call === "circle-right") return settle([{ figure: "circle", hand: clockwise ? "left" : "right", pairs: [], alone: keys, beats: 2 * count, after }]);
+      return settle([{ figure: "hand-star", hand: call === "right-hand-star" ? "right" : "left", pairs: across, beats: 2 * count, after }]);
     }
     case "sweep-a-quarter": {
       const sides = couples(near, keys);
@@ -1826,7 +1861,7 @@ const EVERY_WAY = once(() => WHO.flatMap((who) => CALLS_HERE.filter((call) => wh
     : call === "first-couple-go-left" ? [{ call, who, way: "left" }, { call, who, way: "right" }]
     : call === "swing" ? [{ call, who }, { call, who, with: "corner" }]
     : call === "ocean-wave" || call === "touch-a-quarter" || call === "dosado" ? [{ call, who }, { call, who, way: "left" }]
-    : call === "arm-turn" ? who !== "all" && who !== "centers" ? [] : (["right", "left"] as const).flatMap((way) => STAR_COUNTS.map((count) => ({ call, who, way, count })))
+    : call === "arm-turn" ? who !== "all" && who !== "centers" ? [] : (["right", "left"] as const).flatMap((way) => STAR_COUNTS.map((count): SquareCall => ({ call, who, way, count }))).concat(who === "all" ? [{ call, who, way: "right", with: "partner" }, { call, who, way: "left", with: "corner" }, { call, who, way: "right", with: "corner" }] : [])
     : [{ call, who }]))));
 const standardFrom = new Map<FormationId, readonly SquareCall[]>();
 /** Every way of saying each standard call from a formation, whether or not it fits who's where. */
@@ -1917,7 +1952,12 @@ const areAlike = (set: SquareSet): boolean => (couplesIn(set) ?? []).every(([a, 
 const areNormalIn = (pairs: Pairs | null, set: SquareSet): boolean => pairs !== null && pairs.every(([a, b]) => isBoy(a) !== isBoy(b) && onLeftOf(set, a, b) === isBoy(a));
 
 /** Whether who's where is one of the arrangements the charts give a call. The rest of the calls look for themselves. */
-function fits(set: SquareSet, formation: FormationId, { call, who, into, way }: SquareCall): boolean {
+function fits(set: SquareSet, formation: FormationId, { call, who, into, way, with: whom }: SquareCall): boolean {
+  if (call === "arm-turn" && whom !== undefined) return false;
+  // Its chart is for couples facing out.
+  if (call === "courtesy-turn" && (formation === "eight-chain-thru" || formation === "rlg-circle") && who === "all") return false;
+  // A Circle Four is for asking by name.
+  if ((call === "circle-left" || call === "circle-right") && (who !== "all" || formation === "eight-chain-thru")) return false;
   // The charts have these by the right.
   if (way === "left" && (call === "ocean-wave" || call === "touch-a-quarter" || call === "dosado")) return false;
   if (formation === "circle" && isHalf(who)) return fits(squaredFrom(set), "squared-set", { call, who, ...(into === undefined ? {} : { into }) });

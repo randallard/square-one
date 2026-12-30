@@ -893,6 +893,56 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       expect(dance(after(SQUARED_SET, heads("star-thru")), centers("dosado-to-a-wave"))?.formation).toBe("rh-quarter-tag");
       expect(dance(SQUARED_SET, all("dosado-to-a-wave"))).toBeNull();
     });
+    it("circles in fours by halves, three quarters or all the way", () => {
+      const circle = (who: SquareCall["who"], count: 1 | 2 | 3 | 4, call: "circle-left" | "circle-right" = "circle-left"): SquareCall => ({ call, who, count });
+      const box = after(SQUARED_SET, heads("square-thru"));
+      expect(dance(box, circle("all", 1))).toBeNull();
+      expect(([2, 3, 4] as const).map((n) => { const d = need(dance(box, circle("all", n))); return [d.formation, d.beats]; })).toEqual([["eight-chain-thru", 4], ["facing-lines", 6], ["eight-chain-thru", 8]]);
+      sameAs(after(box, circle("all", 4)), box);
+      // Halfway one way is halfway the other, and three quarters each way is nothing.
+      sameAs(after(box, circle("all", 2)), after(box, circle("all", 2, "circle-right")));
+      sameAs(after(SQUARED_SET, heads("star-thru"), circle("centers", 2), circle("centers", 2, "circle-right")), after(SQUARED_SET, heads("star-thru")));
+      // To the left is the way a right-hand star turns, to the same places.
+      sameAs(after(box, circle("all", 3)), after(box, { call: "right-hand-star", who: "all", count: 3 }));
+      // The heads go in, and three quarters has them face the sides.
+      expect(([2, 3, 4] as const).map((n) => need(dance(SQUARED_SET, circle("heads", n))).formation)).toEqual(["squared-set", "double-pass-thru", "squared-set"]);
+      // Said to everybody from lines or a square, it's all eight.
+      expect([dance(after(box, all("slide-thru")), circle("all", 2))?.formation, dance(SQUARED_SET, circle("all", 2))?.formation]).toEqual(["circle", "circle"]);
+    });
+    it("turns a partner by the right to a corner, and a corner by the left to a partner", () => {
+      const partner: SquareCall = { call: "arm-turn", who: "all", way: "right", with: "partner" };
+      const corner: SquareCall = { call: "arm-turn", who: "all", way: "left", with: "corner" };
+      const turned = need(dance(SQUARED_SET, partner));
+      expect([turned.formation, turned.steps[0]?.hand, turned.steps[0]?.pairs]).toEqual(["rlg-circle", "right", [["1b", "1g"], ["2b", "2g"], ["3b", "3g"], ["4b", "4g"]]]);
+      // Then his corner by the left is an Allemande Left, and back to his partner.
+      sameAs(after(turned.after, corner), after(SQUARED_SET, all("allemande-left")));
+      sameAs(after(turned.after, corner), after(SQUARED_SET, corner));
+      sameAs(after(SQUARED_SET, corner, partner), turned.after);
+      expect(dance(after(SQUARED_SET, partner, corner), all("right-and-left-grand"))?.steps[0]?.pairs).toEqual(turned.steps[0]?.pairs);
+      // His corner by the right goes on to his partner too; and his partner by the left isn't settled.
+      const right: SquareCall = { ...corner, way: "right" };
+      expect(dance(SQUARED_SET, right)?.steps[0]?.hand).toBe("right");
+      sameAs(after(SQUARED_SET, right), after(SQUARED_SET, corner));
+      sameAs(after(turned.after, right), after(turned.after, corner));
+      // Never somebody else: facing his partner there's no corner to turn, and the other way about.
+      expect([dance(after(SQUARED_SET, corner), corner), dance(turned.after, partner), dance(SQUARED_SET, { ...partner, way: "left" })]).toEqual([null, null, null]);
+      expect(callsNow(SQUARED_SET).some((d) => d.call.call === "arm-turn")).toBe(false);
+    });
+    it("swings or courtesy turns who he's facing in an Eight Chain Thru, to normal couples in facing lines", () => {
+      const box = after(SQUARED_SET, heads("square-thru"));
+      for (const [call, beats] of [["swing", 8], ["courtesy-turn", 4]] as const) for (const from of [box, after(box, all("half-sashay"))]) {
+        const d = need(dance(from, all(call)));
+        expect([d.formation, need(fasr(d.after)).arrangement, d.beats]).toEqual(["facing-lines", "normal-couples", beats]);
+        for (const [a, b] of d.steps[0]?.pairs ?? []) expect([facingOf(from, a), besideOf(d.after, a)]).toEqual([b, b]);
+      }
+      expect([dance(box, { call: "swing", who: "all", with: "corner" })?.formation, dance(box, { call: "swing", who: "all", with: "partner" })]).toEqual(["facing-lines", null]);
+      // On the Grand circle a Courtesy Turn ends where a Swing does, in half the time.
+      const grand = after(SQUARED_SET, all("allemande-left"));
+      sameAs(after(grand, all("courtesy-turn")), after(grand, all("swing")));
+      // Two boys face to face, and two girls, haven't anybody to swing.
+      const alike = need([...REACHED.values()].find(({ set }) => formationOf(set) === "eight-chain-thru" && fasr(set)?.arrangement === "outsides-normal")).set;
+      expect([dance(alike, all("swing")), dance(alike, all("courtesy-turn"))]).toEqual([null, null]);
+    });
     it("goes to inverted lines and on from them", () => {
       const box = after(SQUARED_SET, heads("square-thru"));
       const inverted = need(dance(box, all("centers-in")));

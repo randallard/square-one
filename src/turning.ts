@@ -108,6 +108,10 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "courtesy-turn": {
       // As one, to the left: whoever's on the left of the couple backs up, his right hand at her back. In a chain he's turned some of it before she comes, and how much isn't said.
       const by = going(from, to, 1, true);
+      // From face to face each is part way round before they're a couple, and how far they go on from there is only as far as it takes.
+      if (Math.abs(across) < 0.1) return first
+        ? { turns: turn(by, "couple"), hands: [use("left", "partner", "end"), use("right", "partner", "end")], flow: { start: "forward", end: "back" }, open: ["turns"] }
+        : { turns: turn(by, "couple"), hands: [use("left", "partner", "end")], flow: FORWARD, open: ["turns"] };
       // Coming to him in a chain she's facing the other way, so it's him by name.
       return (danced.call.call.includes("chain") ? first : across < 0)
         ? { turns: turn(by, "couple"), hands: [use("left", "partner", "end"), use("right", "partner", "end")], flow: { start: "back", end: "back" }, ...(danced.call.call.includes("chain") ? { open: ["turns"] as const } : {}) }
@@ -234,7 +238,8 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
       return { turns: turn(going(from, to, part.hand === "left" ? 1 : -1), "four"), hands: inside, flow: FORWARD };
     case "circle":
       // Facing in all the way, so half round to the left turns them to the right.
-      return { turns: turn(going(from, to, -1), "four"), hands: [use("left", "beside", "kept"), use("right", "beside", "kept")], flow: { start: "left", end: "left" } };
+      // All the way round is as far as they can go.
+      { const flow = part.hand === "right" ? "right" : "left"; return { turns: turn(going(from, to, flow === "right" ? 1 : -1, true), "four"), hands: [use("left", "beside", "kept"), use("right", "beside", "kept")], flow: { start: flow, end: flow } }; }
     case "open-out":
       return { turns: turn(going(from, to, 1), "self"), hands: [], flow: FORWARD, open: ["turns", "hands", "flow"] };
     case "clover": case "separate":
