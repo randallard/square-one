@@ -14,7 +14,7 @@ Forward and Back is among the 2026 program's general terms, and a call here. Bal
 
 **Ryan chose it on 2026-12-29:** follow the 2026 program first, and leave the older calls that aren't in it for later.
 
-**Left of it (1),** checked by name against its contents: `backtrack`. What's inside each family, such as Dosado to a Wave or a Right Hand Trade, hasn't been checked against ours.
+**Left of it (1),** checked by name against its contents: `backtrack`. What's inside each family hasn't all been checked against ours: Left Dosado, Left Step to a Wave, Left Touch a Quarter and Dosado to a Wave have been, and are danced.
 
 **Later, and not in the 2026 program:** `walk-and-dodge` `spin-chain-thru` `turn-thru` `left-turn-thru` `eight-chain-thru` `dixie-style` `do-paso` `walk-around-the-corner` `see-saw` `allemande-thar` `wrong-way-thar` `slip-the-clutch` `shoot-the-star` `shoot-the-star-full-around`
 
@@ -42,4 +42,4 @@ There are no 2026 standard-application charts here yet.
 - **Of the Alamo ring:** a Hinge.
 - **Of circles:** four of them circling a fraction, and two; a Rollaway, a Swing, a Star or a single file promenade from a circle of eight.
 - **Of the two on no chart:** an Allemande Right from a Trade By, or further round than half; and a Single Circle three quarters to a wave.
-- **Of the calls danced:** Touch a Quarter for the centers (from a Double Pass Thru it ends in a box with the couples beside it, which nothing we have goes on from), Run by the centers of a tag's wave or by those facing out, Courtesy Turn from facing dancers, Wheel Around by the leaders of two-faced lines or from a promenade, Separate around one into the middle of a Trade By, a left-hand Step to a Wave, Dosado to a Wave.
+- **Of the calls danced:** Touch a Quarter for the centers (from a Double Pass Thru it ends in a box with the couples beside it, which nothing we have goes on from), Run by the centers of a tag's wave or by those facing out, Courtesy Turn from facing dancers, Wheel Around by the leaders of two-faced lines or from a promenade, Separate around one into the middle of a Trade By.

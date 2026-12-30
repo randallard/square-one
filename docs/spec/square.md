@@ -11,7 +11,7 @@ distances on the grid. The eight spots of a squared set are also the eight place
 
 ## Formations
 
-`formationOf(set)` recognises twenty-seven: squared set, right-hand 1/4 box, inverted lines with the ends in or out, inverted square, out-facing square, Eight Chain Thru, Trade By, Double Pass Thru,
+`formationOf(set)` recognises twenty-eight: squared set, 1/4 boxes of either hand, inverted lines with the ends in or out, inverted square, out-facing square, Eight Chain Thru, Trade By, Double Pass Thru,
 Completed Double Pass Thru, facing lines, lines facing out, parallel waves, two-faced lines and columns (each right- or left-handed), 1/4 and 3/4 tags (each by either hand), tidal waves and tidal two-faced lines (each by either hand), and the Right and Left Grand circle, whichever way round they are and
 whoever is where. Anything else is `null`, and a call that would end there isn't danced. A tidal one is eight in one line, so the grid goes out to 7 each way. Boxes come next.
 
@@ -40,11 +40,15 @@ fewest calls that get everybody home.
 | Right Hand Star, Left Hand Star | the heads, sides, boys or girls from a squared set or a circle; everybody from an Eight Chain Thru or facing lines; the centers of a Double Pass Thru or a Trade By | `count` quarters, two beats each, all four if it isn't said. Facing couples end as facing couples, turned that far; boys or girls end that far round the square. Offered from half way round |
 | Promenade, for the heads or the sides | squared set, circle | `count` quarters round the outside, four beats each, all four if it isn't said. After a quarter or three quarters they're behind the others: a Double Pass Thru |
 | Promenade, for everybody | squared set; left-hand two-faced lines with normal couples in order | home |
+| Left Step to a Wave, Left Touch a Quarter, Left Dosado | wherever the right-handed one starts from facing dancers; a Left Dosado from left-hand waves too, and not right-hand | `way: "left"` on the same id. In `legalNow` only |
+| Dosado to a Wave | Eight Chain Thru, facing lines, right-hand waves and tidal wave; the centers of a Double Pass Thru or a Trade By | six beats, to a right-hand wave. In `legalNow` only |
+| Recycle, Swing Thru, Left Swing Thru (centers) | 1/4 and 3/4 tags of either hand | the wave in the middle |
+| Trade, Arm Turn | columns | by the hand they have across the column |
 | Scoot Back (everybody), further | left-hand waves, columns, 1/4 tags | by the hand they have. In a column it's each end's four. From a 1/4 tag it's up, half round and back, to a 3/4 tag |
 | Centers In, further | Eight Chain Thru | to inverted lines, ends in |
 | Cast Off 3/4, Run, Trade, U-Turn Back and more | inverted lines | two of each line cast off by the right and two by the left, to the other kind of inverted lines. Centers Run or U-Turn Back is one way out |
 | Touch a Quarter (heads or sides) | squared set, circle | to a right-hand 1/4 box. In `legalNow` only. Not with four boys or four girls, who'd have nobody to run round |
-| Run (boys or girls), Circulate, Trade, Scoot Back, Arm Turn (centers) | right-hand 1/4 box | the four in the box. The boys' or the girls' Run is the way out: to an Eight Chain Thru if they were facing in, and a Double Pass Thru if they were facing out |
+| Run (boys or girls), Circulate, Trade, Scoot Back, Arm Turn (centers) | 1/4 boxes | the four in the box, by the hand they have. The boys' or the girls' Run is the way out: to an Eight Chain Thru if they were facing in, and a Double Pass Thru if they were facing out |
 | Arm Turn | waves and tidal waves by the hand they have, the centers of waves by the other, and the Alamo ring by either | `way` is the hand, and `count` quarters: half, three quarters (everybody in waves only) or all the way |
 | Ladies In, Men Sashay | a circle, boys on their partners' left | `who` is whoever steps in: the girls, or the boys for Men In, Ladies Sashay. The others go one place on, the way the circle was going, which `legalNow` takes from `last` |
 | Grand Square | squared set | `who` is the heads or the sides, whichever turn to face their partner first. 32 beats, and where they began |

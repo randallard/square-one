@@ -58,6 +58,7 @@ export const FORMATIONS = {
   "rh-three-quarter-tag": { name: "Right-Hand 3/4 Tag", dancers: 8, hand: "right" },
   "lh-three-quarter-tag": { name: "Left-Hand 3/4 Tag", dancers: 8, hand: "left" },
   "rh-quarter-line": { name: "Right-Hand 1/4 Line (two-faced line in the center)", dancers: 8, hand: "right" },
+  "lh-quarter-box": { name: "Left-Hand 1/4 Box (center box, couples facing in outside)", dancers: 8, hand: "left" },
   "rh-quarter-box": { name: "Right-Hand 1/4 Box (center box, couples facing in outside)", dancers: 8, hand: "right" },
 
   // Units: the smallest group a call needs, and the formations that hold one
