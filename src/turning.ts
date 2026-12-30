@@ -208,7 +208,7 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "hinge": case "cast":
       return { turns: turn(going(from, to, byHand), "partner"), hands: hand === null ? [] : [use(hand, "partner", "kept")], flow: FORWARD };
     case "orbit":
-      return { turns: turn(going(from, to, -1), "four"), hands: [], flow: FORWARD };
+      return { turns: turn(going(from, to, byHand), "four"), hands: [], flow: FORWARD };
     case "couples-hinge":
       return { turns: turn(going(from, to, byHand), "four"), hands: inside, flow: FORWARD };
     case "cast-couple":

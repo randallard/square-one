@@ -146,9 +146,11 @@ describe("🧪 the square of eight (2026-12-28)", () => {
     expect(callsNow(end(go(...start))).map((d) => `${d.call.who} ${d.call.call}`)).toEqual(expect.arrayContaining(["boys run", "girls run", "all swing-thru", "centers trade"]));
   });
 
-  it("only mixed couples Run, only normal ones Wheel and Deal, and nobody Swings Thru from a left-hand wave", () => {
+  it("whoever's called Runs round whoever isn't, and a Swing Thru starts by the right from a left-hand wave too", () => {
     const waves = end(go(heads("square-thru"), all("swing-thru")));
-    expect(dance(waves, { call: "run", who: "centers" })).toBeNull();
+    // The centers round the ends is the ends facing as they did, in the middle; and nobody runs round somebody who's running too.
+    expect(dance(waves, { call: "run", who: "centers" })?.formation).toBe("rh-two-faced-lines");
+    expect(dance(end(go(heads("square-thru"), all("slide-thru"), all("touch-a-quarter"))), { call: "run", who: "centers" })).toBeNull();
     const sashayed = end(go(heads("square-thru"), all("swing-thru"), girls("run")));
     expect(formationOf(sashayed)).toBe("lh-two-faced-lines");
     expect(callsNow(sashayed).map((d) => d.call.call)).not.toContain("wheel-and-deal");
@@ -157,7 +159,10 @@ describe("🧪 the square of eight (2026-12-28)", () => {
     const at = (key: (typeof DANCERS)[number]) => ({ ...waves[key], facing: (waves[key].facing + 180) % 360 });
     const left = { "1b": at("1b"), "1g": at("1g"), "2b": at("2b"), "2g": at("2g"), "3b": at("3b"), "3g": at("3g"), "4b": at("4b"), "4g": at("4g") };
     expect(formationOf(left)).toBe("lh-parallel-waves");
-    expect(dance(left, all("swing-thru"))).toBeNull();
+    // Those who can by the right are the centers there, and then everybody by the left.
+    const swung = dance(left, all("swing-thru"));
+    expect(swung?.steps.map(({ hand, pairs }) => [hand, pairs.length])).toEqual([["right", 2], ["left", 4]]);
+    expect(swung?.formation).toBe("lh-parallel-waves");
   });
 
   it("only what fits: no grand from lines, no allemande after a Star Thru, nothing for half of a circle", () => {
@@ -272,7 +277,7 @@ describe("🧪 the square of eight (2026-12-28)", () => {
     expect(dance(end(go(heads("square-thru"))), { call: "pass-thru", who: "couples" })).toBeNull();
   });
 
-  it("the Ocean Wave Rule: Right and Left Thru from a right-hand wave is the one from facing couples, and only that", () => {
+  it("the Ocean Wave Rule: what goes from facing couples goes from a right-hand wave as if they'd stepped back", () => {
     const [box, wave] = [[heads("square-thru")], [heads("square-thru"), all("ocean-wave")]];
     const danced = go(...wave, all("right-and-left-thru")).at(-1);
     expect(danced?.after).toEqual(end(go(...box, all("right-and-left-thru"))));
@@ -283,7 +288,13 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       const boysOnEnds = DANCERS.every((k) => isCenter(set, k) === k.endsWith("g"));
       if (now.some((d) => d.call.call === "right-and-left-thru") !== boysOnEnds) expect.fail(keyOf(set));
     }
-    for (const call of ["pass-thru", "square-thru"] as const) expect(dance(end(go(...wave)), all(call))).toBeNull();
+    for (const call of ["pass-thru", "square-thru", "slide-thru", "dosado", "box-the-gnat"] as const) expect(dance(end(go(...wave)), all(call))?.after, call).toEqual(end(go(...box, all(call))));
+    // Not one that steps to a wave itself, and not from the left; a Left Square Thru is the one that does.
+    expect(dance(end(go(...wave)), all("pass-the-ocean"))).toBeNull();
+    const left = end(go(...box, all("left-swing-thru")));
+    expect(formationOf(left)).toBe("lh-parallel-waves");
+    expect(dance(left, all("square-thru"))).toBeNull();
+    expect(dance(left, all("left-square-thru"))?.steps[0]?.hand).toBe("left");
   });
 
   const centers = (call: SquareCall["call"]): SquareCall => ({ call, who: "centers" });

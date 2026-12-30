@@ -113,6 +113,11 @@ fewest calls that get everybody home.
 A step can say what the others do meanwhile, in `also`: a list of parts, each with its figure, hand, pairs and `alone`. They share the step's beats, and nobody is
 in two parts. Whoever the call's name is about is in the step itself: the centers passing in a Trade By, with the outsides' trade in `also`.
 
+## Standard, and legal
+
+What's above is mostly what the charts have, which is what `callsNow` gives, and hints and ways home use. `legalNow` gives everything `dance` does from here, by CALLERLAB's 2026 definitions, whoever's in the couples unless a call says. The starts it adds are in
+journals [65](../journal/2026-12-29-18-where-a-call-can-start-65.md), [67](../journal/2026-12-29-20-by-side-and-not-by-sex-67.md) and [70](../journal/2026-12-29-23-more-of-what-is-legal-70.md).
+
 ## A call that goes on from the last
 
 Sweep a Quarter circles the way the call before it was turning, and is improper after one that wasn't. Nothing in a set says which, so `dance` puts who can sweep, and

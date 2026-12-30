@@ -1034,6 +1034,8 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
   if (call === "courtesy-turn" || call === "wheel-around" || call === "reverse-wheel-around") {
     // To face in; or, between two couples, to face the ones behind.
     const pairs = couples(set, keys);
+    // A man and a woman, whichever side she's on.
+    if (call === "courtesy-turn" && pairs?.some(([a, b]) => isBoy(a) === isBoy(b)) === true) return null;
     if (pairs === null || !(facingOut(set, keys) || (call !== "courtesy-turn" && formation === "double-pass-thru" && who === "centers"))) return null;
     return [{ figure: call === "courtesy-turn" ? call : "wheel-around", hand: call === "reverse-wheel-around" ? "right" : "left", pairs: leftFirst(set, pairs), beats: 4, after: halfRound(set, pairs) }];
   }
@@ -1199,7 +1201,8 @@ function drafts(set: SquareSet, { call, who, count = 4, way, into, face }: Squar
     return [{ figure: "circulate", pairs: pairs.map(([a, b]) => (onLeftOf(set, a, b) ? [a, b] : [b, a])), ...(who === "couples" ? {} : { alone: keys }), beats: 4, after }];
   }
 
-  // Everything else starts with somebody face to face. In a square, that's across the set, and only for the four who were called.
+  // Everything else starts with somebody face to face. In a square, that's across the set, and only for the four who were called; and nobody's face to face with somebody on the far side of a wave.
+  if (TAGS.has(formation)) return null;
   if (inSquare && who === "all") return null;
   const near = inSquare ? comeIn(set, keys) : who !== "all" ? set : steppedBack(set, formation, call);
   const acrossY = who === "heads";
@@ -1365,7 +1368,7 @@ function fromLines(set: SquareSet, formation: FormationId, call: LineCall, who: 
         { figure: "wave-turn", hand, pairs: first, beats: 3, after: half },
         {
           // The centers three quarters by the other hand are where a quarter by the first would have them; and the ends go a quarter that way.
-          figure: "cast", hand: right ? "left" : "right", pairs, also: [{ figure: "orbit", hand: "none", pairs: [], alone: othersThan(middle) }], beats: 5,
+          figure: "cast", hand: right ? "left" : "right", pairs, also: [{ figure: "orbit", hand, pairs: [], alone: othersThan(middle) }], beats: 5,
           after: each((key) => fromFour(fourTurned(inFour(half, key), right ? -1 : 1))),
         },
       ];
