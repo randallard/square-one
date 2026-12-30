@@ -162,6 +162,36 @@ describe("the Plus calls", () => {
     }
     expect(dance(out, all("peel-the-top"))).toBeNull();
   });
+  it("Explode and (Anything): half of Explode the Wave, and they do whatever's next from there", () => {
+    const d = danced(waves, all("explode-and"));
+    expect([d.formation, d.beats]).toEqual(["facing-lines", 2]);
+    same(d.after, danced(waves, all("explode-the-wave")).steps[0]?.after ?? waves);
+    expect(danced(tidal, all("explode-and")).formation).toBe("eight-chain-thru");
+  });
+  it("Load the Boat: everybody straight across, the ends round the outside to face in as couples, and the centers out between them", () => {
+    const lines = after(FOUR, all("slide-thru"));
+    const d = danced(lines, all("load-the-boat"));
+    expect([d.formation, d.beats, fasr(d.after)?.arrangement]).toEqual(["eight-chain-thru", 12, "normal-couples"]);
+    // They pass right shoulders all the way, so whoever goes round to the left is inside; and everybody goes three quarters round.
+    for (const key of DANCERS) { expect([d.after[key].x, d.after[key].y]).toEqual([-lines[key].x, lines[key].y]); expect(Math.abs(turnedBy(partsIn(lines, d, key)))).toBe(270); }
+    // The centers' own bit, a call at a time: Pass Thru, a quarter out, Partner Trade, Pass Thru.
+    const [boy] = DANCERS.filter((key) => key.endsWith("b") && isCenter(lines, key));
+    expect(boy !== undefined && isCenter(d.after, boy)).toBe(true);
+    // The same with the lines along the other way.
+    const other = after({ ...FOUR, who: "sides" }, all("slide-thru"));
+    expect(danced(other, all("load-the-boat")).formation).toBe("eight-chain-thru");
+    expect(dance(d.after, all("load-the-boat"))).toBeNull();
+  });
+  it("Crossfire: to columns, with whoever was on the ends beside the centers", () => {
+    for (const way of ["left", "right"] as const) {
+      const lines = after(FOUR, all(way === "left" ? "veer-left" : "veer-right"));
+      const d = danced(lines, all("crossfire"));
+      expect([d.formation, d.beats]).toEqual([way === "left" ? "rh-columns" : "lh-columns", 6]);
+      // The centers' Trade turns them half round, and the ends' Cross Fold turns them, too.
+      for (const key of DANCERS) expect(Math.abs(turnedBy(partsIn(lines, d, key)))).toBe(180);
+    }
+    expect(dance(waves, all("crossfire"))).toBeNull();
+  });
   it("& Roll: a quarter more on the spot for whoever was turning, the way they were going", () => {
     const rolled = (from: SquareSet, call: SquareCall) => { const d = danced(from, call); return { d, roll: legalNow(d.after, d).find((n) => n.call.call === "and-roll") }; };
     const box = after(FOUR);
