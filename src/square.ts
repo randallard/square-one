@@ -266,7 +266,8 @@ export type SquareCallId =
   // For the sashay it's whoever steps in who's named: the girls for Ladies In, Men Sashay.
   | "arm-turn" | "ladies-in-men-sashay" | "dosado-to-a-wave"
   // On the older charts, and out of the 2026 program: {@link OLDER}. In a Walk and Dodge it's whoever walks who's named, or nobody if they're in waves or columns.
-  | "walk-and-dodge" | "turn-thru" | "left-turn-thru" | "eight-chain-thru" | "spin-chain-thru" | "dixie-style";
+  | "walk-and-dodge" | "turn-thru" | "left-turn-thru" | "eight-chain-thru" | "spin-chain-thru" | "dixie-style"
+  | "do-paso" | "walk-around-the-corner" | "see-saw";
 export interface SquareCall {
   readonly call: SquareCallId;
   readonly who: Who;
@@ -355,7 +356,9 @@ export interface CallPart {
     /** Each round forward to where the other was, over whoever's between them. */
     | "trade-over"
     /** Across to the place beside them, still facing the way they were. */
-    | "dodge";
+    | "dodge"
+    /** All the way round each other going forward, `hand` the shoulder they keep to each other, with no hands. */
+    | "walk-around";
   /** The hand both of them give, for a pull by, an arm turn or anything in a wave. */
   readonly hand: Hand;
   /** Who does it with whom. Somebody who isn't in a pair, or {@link alone}, stands still. */
@@ -967,7 +970,7 @@ function drafts(set: SquareSet, { call, who, count = call === "eight-chain-thru"
   if (formation === "circle" && call === "forward-and-back" && who === "all") return [{ figure: "up-and-back", pairs: [], alone: DANCERS, beats: 8, after: set }];
   if (formation === "circle") {
     if (isHalf(who)) return drafts(squaredFrom(set), { call, who, count, ...(way === undefined ? {} : { way }), ...(into === undefined ? {} : { into }) });
-    if (call !== "allemande-left" && call !== "alamo-style" && call !== "single-file-promenade" && call !== "swing" && call !== "arm-turn" && call !== "rollaway" && call !== "half-sashay") return null;
+    if (call !== "allemande-left" && call !== "alamo-style" && call !== "single-file-promenade" && call !== "swing" && call !== "arm-turn" && call !== "rollaway" && call !== "half-sashay" && !isAround(call)) return null;
     if (call === "rollaway" || call === "half-sashay") {
       // As a square would, and they're still in their circle.
       const square = who === "all" ? drafts(squaredFrom(set), { call, who }) : null;
@@ -1118,6 +1121,7 @@ function drafts(set: SquareSet, { call, who, count = call === "eight-chain-thru"
       return { figure: "pull-by", hand: n % 2 === 0 ? "right" : "left", pairs, beats: n === 0 || n === 3 ? 3 : 2, after: circled(step(n + 1), -1) };
     });
   }
+  if (isAround(call)) return who === "all" ? partnersAndCorners(set, formation, call) : null;
   if (call === "weave-the-ring") {
     // A Right and Left Grand with no hands. From a wave they have one, and CALLERLAB advises against that.
     const grand = formation === "rh-parallel-waves" ? null : drafts(set, { call: "right-and-left-grand", who });
@@ -1588,6 +1592,25 @@ const fromTidal = (set: SquareSet, hand: "right" | "left" = "right"): SquareSet 
   return way.x === 0 ? { ...p, x: (p.x + side * way.y) / 2, y: -way.y } : { ...p, x: -way.x, y: (p.y - side * way.x) / 2 };
 });
 
+/** What everybody does with their partner and their corner, round the edge of the set. */
+type Around = "do-paso" | "walk-around-the-corner" | "see-saw";
+const isAround = (call: SquareCallId): call is Around => call === "do-paso" || call === "walk-around-the-corner" || call === "see-saw";
+/** Do Paso, Walk Around the Corner and See Saw: from a square or a circle, or the Grand circle with the boys facing the one they start with. */
+function partnersAndCorners(set: SquareSet, formation: FormationId, call: Around): readonly Draft[] | null {
+  // A See Saw's only ever from the Grand circle, going on from a Walk Around; and there a Walk Around is with the boys going clockwise, who are facing their corners.
+  const corner = call === "walk-around-the-corner";
+  const slots = formation === "rlg-circle" ? onCircle(set, corner ? -1 : 1) : call !== "see-saw" && (formation === "squared-set" || formation === "circle") ? each((key) => slotOf(set[key]) ?? 0) : null;
+  if (slots === null || DANCERS.some((key) => slots[key] % 2 !== (isBoy(key) ? 0 : 1))) return null;
+  const pairs = (next: 1 | -1) => pairsBy(DANCERS, (key) => bySlot(slots, slots[key] + (isBoy(key) ? next : -next))) ?? [];
+  if (call !== "do-paso") return [{ figure: "walk-around", hand: corner ? "right" : "left", pairs: pairs(corner ? -1 : 1), beats: 8, after: circled(slots, corner ? 1 : -1) }];
+  // Partners by the left until they face their corners, corners by the right until they face their partners, and a Courtesy Turn to face in.
+  return [
+    { figure: "arm-turn", hand: "left", pairs: pairs(1), beats: 4, after: circled(slots, -1) },
+    { figure: "arm-turn", hand: "right", pairs: pairs(-1), beats: 4, after: circled(slots, 1) },
+    { figure: "courtesy-turn", hand: "left", pairs: pairs(1).map(([a, b]) => (isBoy(a) ? [a, b] : [b, a])), beats: 4, after: each((key) => at(spot(slots[key]), 90 * (Math.floor(slots[key] / 2) + 1))) },
+  ];
+}
+
 /** Turn Thru, or a Left one: up to each other, half round by that hand, and on, so that each ends in their own place facing away. */
 function turnThru(set: SquareSet, formation: FormationId, who: Who, keys: readonly SquareDancer[], hand: "right" | "left"): readonly Draft[] | null {
   if (formation === "rlg-circle") {
@@ -1996,9 +2019,10 @@ const CALLS_HERE = [
   "tag-the-line", "three-quarter-tag", "half-tag", "quarter-tag",
   "allemande-right", "single-circle-to-a-wave", "circle-left", "circle-right", "alamo-style", "balance", "right-hand-star", "left-hand-star", "forward-and-back", "wrong-way-promenade", "single-file-promenade", "grand-square", "weave-the-ring", "wrong-way-grand", "swing", "arm-turn", "ladies-in-men-sashay", "dosado-to-a-wave",
   "walk-and-dodge", "turn-thru", "left-turn-thru", "eight-chain-thru", "spin-chain-thru", "dixie-style",
+  "do-paso", "walk-around-the-corner", "see-saw",
 ] as const satisfies readonly SquareCallId[];
 /** On the older charts, and not in CALLERLAB's 2026 program. They're danced for whoever asks, but they aren't among the hints. */
-export const OLDER: ReadonlySet<SquareCallId> = new Set<SquareCallId>(["walk-and-dodge", "turn-thru", "left-turn-thru", "eight-chain-thru", "spin-chain-thru", "dixie-style"]);
+export const OLDER: ReadonlySet<SquareCallId> = new Set<SquareCallId>(["walk-and-dodge", "turn-thru", "left-turn-thru", "eight-chain-thru", "spin-chain-thru", "dixie-style", "do-paso", "walk-around-the-corner", "see-saw"]);
 const COUNTS = [1, 2, 3, 4] as const;
 const CHAIN_COUNTS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 /** The 2026 definitions time a star from half way round. */
