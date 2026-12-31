@@ -36,3 +36,5 @@ _Status: 🧪 working list (2026-12-30). From CALLERLAB's Plus Definitions, revi
 **To do:** nothing on the list. Each call's other starts and by-only-some-of-them versions are under "Not here" in its journal, 99 to 108.
 
 Diamonds come from a Hinge by the four in the middle of two-faced lines.
+
+Tried and left out (2026-12-30): a Crossfire from lines that face one way. The ends have so far to go round each other that they run, and leave the picture on a phone. And the men's Teacup Chain, which would need words of its own wherever a call's named.

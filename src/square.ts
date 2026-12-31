@@ -288,7 +288,8 @@ const recognised = new WeakMap<SquareSet, FormationId | null>();
 export function formationOf(set: SquareSet): FormationId | null {
   const known = recognised.get(set);
   if (known !== undefined) return known;
-  const formation = KNOWN.get(print(DANCERS.map((key) => set[key]))) ?? (inCircle(set) !== null ? "circle" : ringOf(set) !== null ? "alamo-ring" : onCircle(set) === null && onCircle(set, -1) === null ? null : "rlg-circle");
+  // Every kind of circle has everybody on its eight spots, and most places that are no formation don't.
+  const formation = KNOWN.get(print(DANCERS.map((key) => set[key]))) ?? (DANCERS.some((key) => slotOf(set[key]) === null) ? null : inCircle(set) !== null ? "circle" : ringOf(set) !== null ? "alamo-ring" : onCircle(set) === null && onCircle(set, -1) === null ? null : "rlg-circle");
   recognised.set(set, formation);
   return formation;
 }
@@ -2763,6 +2764,8 @@ const WALKS: ReadonlySet<SquareCallId> = new Set<SquareCallId>(["promenade", "wr
 export function isStandard(call: SquareCallId, formation: FormationId, beyond: Beyond = "mainstream"): boolean {
   // It goes on from a call, and not from a formation.
   if (call === "and-roll" || call === "and-spread") return false;
+  // Its own chart has only where it ends. The way in is an Allemande Thar's, by the other hand.
+  if (call === "wrong-way-thar") return formation !== "thar" && formation !== "wrong-way-thar" && isStandard("allemande-thar", formation, beyond);
   // No chart has anything from diamonds, but going on with the Hinge is how anybody gets out of them.
   if (DIAMONDS.has(formation) && call === "single-hinge") return true;
   // The one into them is on the chart from right-hand lines, but nothing Mainstream goes on from there.
@@ -2944,6 +2947,13 @@ export function callsNow(set: SquareSet, last?: Danced, beyond: Beyond = "mainst
 /** Who's in a star that a Star Promenade can go on from. */
 const starOf = ({ call, who }: SquareCall): "boys" | "girls" | null => (call === "left-hand-star" && who === "boys" ? "boys" : call === "right-hand-star" && who === "girls" ? "girls" : null);
 
+/** What there is to add to the call before, `last`, which left them here: & Roll, for whoever was still turning as it ended, and & Spread. Neither goes on from the other, or from itself. */
+export function goingOn(set: SquareSet, last: Danced | undefined): readonly Danced[] {
+  if (last === undefined || last.call.call === "and-roll" || last.call.call === "and-spread") return [];
+  const from = begun.get(last.steps);
+  const rolls = from === undefined ? null : rollsAfter(from, last);
+  return [rolls === null ? null : dance(set, { call: "and-roll", who: "all", rolls }), dance(set, { call: "and-spread", who: "all" })].filter((d) => d !== null);
+}
 /**
  * Every call that's proper from here by CALLERLAB's 2026 definitions, danced: {@link callsNow} first, and then what the charts leave out.
  * The charts have the arrangements dancers are used to. The definitions say where a call starts, and only a few (a Star Thru, a California
@@ -2952,14 +2962,7 @@ const starOf = ({ call, who }: SquareCall): "boys" | "girls" | null => (call ===
 export function legalNow(set: SquareSet, last?: Danced): readonly Danced[] {
   const now = [...callsNow(set, last)];
   if (formationOf(set) === null) return now;
-  // Whoever was still turning as the call before ended can go a quarter more.
-  const from = last === undefined || last.call.call === "and-roll" ? undefined : begun.get(last.steps);
-  const rolls = last === undefined || from === undefined ? null : rollsAfter(from, last);
-  const rolled = rolls === null ? null : dance(set, { call: "and-roll", who: "all", rolls });
-  if (rolled !== null) now.push(rolled);
-  // Nobody has it called on its own, and once is all there is of it.
-  const slid = last === undefined || last.call.call === "and-roll" || last.call.call === "and-spread" ? null : dance(set, { call: "and-spread", who: "all" });
-  if (slid !== null) now.push(slid);
+  now.push(...goingOn(set, last));
   // They sashay the way the circle was going.
   if (last?.call.call === "circle-right") for (const who of ["girls", "boys"] as const) { const right = dance(set, { call: "ladies-in-men-sashay", who, way: "right" }); if (right !== null) now.push(right); }
   const rightward = last?.call.call === "circle-right";
