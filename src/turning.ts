@@ -209,6 +209,10 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
       return { turns: turn(first ? -FULL : -HALF, "four"), hands: [], flow: FORWARD };
     case "trade-ahead":
       return { turns: turn(going(from, to, byHand), "partner"), hands: hand === null ? [] : [use(hand, "partner", "early")], flow: FORWARD };
+    case "spread": {
+      const flow = moving(from, to);
+      return { turns: [], hands: [], flow: { start: flow, end: flow } };
+    }
     case "coordinate":
       // Whoever was at the front goes round the end first, and all the way round by the time they've traded.
       return { turns: turn(going(from, to, byHand, true), other === undefined ? "four" : "partner"), hands: hand === null || other === undefined ? [] : [use(hand, "partner", "early")], flow: FORWARD };

@@ -211,6 +211,41 @@ describe("the Plus calls", () => {
     }
     expect(dance(waves, all("coordinate"))).toBeNull();
   });
+  it("Dixie Grand: right, left and right, going round a circle by the end, with their left hands next", () => {
+    for (const who of ["heads", "sides"] as const) for (const other of [false, true]) {
+      let from = after({ call: "star-thru", who });
+      // The same with the boys on the right of the girls.
+      if (other) from = Object.fromEntries(DANCERS.map((key) => [key, from[(key[0] ?? "") + (key.endsWith("b") ? "g" : "b") as typeof key]])) as unknown as SquareSet;
+      const d = danced(from, all("dixie-grand"));
+      expect([d.formation, d.beats, ...hands(d)]).toEqual(["rlg-circle", 6, "pull-by right 2", "pull-by left 4", "pull-by right 4"]);
+      // Whoever each has gone by is somebody of the other kind, and never the same one twice.
+      for (const key of DANCERS) {
+        const met = d.steps.flatMap(({ pairs }) => pairs.filter((two) => two.includes(key)).map(([a, b]) => (a === key ? b : a)));
+        expect(new Set(met).size).toBe(met.length);
+        expect(met.every((k) => k.endsWith("b") !== key.endsWith("b"))).toBe(true);
+      }
+      expect(legalNow(d.after, d).some(({ call }) => call.call === (other ? "allemande-right" : "allemande-left"))).toBe(true);
+    }
+    // Two boys in one lane and two girls in the other don't go round by turns.
+    expect(dance(after(FOUR), all("dixie-grand"))).toBeNull();
+  });
+  it("& Spread: the centers slide apart and the ends go in between, once, after another call", () => {
+    const spread = (from: SquareSet, call: SquareCall) => { const d = danced(from, call); return { d, slid: legalNow(d.after, d).find((n) => n.call.call === "and-spread") }; };
+    const lines = after(FOUR, all("slide-thru"));
+    for (const [from, call, formation] of [[waves, all("follow-your-neighbor"), "rh-parallel-waves"], [tidal, all("grand-swing-thru"), "lh-tidal-wave"], [twoFaced, all("acey-deucey"), "rh-two-faced-lines"], [twoFaced, all("ferris-wheel"), "facing-lines"], [lines, all("pass-thru"), "lines-facing-out"]] as const) {
+      const { d, slid } = spread(from, call);
+      expect([slid?.formation, slid?.beats], call.call).toEqual([formation, 2]);
+      for (const key of DANCERS) {
+        expect(((slid?.after[key].facing ?? 1) - d.after[key].facing + 720) % 360).toBe(0);
+        if (d.formation !== "double-pass-thru" && !d.formation.includes("tidal") && slid) expect(isCenter(slid.after, key)).toBe(!isCenter(d.after, key));
+      }
+      expect(slid && legalNow(slid.after, slid).some(({ call: { call: next } }) => next === "and-spread")).toBe(false);
+    }
+    // It's not for a column or a circle, nor by itself, and nobody's hinted it.
+    expect(spread(columns, all("triple-scoot")).slid).toBeUndefined();
+    expect(legalNow(waves).some(({ call }) => call.call === "and-spread")).toBe(false);
+    expect(callsNow(waves, danced(lefts, all("trade-the-wave")), "plus").some(({ call }) => call.call === "and-spread")).toBe(false);
+  });
   it("& Roll: a quarter more on the spot for whoever was turning, the way they were going", () => {
     const rolled = (from: SquareSet, call: SquareCall) => { const d = danced(from, call); return { d, roll: legalNow(d.after, d).find((n) => n.call.call === "and-roll") }; };
     const box = after(FOUR);
