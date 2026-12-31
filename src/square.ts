@@ -333,7 +333,8 @@ export type SquareCallId =
   | "backtrack"
   // The Plus program: {@link PLUS}.
   | "acey-deucey" | "explode-the-wave" | "trade-the-wave" | "fan-the-top" | "chase-right" | "and-roll"
-  | "grand-swing-thru" | "follow-your-neighbor" | "triple-scoot" | "track-2" | "linear-cycle" | "peel-off" | "peel-the-top" | "explode-and" | "load-the-boat" | "crossfire" | "coordinate" | "dixie-grand" | "and-spread" | "diamond-circulate" | "flip-the-diamond" | "cut-the-diamond";
+  | "grand-swing-thru" | "follow-your-neighbor" | "triple-scoot" | "track-2" | "linear-cycle" | "peel-off" | "peel-the-top" | "explode-and" | "load-the-boat" | "crossfire" | "coordinate" | "dixie-grand" | "and-spread" | "diamond-circulate" | "flip-the-diamond" | "cut-the-diamond"
+  | "all-8-spin-the-top" | "ping-pong-circulate";
 /** Quarters of the way round. */
 export type Gone = 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5;
 export interface SquareCall {
@@ -452,7 +453,9 @@ export interface CallPart {
     /** The first of each pair slides out along the line in front of the second, who slides in; facing each other if they face opposite ways. */
     | "spread"
     /** On round a diamond to the next place in it, `hand` the way they turn; and the points of one in to each other, and half round. */
-    | "diamond" | "slide-trade";
+    | "diamond" | "slide-trade"
+    /** The four in the star of a thar three quarters round it, walking ahead by that hand, and the four outside a quarter round to meet them. */
+    | "spin-star";
   /** The hand both of them give, for a pull by, an arm turn or anything in a wave. */
   readonly hand: Hand;
   /** Who does it with whom. Somebody who isn't in a pair, or {@link alone}, stands still. */
@@ -1057,7 +1060,7 @@ function drafts(set: SquareSet, { call, who, count = call === "eight-chain-thru"
   if (isOpposed(formation)) return who === "all" ? fromOpposed(set, { call, who, count, ...(way === undefined ? {} : { way }), ...(whom === undefined ? {} : { with: whom }) }) : null;
   if (WALKING.has(formation)) return who === "all" ? fromWalking(set, call) : call === "backtrack" && (who === "boys" || who === "girls") ? backtrackBy(set, keys) : null;
   if (call === "backtrack") return null;
-  if (formation === "thar" || formation === "wrong-way-thar") return who === "all" ? fromThar(set, formation, call) : null;
+  if (formation === "thar" || formation === "wrong-way-thar") return who === "all" ? isPlus(call) ? plus(set, formation, call) : fromThar(set, formation, call) : null;
   if (call === "and-spread") return who === "all" ? spread(set, formation) : null;
   if (isPlus(call)) return who === "all" ? plus(set, formation, call, way) : null;
   if (isTharred(call)) return who === "all" && (call === "allemande-thar" || call === "wrong-way-thar") ? toThar(set, formation, call) : null;
@@ -1791,7 +1794,7 @@ function fromOpposed(set: SquareSet, call: SquareCall): readonly Draft[] | null 
 
 /** All of {@link PLUS} but the two that only go on from another call. */
 const PLUS_CALLS = ["acey-deucey", "explode-the-wave", "trade-the-wave", "fan-the-top", "chase-right",
-  "grand-swing-thru", "follow-your-neighbor", "triple-scoot", "track-2", "linear-cycle", "peel-off", "peel-the-top", "explode-and", "load-the-boat", "crossfire", "coordinate", "dixie-grand", "diamond-circulate", "flip-the-diamond", "cut-the-diamond"] as const satisfies readonly SquareCallId[];
+  "grand-swing-thru", "follow-your-neighbor", "triple-scoot", "track-2", "linear-cycle", "peel-off", "peel-the-top", "explode-and", "load-the-boat", "crossfire", "coordinate", "dixie-grand", "diamond-circulate", "flip-the-diamond", "cut-the-diamond", "all-8-spin-the-top", "ping-pong-circulate"] as const satisfies readonly SquareCallId[];
 type PlusCall = (typeof PLUS_CALLS)[number];
 const isPlus = (call: SquareCallId): call is PlusCall => PLUS_CALLS.some((c) => c === call);
 /** The same, worked out as if the lines ran along x. */
@@ -2086,6 +2089,33 @@ function plus(set: SquareSet, formation: FormationId, call: PlusCall, way?: Squa
       const across = pairsBy(points, (key) => points.find((k) => k !== key && places[k].half === places[key].half) ?? null);
       return across && [{ figure: "diamond", hand, pairs: [], alone: othersThan(points), also: [cuts ? { figure: "slide-trade", hand, pairs: across } : { figure: "flip", hand: "none", pairs: [], alone: points }], beats: cuts ? 6 : 3, after }];
     }
+    case "all-8-spin-the-top": {
+      // p. 2: half round by the arm they have, so that whoever was outside is in the star; and that goes on three quarters while the four outside go a quarter the other way, to the same one again.
+      if (formation !== "thar" && formation !== "wrong-way-thar") return null;
+      const way = formation === "thar" ? -1 : 1;
+      const arm = each((key) => armOf(set[key]));
+      const pairs = pairsBy(DANCERS, (key) => DANCERS.find((k) => k !== key && arm[k] === arm[key]) ?? null);
+      const half = each((key) => onArm(arm[key], !isCenter(set[key]), way));
+      // Three quarters one way and one the other come out at the same place.
+      const after = each((key) => onArm(arm[key] - 2 * way, isCenter(half[key]), way));
+      const across = pairsBy(DANCERS.filter((key) => isCenter(half[key])), (key) => DANCERS.find((k) => isCenter(half[k]) && mod8(arm[k] - arm[key]) === 4) ?? null);
+      return pairs && across && [{ figure: "arm-turn", hand: way === -1 ? "left" : "right", pairs, beats: 3, after: half },
+        { figure: "spin-star", hand: way === -1 ? "right" : "left", pairs: across, also: [{ figure: "spin-star", hand: "none", pairs: [], alone: DANCERS.filter((key) => !isCenter(half[key])) }], beats: 7, after }];
+    }
+    case "ping-pong-circulate": {
+      // p. 8: the couples outside go in to the wave, by the four in it who are coming out, and those trade to face in.
+      if (formation !== "rh-quarter-tag" && formation !== "lh-quarter-tag") return null;
+      const by = handOf(formation) === "right" ? 1 : -1;
+      const alongY = DANCERS.some((key) => set[key].x === 0 && set[key].y === 3);
+      const frame = (of: (p: Placement, key: SquareDancer) => Placement): SquareSet => each((key) => { const p = of(alongY ? set[key] : quarter(set[key]), key); return alongY ? p : quarter(quarter(quarter(p))); });
+      const outs = DANCERS.filter((key) => onMiddle(set[key]));
+      const facing = ({ facing: f }: Placement) => (normaliseDeg(f) === 0 ? 1 : -1);
+      // The lane between two of the wave is the way to one of a couple.
+      const met = frame((p, key) => { const s = facing(p); return outs.includes(key) ? { x: 3 * s, y: (p.y - s * by) / 2, facing: p.facing } : { x: 0, y: 2 * p.y + s * by, facing: p.facing }; });
+      const wave = pairsBy(othersThan(outs), (key) => nextTo(met, key).find((k) => handTo(met, key, k) === handOf(formation)) ?? null);
+      const couple = pairsBy(outs, (key) => besideOf(met, key));
+      return wave && couple && [{ figure: "extend", hand: handOf(formation), pairs: wave, alone: outs, beats: 3, after: met }, { figure: "trade", pairs: couple, beats: 3, after: swap(met, couple, (key) => met[key].facing + 180) }];
+    }
     case "chase-right": {
       // p. 4: two places on round their own box, whoever's on the right of each couple turning back to lead, and the other after them.
       const pairs = formation === "lines-facing-out" ? couples(set, DANCERS) : null;
@@ -2128,10 +2158,12 @@ function fromThar(set: SquareSet, formation: "thar" | "wrong-way-thar", call: Sq
   const arm = each((key) => armOf(set[key]));
   // Which way those in the star are facing round it, and the hand each has with the one outside.
   const [way, hand] = formation === "thar" ? [-1, "left"] as const : [1, "right"] as const;
-  /* v8 ignore next -- it's always the boys who go in */
-  if (DANCERS.some((key) => isBoy(key) !== isCenter(set[key]))) return null;
+  const inside = each((key) => isCenter(set[key]));
+  // It's the boys who go in, and the girls only by an All 8 Spin the Top. Then everybody's an eighth of the way back from where they would be, for the boys to be on their own places of the ring.
+  const girls = inside["1g"];
+  if (DANCERS.some((key) => (isBoy(key) === girls) === inside[key])) return null;
   const pairs = pairsBy(DANCERS, (key) => DANCERS.find((k) => k !== key && arm[k] === arm[key]) ?? null) ?? [];
-  const on = (boys: number, girls: number, facing: 1 | -1) => circled(each((key) => mod8(arm[key] + (isBoy(key) ? boys : girls))), facing);
+  const on = (star: number, outside: number, facing: 1 | -1) => circled(each((key) => mod8(arm[key] + (inside[key] ? star : outside) - (girls ? 1 : 0))), girls ? (facing === 1 ? -1 : 1) : facing);
   // Half round, and he's outside, going the other way from the one he's turned.
   const half = formation === "thar" ? on(1, 0, 1) : on(0, 1, -1);
   if (call === "shoot-the-star") return [{ figure: "arm-turn", hand, pairs, beats: 4, after: half }];
@@ -2140,8 +2172,8 @@ function fromThar(set: SquareSet, formation: "thar" | "wrong-way-thar", call: Sq
   // An Allemande turns the one they have till they face the next.
   if (call === (formation === "thar" ? "allemande-left" : "allemande-right")) return [{ figure: "arm-turn", hand, pairs, beats: 6, after: half }];
   // Each goes a quarter, which is by one of them and on to the next.
-  if (call === "slip-the-clutch") return [{ figure: "slip", pairs: [], alone: DANCERS, beats: 2, after: each((key) => onArm(arm[key] + 2 * (isBoy(key) ? way : -way), isBoy(key), way)) }];
-  return call === "allemande-thar" && formation === "thar" ? toThar(set, formation, call) : null;
+  if (call === "slip-the-clutch") return [{ figure: "slip", pairs: [], alone: DANCERS, beats: 2, after: each((key) => onArm(arm[key] + 2 * (inside[key] ? way : -way), inside[key], way)) }];
+  return call === "allemande-thar" && formation === "thar" && !girls ? toThar(set, formation, call) : null;
 }
 
 /** What everybody does with their partner and their corner, round the edge of the set. */
@@ -2591,6 +2623,7 @@ const PLUS_FROM: Readonly<Record<PlusCall, readonly FormationId[]>> = {
   "linear-cycle": ["rh-parallel-waves", "lh-parallel-waves", "rh-tidal-wave", "lh-tidal-wave"], "peel-off": ["completed-double-pass-thru", "double-pass-thru", "rh-parallel-waves", "lh-parallel-waves"], "peel-the-top": ["rh-parallel-waves", "lh-parallel-waves"],
   "explode-and": ["rh-parallel-waves", "lh-parallel-waves", "rh-tidal-wave", "lh-tidal-wave"], "load-the-boat": ["facing-lines"], "crossfire": ["rh-two-faced-lines", "lh-two-faced-lines"], "coordinate": ["rh-columns", "lh-columns"], "dixie-grand": ["double-pass-thru"],
   "diamond-circulate": ["rh-diamonds", "lh-diamonds"], "flip-the-diamond": ["rh-diamonds", "lh-diamonds"], "cut-the-diamond": ["rh-diamonds", "lh-diamonds"],
+  "all-8-spin-the-top": ["thar", "wrong-way-thar"], "ping-pong-circulate": ["rh-quarter-tag", "lh-quarter-tag"],
 };
 /** On the older charts, and not in CALLERLAB's 2026 program. They're danced for whoever asks, but they aren't among the hints. */
 export const OLDER: ReadonlySet<SquareCallId> = new Set<SquareCallId>(["walk-and-dodge", "turn-thru", "left-turn-thru", "eight-chain-thru", "spin-chain-thru", "dixie-style", "do-paso", "walk-around-the-corner", "see-saw",

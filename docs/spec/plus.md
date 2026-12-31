@@ -25,8 +25,10 @@ _Status: 🧪 working list (2026-12-30). From CALLERLAB's Plus Definitions, revi
 | Diamond Circulate (p. 5) | diamonds | 3 |
 | Flip the Diamond (p. 6) | diamonds | 3 |
 | Cut the Diamond (p. 5) | diamonds | 6 |
+| All 8 Spin the Top (p. 2) | thar and wrong way thar | 10 |
+| Ping Pong Circulate (p. 8) | 1/4 tags | 6 |
 | (Anything) & Roll (p. 2) | after any call that somebody was turning at the end of | 2 |
 
-**To do (6):** All 8 Spin the Top, Ping Pong Circulate, Relay the Deucey, Spin Chain & Exchange the Gears, Spin Chain the Gears, Teacup Chain.
+**To do (4):** Relay the Deucey, Spin Chain & Exchange the Gears, Spin Chain the Gears, Teacup Chain.
 
 Diamonds come from a Hinge by the four in the middle of two-faced lines.

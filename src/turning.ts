@@ -218,6 +218,9 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
       return { turns: turn(going(from, to, byHand, true), other === undefined ? "four" : "partner"), hands: hand === null || other === undefined ? [] : [use(hand, "partner", "early")], flow: FORWARD };
     case "round-outside": case "load":
       return { turns: turn(going(from, to, byHand), part.figure === "load" ? "partner" : "set"), hands: [], flow: FORWARD };
+    case "spin-star":
+      // Those outside walk on the other way.
+      return { turns: turn(hand === null ? 90 * goingRound(before) : 270 * byHand, hand === null ? "set" : "four"), hands: hand === null ? [] : [use(hand, "partner", "kept")], flow: FORWARD };
     case "slide-trade":
       return { turns: turn(going(from, to, byHand), "partner"), hands: hand === null ? [] : [use(hand, "partner", "kept")], flow: FORWARD };
     case "loop": case "track": case "peel": case "diamond":
