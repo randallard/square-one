@@ -6,7 +6,9 @@ _Last updated: 2026-12-30_
 
 **Standards:** last compliance review 2026-12-26: mostly compliant, 3 gaps (stance review 55 days old, template ADRs 1026–1035 not taken, a stale next step and OSV local command), all three closed by #67 ([note](compliance/2026-12-26.md), [journal 42](journal/2026-12-26-1-compliance-and-stance-review-42.md)). Stance review [2026-12-26](reviews/2026-12-26-stance-review.md), next due 2027-01-25. fast-check 5 fixed on #57 (no default import; every `fc.assert` awaited; journal 43), merged. `pnpm-workspace.yaml` uses `audit.ignore` now (pnpm 13 drops `auditConfig`); the `project-conventions` line that names the key follows the template.
 
-**▶ 2026-12-30 (24): EXPLODE AND (ANYTHING), LOAD THE BOAT, CROSSFIRE** ([journal 102](journal/2026-12-30-24-explode-boat-crossfire-102.md)), on branch `legal-starts`: 16 of the 28 Plus calls. Not released. **Next:** Coordinate, then the rest of [the list](spec/plus.md). Columns `[(-3,1) (-1,1) (1,1) (3,1)]` going +x come out of a Coordinate at `(-1,-3) (1,-1) (1,-3) (1,1)`, facing -x but for the last, and the other four are the same half round.
+**▶ 2026-12-30 (25): COORDINATE** ([journal 103](journal/2026-12-30-25-coordinate-103.md)), on branch `legal-starts`: 17 of the 28 Plus calls. Not released. **Next:** the other 11 on [the list](spec/plus.md): Spread and Dixie Grand first, then diamonds.
+
+**▶ 2026-12-30 (24): EXPLODE AND (ANYTHING), LOAD THE BOAT, CROSSFIRE** ([journal 102](journal/2026-12-30-24-explode-boat-crossfire-102.md)), on branch `legal-starts`: 16 of the 28 Plus calls. Not released.
 
 **▶ 2026-12-30 (23): SEVEN MORE PLUS CALLS** ([journal 101](journal/2026-12-30-23-seven-more-plus-calls-101.md)), on branch `legal-starts`: 13 of the 28. Not released. **Next:** the rest of [the list](spec/plus.md).
 

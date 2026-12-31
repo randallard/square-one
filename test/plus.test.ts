@@ -192,6 +192,25 @@ describe("the Plus calls", () => {
     }
     expect(dance(waves, all("crossfire"))).toBeNull();
   });
+  it("Coordinate: from columns to two-faced lines by the same hand, three pairs trading on the way", () => {
+    for (const [way, by] of [["right", -1], ["left", 1]] as const) {
+      const from = after(FOUR, all("slide-thru"), all("touch-a-quarter", way === "left" ? { way } : {}));
+      const d = danced(from, all("coordinate"));
+      expect([d.formation, d.beats, hands(d)]).toEqual([way === "left" ? "lh-two-faced-lines" : "rh-two-faced-lines", 8, [`coordinate ${way} 3`]]);
+      const alone = d.steps[0]?.also?.[0]?.alone ?? [];
+      expect(alone).toHaveLength(2);
+      // Working it out a call at a time: once they've Circulated, whoever's across from somebody in the next half place is who they trade with.
+      const round = danced(danced(from, all("circulate")).after, all("circulate")).after;
+      const now = danced(from, all("circulate")).after;
+      const half = (key: keyof SquareSet) => [(now[key].x + round[key].x) / 2, (now[key].y + round[key].y) / 2] as const;
+      for (const [a, b] of d.steps[0]?.pairs ?? []) { const [p, q] = [half(a), half(b)]; expect(Math.hypot(p[0] - q[0], p[1] - q[1]), `${a} ${b}`).toBe(2); }
+      // Whoever was at the front has gone round the end and traded.
+      expect(turning(from, d).map((t) => t * by).sort((a, b) => a - b)).toEqual([180, 180, 180, 180, 180, 180, 360, 360]);
+      // Those with nobody are on the ends, and so are the two from the very middle.
+      for (const key of alone) expect(Math.max(Math.abs(d.after[key].x), Math.abs(d.after[key].y))).toBe(3);
+    }
+    expect(dance(waves, all("coordinate"))).toBeNull();
+  });
   it("& Roll: a quarter more on the spot for whoever was turning, the way they were going", () => {
     const rolled = (from: SquareSet, call: SquareCall) => { const d = danced(from, call); return { d, roll: legalNow(d.after, d).find((n) => n.call.call === "and-roll") }; };
     const box = after(FOUR);
@@ -217,6 +236,13 @@ describe("the Plus calls", () => {
     for (const [from, call] of [[box, all("pass-thru")], [box, all("square-thru", { count: 3 })], [SQUARED_SET, all("circle-left")], [SQUARED_SET, all("right-and-left-grand")], [SQUARED_SET, all("promenade")]] as const) expect(rolled(from, call).roll, call.call).toBeUndefined();
     const { roll } = rolled(box, all("touch-a-quarter"));
     expect(roll && legalNow(roll.after, roll).some(({ call }) => call.call === "and-roll")).toBe(false);
+    // Some of them walk out of it, and don't: the middle two of a Coordinate, the centers of a Crossfire or a Load the Boat, and everybody in a Track 2.
+    const who = (from: SquareSet, call: SquareCall) => { const rolls = rollsAfter(from, danced(from, call)) ?? "--------"; return DANCERS.filter((_, i) => rolls[i] !== "-"); };
+    expect(who(columns, all("coordinate"))).toHaveLength(6);
+    expect(who(twoFaced, all("crossfire"))).toEqual(DANCERS.filter((key) => !isCenter(twoFaced, key)));
+    expect(who(lines, all("load-the-boat"))).toEqual(DANCERS.filter((key) => !isCenter(lines, key)));
+    expect(who(out, all("track-2"))).toEqual([]);
+    expect(who(out, all("peel-off"))).toEqual([...DANCERS]);
     // It says which way for everybody, so that a list of calls still says where they end.
     expect(dance(box, all("and-roll"))).toBeNull();
     expect(callsNow(waves, danced(waves, all("trade-the-wave")), "plus").some(({ call }) => call.call === "and-roll")).toBe(false);

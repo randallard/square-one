@@ -19,8 +19,9 @@ _Status: 🧪 working list (2026-12-30). From CALLERLAB's Plus Definitions, revi
 | Explode and (Anything) (p. 6) | parallel and tidal waves | 2, and the next call's |
 | Load the Boat (p. 7) | facing lines | 12 |
 | Crossfire (p. 5) | parallel two-faced lines | 6 |
+| Coordinate (p. 4) | columns | 8 |
 | (Anything) & Roll (p. 2) | after any call that somebody was turning at the end of | 2 |
 
-**To do (12):** (Anything) & Spread, All 8 Spin the Top, Coordinate, Cut the Diamond, Diamond Circulate, Dixie Grand, Flip the Diamond, Ping Pong Circulate, Relay the Deucey, Spin Chain & Exchange the Gears, Spin Chain the Gears, Teacup Chain.
+**To do (11):** (Anything) & Spread, All 8 Spin the Top, Cut the Diamond, Diamond Circulate, Dixie Grand, Flip the Diamond, Ping Pong Circulate, Relay the Deucey, Spin Chain & Exchange the Gears, Spin Chain the Gears, Teacup Chain.
 
 Diamonds are a formation we haven't got: Cut, Flip and Circulate wait for them.

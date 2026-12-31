@@ -325,7 +325,7 @@ export type SquareCallId =
   | "backtrack"
   // The Plus program: {@link PLUS}.
   | "acey-deucey" | "explode-the-wave" | "trade-the-wave" | "fan-the-top" | "chase-right" | "and-roll"
-  | "grand-swing-thru" | "follow-your-neighbor" | "triple-scoot" | "track-2" | "linear-cycle" | "peel-off" | "peel-the-top" | "explode-and" | "load-the-boat" | "crossfire";
+  | "grand-swing-thru" | "follow-your-neighbor" | "triple-scoot" | "track-2" | "linear-cycle" | "peel-off" | "peel-the-top" | "explode-and" | "load-the-boat" | "crossfire" | "coordinate";
 /** Quarters of the way round. */
 export type Gone = 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5;
 export interface SquareCall {
@@ -438,7 +438,9 @@ export interface CallPart {
     /** Load the Boat: round the outside past three others to the far side; and through to the other line, out to the side, half round whoever's beside them there, and through again. `hand` is the way they turn. */
     | "round-outside" | "load"
     /** Half round each other by the hand, and a step ahead out of it. */
-    | "trade-ahead";
+    | "trade-ahead"
+    /** On round their columns a place and a half; half round by the hand, for the three pairs who have somebody then; and those in the very middle walk out to the ends, where the two who had nobody come round to the others. */
+    | "coordinate";
   /** The hand both of them give, for a pull by, an arm turn or anything in a wave. */
   readonly hand: Hand;
   /** Who does it with whom. Somebody who isn't in a pair, or {@link alone}, stands still. */
@@ -1775,7 +1777,7 @@ function fromOpposed(set: SquareSet, call: SquareCall): readonly Draft[] | null 
 
 /** All of {@link PLUS} but the one that only goes on from another call. */
 const PLUS_CALLS = ["acey-deucey", "explode-the-wave", "trade-the-wave", "fan-the-top", "chase-right",
-  "grand-swing-thru", "follow-your-neighbor", "triple-scoot", "track-2", "linear-cycle", "peel-off", "peel-the-top", "explode-and", "load-the-boat", "crossfire"] as const satisfies readonly SquareCallId[];
+  "grand-swing-thru", "follow-your-neighbor", "triple-scoot", "track-2", "linear-cycle", "peel-off", "peel-the-top", "explode-and", "load-the-boat", "crossfire", "coordinate"] as const satisfies readonly SquareCallId[];
 type PlusCall = (typeof PLUS_CALLS)[number];
 const isPlus = (call: SquareCallId): call is PlusCall => PLUS_CALLS.some((c) => c === call);
 /** The same, worked out as if the lines ran along x. */
@@ -1940,6 +1942,26 @@ function plus(set: SquareSet, formation: FormationId, call: PlusCall, way?: Squa
       if (pairs === null || far === null) return null;
       return [{ figure: "trade-ahead", hand: handOf(formation), pairs, also: [{ figure: "flip", hand: "none", pairs: [], alone: ends }], beats: 6,
         after: folded(halfRound(set, pairs), far.map(([a, b]) => { const [end, center] = ends.includes(a) ? [a, b] : [b, a]; return [end, center] as const; })) }];
+    }
+    case "coordinate": {
+      // p. 4: one and a half Circulates, the three pairs that makes Trade, and the very middle two go out ahead while the two with nobody go a quarter round, to be the ends of the lines.
+      if (!COLUMNS.has(formation)) return null;
+      const by = handOf(formation) === "right" ? 1 : -1;
+      // Everybody's place in their own file, as it goes, and where that comes out: how far ahead of the middle, and to their left (or their right, by the left hand).
+      const [turnedX, ends] = [alongX(set), { [-3]: [-1, -3], [-1]: [1, -1], 1: [1, -3], 3: [1, 1] } as const];
+      const along = each((key) => ({ ...(turnedX ? set[key] : quarter(quarter(quarter(set[key])))) }));
+      const place3 = (key: SquareDancer) => along[key].x * (along[key].facing === 0 ? 1 : -1);
+      const after = each((key) => {
+        const way = along[key].facing === 0 ? 1 : -1;
+        const long = place3(key);
+        const [f, l] = ends[long === -3 || long === -1 || long === 1 ? long : 3];
+        const done = at({ x: way * f, y: way * by * l }, along[key].facing + (long === 3 ? 0 : 180));
+        return turnedX ? done : quarter(done);
+      });
+      const alone = DANCERS.filter((key) => place3(key) === 1);
+      // The two at the back of the files meet in the very middle, and whoever's next in each has the one who's come round from the front of it.
+      const pairs = pairsBy(othersThan(alone), (key) => DANCERS.find((k) => k !== key && (along[k].facing !== along[key].facing) === (place3(key) === -3) && place3(k) === { [-3]: -3, [-1]: 3, 3: -1 }[place3(key)]) ?? null);
+      return pairs && [{ figure: "coordinate", hand: handOf(formation), pairs, also: [{ figure: "coordinate", hand: handOf(formation), pairs: [], alone }], beats: 8, after }];
     }
     case "chase-right": {
       // p. 4: two places on round their own box, whoever's on the right of each couple turning back to lead, and the other after them.
@@ -2444,7 +2466,7 @@ const PLUS_FROM: Readonly<Record<PlusCall, readonly FormationId[]>> = {
   "fan-the-top": ["rh-parallel-waves", "lh-parallel-waves", "rh-two-faced-lines", "lh-two-faced-lines", "rh-tidal-wave", "lh-tidal-wave"], "chase-right": ["lines-facing-out"],
   "grand-swing-thru": ["rh-tidal-wave", "lh-tidal-wave"], "follow-your-neighbor": ["rh-parallel-waves", "lh-parallel-waves"], "triple-scoot": ["rh-columns", "lh-columns"], "track-2": ["completed-double-pass-thru"],
   "linear-cycle": ["rh-parallel-waves", "lh-parallel-waves", "rh-tidal-wave", "lh-tidal-wave"], "peel-off": ["completed-double-pass-thru", "double-pass-thru", "rh-parallel-waves", "lh-parallel-waves"], "peel-the-top": ["rh-parallel-waves", "lh-parallel-waves"],
-  "explode-and": ["rh-parallel-waves", "lh-parallel-waves", "rh-tidal-wave", "lh-tidal-wave"], "load-the-boat": ["facing-lines"], "crossfire": ["rh-two-faced-lines", "lh-two-faced-lines"],
+  "explode-and": ["rh-parallel-waves", "lh-parallel-waves", "rh-tidal-wave", "lh-tidal-wave"], "load-the-boat": ["facing-lines"], "crossfire": ["rh-two-faced-lines", "lh-two-faced-lines"], "coordinate": ["rh-columns", "lh-columns"],
 };
 /** On the older charts, and not in CALLERLAB's 2026 program. They're danced for whoever asks, but they aren't among the hints. */
 export const OLDER: ReadonlySet<SquareCallId> = new Set<SquareCallId>(["walk-and-dodge", "turn-thru", "left-turn-thru", "eight-chain-thru", "spin-chain-thru", "dixie-style", "do-paso", "walk-around-the-corner", "see-saw",
