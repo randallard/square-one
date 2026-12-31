@@ -156,7 +156,8 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
       const by = going(from, to, byHand, true);
       const all = danced.call.call === "alamo-style" && Math.abs(by) < 45 ? by + byHand * FULL : by;
       // A Flutterwheel goes on round by the same arm.
-      return { turns: turn(all, "partner"), hands: hand === null ? [] : [use(hand, "partner", danced.steps[n + 1]?.figure === "flutter" ? "kept" : "end")], flow: FORWARD };
+      // How far round each turn of a Teacup Chain is depends on where she's come from, and nobody's said.
+      return { turns: turn(all, "partner"), hands: hand === null ? [] : [use(hand, "partner", danced.steps[n + 1]?.figure === "flutter" ? "kept" : "end")], flow: FORWARD, ...(danced.call.call === "teacup-chain" ? { open: ["turns"] as const } : {}) };
     }
     case "flutter": {
       // Whoever led still has the other leader by the arm, and gives their free hand to whoever they pick up.
@@ -218,6 +219,20 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
       return { turns: turn(going(from, to, byHand, true), other === undefined ? "four" : "partner"), hands: hand === null || other === undefined ? [] : [use(hand, "partner", "early")], flow: FORWARD };
     case "round-outside": case "load":
       return { turns: turn(going(from, to, byHand), part.figure === "load" ? "partner" : "set"), hands: [], flow: FORWARD };
+    case "cup-star":
+      // By the right it's three quarters, and by the left once and a quarter: the same place.
+      return { turns: turn(byHand === 1 ? 450 : -270, "four"), hands: hand === null ? [] : [use(hand, "partner", "end")], flow: FORWARD };
+    case "cup-walk":
+      return { turns: turn(90, "set"), hands: [], flow: FORWARD };
+    case "half-circulate":
+      return { turns: turn(short(from, to), "set"), hands: [], flow: FORWARD };
+    case "gear":
+      return { turns: turn(270 * byHand, "four"), hands: hand === null ? [] : [use(hand, "beside", "end")], flow: FORWARD };
+    case "exchange": {
+      // On round their own star to where the first one left it, the other way round the other one, and in: the first and third turn back to be beside whoever's following.
+      const n = part.alone?.indexOf(dancer) ?? 0;
+      return { turns: [...turn(90 * n * byHand, "four"), ...turn(-90 * (3 - n) * byHand, "set"), ...turn(-(n % 2 === 0 ? 180 : 90) * byHand, "self")], hands: [], flow: FORWARD };
+    }
     case "spin-star":
       // Those outside walk on the other way.
       return { turns: turn(hand === null ? 90 * goingRound(before) : 270 * byHand, hand === null ? "set" : "four"), hands: hand === null ? [] : [use(hand, "partner", "kept")], flow: FORWARD };
