@@ -246,6 +246,57 @@ describe("the Plus calls", () => {
     expect(legalNow(waves).some(({ call }) => call.call === "and-spread")).toBe(false);
     expect(callsNow(waves, danced(lefts, all("trade-the-wave")), "plus").some(({ call }) => call.call === "and-spread")).toBe(false);
   });
+  describe("diamonds", () => {
+    const twoFacedBy = (way: "left" | "right", who: "heads" | "sides" = "heads") => after({ ...FOUR, who }, all(way === "left" ? "veer-left" : "veer-right"));
+    const hinged = (lines: SquareSet): Danced => dance(lines, { call: "single-hinge", who: "girls" }) ?? danced(lines, { call: "single-hinge", who: "boys" });
+    const cases = [["left", "rh", "girls"], ["right", "lh", "boys"]] as const;
+    it("come from the four in the middle of two-faced lines Hinging, and go back by the same call", () => {
+      for (const side of ["heads", "sides"] as const) for (const [way, hand, who] of cases) {
+        const lines = twoFacedBy(way, side);
+        const d = hinged(lines);
+        expect([d.formation, d.beats, d.call.who, d.steps[0]?.hand, fasr(d.after)?.arrangement]).toEqual([`${hand}-diamonds`, 2, who, hand === "rh" ? "right" : "left", who === "girls" ? "boys-on-points" : "girls-on-points"]);
+        // Nobody on the ends moves, and who's with whom is as it was.
+        for (const key of DANCERS) if (!isCenter(lines, key)) expect(d.after[key].facing % 360).toBe(lines[key].facing % 360);
+        expect(fasr(d.after)?.relationship).toEqual(fasr(lines)?.relationship);
+        // Two Hinges are half round, so four come back to where they were.
+        const on = danced(d.after, { call: "single-hinge", who });
+        same(on.after, danced(lines, { call: "trade", who: "centers" }).after);
+        // It's not for the ends, nor for everybody. It's hinted to dancers who know what to do in a diamond; and Mainstream dancers can always get out.
+        expect(dance(lines, { call: "single-hinge", who: who === "girls" ? "boys" : "girls" })).toBeNull();
+        const hints = (beyond: "mainstream" | "older" | "plus") => callsNow(lines, undefined, beyond).some(({ formation }) => formation.endsWith("diamonds"));
+        expect([hints("mainstream"), hints("older"), hints("plus")]).toEqual([false, false, true]);
+        expect(toAllemande(d.after)?.[0]?.call.call).toBe("single-hinge");
+      }
+    });
+    it("Diamond Circulate: a quarter on, points to centers and centers to points, and home in four", () => {
+      for (const [way, hand] of cases) {
+        const from = hinged(twoFacedBy(way)).after;
+        const d = danced(from, all("diamond-circulate"));
+        expect([d.formation, d.beats]).toEqual([`${hand}-diamonds`, 3]);
+        expect(turning(from, d)).toEqual(DANCERS.map(() => (hand === "rh" ? -90 : 90)));
+        const point = (set: SquareSet, key: keyof SquareSet) => set[key].x !== 0 && set[key].y !== 0;
+        for (const key of DANCERS) expect(point(d.after, key)).toBe(!point(from, key));
+        same([1, 2, 3, 4].reduce((set) => danced(set, all("diamond-circulate")).after, from), from);
+      }
+    });
+    it("Flip and Cut the Diamond: to waves, or two-faced lines, by the same hand, with the points in the middle", () => {
+      for (const [way, hand] of cases) {
+        const from = hinged(twoFacedBy(way)).after;
+        const point = (key: keyof SquareSet) => from[key].x !== 0 && from[key].y !== 0;
+        const [flip, cut, on] = [danced(from, all("flip-the-diamond")), danced(from, all("cut-the-diamond")), danced(from, all("diamond-circulate"))];
+        expect([flip.formation, flip.beats, cut.formation, cut.beats]).toEqual([`${hand}-parallel-waves`, 3, `${hand}-two-faced-lines`, 6]);
+        for (const d of [flip, cut]) for (const key of DANCERS) {
+          expect(isCenter(d.after, key)).toBe(point(key));
+          // The centers face as they would after a Circulate, and the points have gone half round.
+          if (point(key)) expect(Math.abs(turnedBy(partsIn(from, d, key)))).toBe(180);
+          else expect((d.after[key].facing - on.after[key].facing + 720) % 360).toBe(0);
+        }
+        // They differ by which of the points is where: a Trade by the centers of the one, but for the way they face.
+        for (const key of DANCERS) if (point(key)) expect([cut.after[key].x, cut.after[key].y]).not.toEqual([flip.after[key].x, flip.after[key].y]);
+      }
+      expect(dance(waves, all("flip-the-diamond"))).toBeNull();
+    });
+  });
   it("& Roll: a quarter more on the spot for whoever was turning, the way they were going", () => {
     const rolled = (from: SquareSet, call: SquareCall) => { const d = danced(from, call); return { d, roll: legalNow(d.after, d).find((n) => n.call.call === "and-roll") }; };
     const box = after(FOUR);

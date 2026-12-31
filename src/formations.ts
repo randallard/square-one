@@ -62,6 +62,9 @@ export const FORMATIONS = {
   "lh-quarter-tag": { name: "Left-Hand 1/4 Tag", dancers: 8, hand: "left" },
   "rh-three-quarter-tag": { name: "Right-Hand 3/4 Tag", dancers: 8, hand: "right" },
   "lh-three-quarter-tag": { name: "Left-Hand 3/4 Tag", dancers: 8, hand: "left" },
+  // On no chart, though one has the Hinge into them: the Plus Definitions of 2025-08-20 have calls from any diamond, and these are two side by side.
+  "rh-diamonds": { name: "Right-Hand Diamonds", dancers: 8, hand: "right" },
+  "lh-diamonds": { name: "Left-Hand Diamonds", dancers: 8, hand: "left" },
   "rh-quarter-line": { name: "Right-Hand 1/4 Line (two-faced line in the center)", dancers: 8, hand: "right" },
   "lh-quarter-box": { name: "Left-Hand 1/4 Box (center box, couples facing in outside)", dancers: 8, hand: "left" },
   "rh-quarter-box": { name: "Right-Hand 1/4 Box (center box, couples facing in outside)", dancers: 8, hand: "right" },

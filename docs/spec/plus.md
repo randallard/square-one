@@ -22,8 +22,11 @@ _Status: 🧪 working list (2026-12-30). From CALLERLAB's Plus Definitions, revi
 | Coordinate (p. 4) | columns | 8 |
 | Dixie Grand (p. 5) | Double Pass Thru, with the boys all on one side of their couples | 6 |
 | (Anything) & Spread (p. 3) | after any call that ends in lines, waves, a Double Pass Thru or an Eight Chain Thru | 2 |
+| Diamond Circulate (p. 5) | diamonds | 3 |
+| Flip the Diamond (p. 6) | diamonds | 3 |
+| Cut the Diamond (p. 5) | diamonds | 6 |
 | (Anything) & Roll (p. 2) | after any call that somebody was turning at the end of | 2 |
 
-**To do (9):** All 8 Spin the Top, Cut the Diamond, Diamond Circulate, Flip the Diamond, Ping Pong Circulate, Relay the Deucey, Spin Chain & Exchange the Gears, Spin Chain the Gears, Teacup Chain.
+**To do (6):** All 8 Spin the Top, Ping Pong Circulate, Relay the Deucey, Spin Chain & Exchange the Gears, Spin Chain the Gears, Teacup Chain.
 
-Diamonds are a formation we haven't got: Cut, Flip and Circulate wait for them.
+Diamonds come from a Hinge by the four in the middle of two-faced lines.

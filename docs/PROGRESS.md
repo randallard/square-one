@@ -6,6 +6,8 @@ _Last updated: 2026-12-30_
 
 **Standards:** last compliance review 2026-12-26: mostly compliant, 3 gaps (stance review 55 days old, template ADRs 1026–1035 not taken, a stale next step and OSV local command), all three closed by #67 ([note](compliance/2026-12-26.md), [journal 42](journal/2026-12-26-1-compliance-and-stance-review-42.md)). Stance review [2026-12-26](reviews/2026-12-26-stance-review.md), next due 2027-01-25. fast-check 5 fixed on #57 (no default import; every `fc.assert` awaited; journal 43), merged. `pnpm-workspace.yaml` uses `audit.ignore` now (pnpm 13 drops `auditConfig`); the `project-conventions` line that names the key follows the template.
 
+**▶ 2026-12-30 (27): DIAMONDS** ([journal 105](journal/2026-12-30-27-diamonds-105.md)), on branch `legal-starts`: 22 of the 28 Plus calls. Not released. **Next:** the six left on [the list](spec/plus.md), all long ones: All 8 Spin the Top and Ping Pong Circulate first.
+
 **▶ 2026-12-30 (26): & SPREAD AND DIXIE GRAND** ([journal 104](journal/2026-12-30-26-spread-and-dixie-grand-104.md)), on branch `legal-starts`: 19 of the 28 Plus calls. Not released. **Next:** diamonds, for three of the nine left on [the list](spec/plus.md).
 
 **▶ 2026-12-30 (25): COORDINATE** ([journal 103](journal/2026-12-30-25-coordinate-103.md)), on branch `legal-starts`: 17 of the 28 Plus calls. Not released. **Next:** the other 11 on [the list](spec/plus.md): Spread and Dixie Grand first, then diamonds.
