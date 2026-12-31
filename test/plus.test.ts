@@ -334,6 +334,71 @@ describe("the Plus calls", () => {
     }
     expect(dance(waves, all("ping-pong-circulate"))).toBeNull();
   });
+  describe("the long ones", () => {
+    /** That nobody's on anybody else's place, and that everybody's turning adds up to where they face, all the way through. */
+    const sound = (from: SquareSet, d: Danced): void => {
+      let at = from;
+      const parts = DANCERS.map((key) => partsIn(from, d, key));
+      d.steps.forEach((step, i) => {
+        expect(new Set(DANCERS.map((key) => `${String(step.after[key].x)} ${String(step.after[key].y)}`)).size).toBe(8);
+        DANCERS.forEach((key, k) => { const part = parts[k]?.[i]; expect(((step.after[key].facing - at[key].facing - turnedBy(part ? [part] : [])) % 360 + 360) % 360, `${step.figure} ${key}`).toBe(0); });
+        at = step.after;
+      });
+    };
+    const from = [waves, lefts, after({ ...FOUR, who: "sides" }, all("ocean-wave")), after(FOUR, all("touch-a-quarter"))];
+    it("Relay the Deucey: six turns, three pairs and then two by turns, to waves by the same hand with the ends still ends", () => {
+      for (const set of from) {
+        const d = danced(set, all("relay-the-deucey"));
+        const [one, other] = formationOf(set) === "rh-parallel-waves" ? ["right", "left"] : ["left", "right"];
+        expect([d.formation, d.beats, ...hands(d)]).toEqual([formationOf(set), 20, `wave-turn ${one} 4`, `cast ${other} 2`, `wave-turn ${one} 3`, `wave-turn ${other} 2`, `wave-turn ${one} 3`, `cast ${other} 2`]);
+        sound(set, d);
+        for (const key of DANCERS) expect(isCenter(d.after, key)).toBe(isCenter(set, key));
+        // Whoever isn't turning is going on round the outside, but for the first of them, when everybody is.
+        for (const { pairs, also } of d.steps.slice(1)) expect(pairs.length * 2 + (also?.[0]?.alone?.length ?? 0)).toBe(8);
+      }
+    });
+    it("Spin Chain the Gears, and Exchange: two stars, and back to waves by the same hand", () => {
+      for (const set of from) {
+        const [gears, exchange] = [danced(set, all("spin-chain-the-gears")), danced(set, all("spin-chain-and-exchange-the-gears"))];
+        expect([gears.formation, gears.beats, exchange.formation, exchange.beats]).toEqual([formationOf(set), 24, formationOf(set), 26]);
+        expect(gears.steps.map(({ figure }) => figure)).toEqual(["wave-turn", "cast", "wave-turn", "gear", "wave-turn", "cast"]);
+        expect(exchange.steps.map(({ figure }) => figure)).toEqual(["wave-turn", "cast", "wave-turn", "gear", "exchange"]);
+        for (const d of [gears, exchange]) sound(set, d);
+        // They're the same as far as the stars, and one Spin Chain Thru as far as the turn in the middle.
+        exchange.steps.slice(0, 4).forEach((step, i) => { same(step.after, gears.steps[i]?.after ?? set); });
+        const stars = [exchange.steps[3], ...(exchange.steps[3]?.also ?? [])].map((part) => part?.alone ?? []);
+        expect(stars.map((four) => four.length)).toEqual([4, 4]);
+        // Each star goes to the other end of the set, keeping its four together.
+        const middle = (at: SquareSet, four: readonly (keyof SquareSet)[]) => [four.reduce((n, key) => n + at[key].x, 0), four.reduce((n, key) => n + at[key].y, 0)].map(Math.sign);
+        const before = exchange.steps[3]?.after ?? set;
+        for (const four of stars) expect(middle(exchange.after, four)).toEqual(middle(before, four).map((v) => 0 - v));
+        // Four in a star, one behind the last, and the first of them is nearest the other star.
+        for (const four of [exchange.steps[4], ...(exchange.steps[4]?.also ?? [])].map((part) => part?.alone ?? [])) { const [first] = four; expect(first !== undefined && Math.abs(before[first].x) + Math.abs(before[first].y)).toBe(1); }
+      }
+      // From facing couples they step to a wave first.
+      for (const call of ["relay-the-deucey", "spin-chain-the-gears", "spin-chain-and-exchange-the-gears"] as const) { const d = danced(after(FOUR), all(call)); expect(d.steps[0]?.figure).toBe("step-to-wave"); same(d.after, danced(waves, all(call)).after); }
+    });
+    it("Teacup Chain: from home to home in 32 beats, each lady turned by every man, by a star every other time", () => {
+      for (const who of ["heads", "sides"] as const) {
+        const d = danced(SQUARED_SET, { call: "teacup-chain", who });
+        expect([d.formation, d.beats, d.steps.length]).toEqual(["squared-set", 32, 8]);
+        same(d.after, SQUARED_SET);
+        sound(SQUARED_SET, d);
+        for (const lady of ["1g", "2g", "3g", "4g"] as const) {
+          const turns = d.steps.flatMap(({ figure, hand, pairs, also }) => [{ figure, hand, pairs }, ...(also ?? [])]);
+          const met = turns.filter(({ figure }) => figure === "arm-turn" || figure === "courtesy-turn").flatMap(({ hand, pairs }) => pairs.filter((two) => two.includes(lady)).map(([man]) => [man, hand]));
+          const n = Number(lady[0]);
+          const mine = (n % 2 === 1) === (who === "heads");
+          // On a man at a time, counterclockwise: her corner first, and her partner last.
+          expect(met).toEqual((mine ? ["left", "right", "right", "left"] : ["right", "right", "left", "left"]).map((hand, k) => [`${String(((n + k) % 4) + 1)}b`, hand]));
+          const stars = turns.filter(({ figure, pairs }) => figure === "cup-star" && pairs.some((two) => two.includes(lady))).map(({ hand }) => hand);
+          expect(stars).toEqual(mine ? ["right", "left"] : ["left", "right"]);
+        }
+      }
+      expect(dance(SQUARED_SET, all("teacup-chain"))).toBeNull();
+      expect(dance(waves, { call: "teacup-chain", who: "heads" })).toBeNull();
+    });
+  });
   it("& Roll: a quarter more on the spot for whoever was turning, the way they were going", () => {
     const rolled = (from: SquareSet, call: SquareCall) => { const d = danced(from, call); return { d, roll: legalNow(d.after, d).find((n) => n.call.call === "and-roll") }; };
     const box = after(FOUR);
