@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { callsNow, dance, DANCERS, formationOf, isAllemande, legalNow, OLDER, SQUARED_SET, startOf, toAllemande, type SquareCall, type SquareSet } from "../src/square.js";
+import { callsNow, dance, DANCERS, formationOf, isAllemande, legalNow, OLDER, SQUARED_SET, startOf, toAllemande, towardsGrand, wayHome, type SquareCall, type SquareSet } from "../src/square.js";
 import { fasr } from "../src/fasr.js";
 import { turnedBy, partsIn } from "../src/turning.js";
 
@@ -23,6 +23,24 @@ describe("the older calls", () => {
       expect(callsNow(set).filter(({ call }) => OLDER.has(call.call))).toEqual([]);
       expect(legalNow(set).some(({ call }) => OLDER.has(call.call))).toBe(true);
     }
+  });
+  it("are among the hints for dancers who've been taught them, and only the ones they have", { timeout: 30_000 }, () => {
+    const ids = (set: SquareSet) => new Set(callsNow(set, undefined, "older").map(({ call }) => call.call).filter((call) => OLDER.has(call)));
+    expect(ids(SQUARED_SET)).toContain("do-paso");
+    expect(ids(box)).toContain("eight-chain-thru");
+    expect(ids(waves)).toContain("spin-chain-thru");
+    expect(ids(after(all("allemande-thar")))).toContain("slip-the-clutch");
+    // Nothing the others have is lost by it.
+    for (const set of [SQUARED_SET, box, lines, waves]) expect(callsNow(set, undefined, "older").filter(({ call }) => !OLDER.has(call.call))).toEqual(callsNow(set));
+    const turns = ({ call }: { readonly call: SquareCall }) => call.call === "turn-thru" || call.call === "trade-by" || call.call === "pass-thru";
+    const hinted = (set: SquareSet, may: typeof turns, beyond: "mainstream" | "older") => towardsGrand(set, 12, may, beyond).flatMap(({ next, then }) => [next, ...then]).map(({ call }) => call.call);
+    for (const set of [box, lines, waves]) {
+      // Whoever hasn't been taught them never has one, though the last resort looks past the charts.
+      expect(hinted(set, (d) => turns(d) && !OLDER.has(d.call.call), "older")).not.toContain("turn-thru");
+      expect(hinted(set, ({ call }) => !OLDER.has(call.call), "older")).toEqual(hinted(set, () => true, "mainstream"));
+      for (const find of [toAllemande, wayHome]) expect(find(set, 12, () => true, "older")?.length).toBeLessThanOrEqual(find(set)?.length ?? Infinity);
+    }
+    expect(hinted(waves, turns, "older")).toContain("turn-thru");
   });
   it("Turn Thru leaves each in their own place, facing away, from face to face or a wave", () => {
     for (const call of ["turn-thru", "left-turn-thru"] as const) for (const from of [box, lines]) {

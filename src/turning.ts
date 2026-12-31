@@ -75,6 +75,22 @@ function goingOn(from: Placement, to: Placement, round: number, before: SquareSe
   return [...turn(out, who), ...turn(round, "set"), ...turn(in0, who)];
 }
 
+/** What ends walking, though it's round something: along a ring or a star, or out of a hand. Whoever does one isn't turning any more by the end of it, wherever they're then facing. */
+const WALKED: ReadonlySet<CallPart["figure"]> = new Set<CallPart["figure"]>(["pull-by", "ring", "circle", "hand-star", "star", "file", "file-inside", "promenade", "promenade-out", "star-promenade", "grand-square", "back-out", "slip", "walk-on", "walk-around", "sashay", "step-in-and-out", "track", "trade-ahead", "load"]);
+/** Which way each dancer was still turning as the call ended, `l` or `r` in {@link DANCERS}' order and `-` for whoever was walking straight ahead or standing; null if nobody was. */
+export function rollsAfter(set: SquareSet, danced: Danced): string | null {
+  const last = danced.steps.length - 1;
+  const step = danced.steps[last];
+  const ways = DANCERS.map((key) => {
+    const part = step && partOf(step, key);
+    // The very middle two of a Coordinate walk out from their Trade.
+    const out = part?.figure === "coordinate" && part.pairs.some((two) => two.includes(key)) && Math.max(Math.abs(danced.after[key].x), Math.abs(danced.after[key].y)) === 3;
+    const by = part === undefined || out || WALKED.has(part.figure) ? 0 : flowOf(set, danced, last, key).turns.at(-1)?.by ?? 0;
+    return by > 0 ? "l" : by < 0 ? "r" : "-";
+  });
+  return ways.every((way) => way === "-") ? null : ways.join("");
+}
+
 /** What `dancer` does in step `n` of a call danced from `set`. */
 export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: SquareDancer): Part {
   const step = danced.steps[n];
@@ -186,6 +202,32 @@ export function flowOf(set: SquareSet, danced: Danced, n: number, dancer: Square
     case "swing":
       // Round and round by the right, and how many times isn't said.
       return { turns: turn(going(from, to, -1) - FULL, "partner"), hands: hand === null ? [] : [use(hand, "partner", "end")], flow: FORWARD, open: ["turns"] };
+    case "explode":
+      return { turns: turn(short(from, to), "self"), hands: [], flow: FORWARD };
+    case "chase":
+      // Right face, and round behind: whoever leads goes all the way round.
+      return { turns: turn(first ? -FULL : -HALF, "four"), hands: [], flow: FORWARD };
+    case "trade-ahead":
+      return { turns: turn(going(from, to, byHand), "partner"), hands: hand === null ? [] : [use(hand, "partner", "early")], flow: FORWARD };
+    case "spread": {
+      const flow = moving(from, to);
+      return { turns: [], hands: [], flow: { start: flow, end: flow } };
+    }
+    case "coordinate":
+      // Whoever was at the front goes round the end first, and all the way round by the time they've traded.
+      return { turns: turn(going(from, to, byHand, true), other === undefined ? "four" : "partner"), hands: hand === null || other === undefined ? [] : [use(hand, "partner", "early")], flow: FORWARD };
+    case "round-outside": case "load":
+      return { turns: turn(going(from, to, byHand), part.figure === "load" ? "partner" : "set"), hands: [], flow: FORWARD };
+    case "spin-star":
+      // Those outside walk on the other way.
+      return { turns: turn(hand === null ? 90 * goingRound(before) : 270 * byHand, hand === null ? "set" : "four"), hands: hand === null ? [] : [use(hand, "partner", "kept")], flow: FORWARD };
+    case "slide-trade":
+      return { turns: turn(going(from, to, byHand), "partner"), hands: hand === null ? [] : [use(hand, "partner", "kept")], flow: FORWARD };
+    case "loop": case "track": case "peel": case "diamond":
+      return { turns: turn(going(from, to, byHand), part.figure === "loop" ? "self" : "four"), hands: [], flow: FORWARD };
+    case "cycle":
+      // Whoever folds has gone half round by the time they follow, and half as much again to peel.
+      return { turns: turn(going(from, to, byHand, true), "four"), hands: [], flow: FORWARD };
     case "walk-on":
       return { turns: turn(45 * goingRound(before), "set"), hands: [], flow: FORWARD };
     case "backtrack": {

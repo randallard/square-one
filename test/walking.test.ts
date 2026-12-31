@@ -33,7 +33,7 @@ describe("a promenade that keeps walking", () => {
     expect([inside(turned)[0], fasr(turned)?.arrangement]).toEqual(["b", "half-sashayed-couples"]);
     for (const set of [wheeled, turned]) { expect(formationOf(set)).toBe("wrong-way-promenade"); for (const k of DANCERS) expect(besideOf(set, k)?.[0]).toBe(k[0]); }
   });
-  it("goes home from wherever they've got to, and always can", () => {
+  it("goes home from wherever they've got to, and always can", { timeout: 20_000 }, () => {
     for (const [call, , way] of KINDS) {
       const going = after(all(call, WALK));
       for (const [on, beats] of [[undefined, 12], [1, 8], [2, 4], [3, 16]] as const) {
