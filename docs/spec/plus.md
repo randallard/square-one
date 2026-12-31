@@ -1,4 +1,4 @@
-# Plus: what's danced, and what's next
+# Plus: what's danced
 
 _Status: 🧪 working list (2026-12-30). From CALLERLAB's Plus Definitions, revised 2025-08-20 ([reference-sources.md](reference-sources.md)): 29 calls. Single Circle to a Wave is one of them, and in the 2026 Mainstream too, so it's counted there._
 
@@ -27,8 +27,12 @@ _Status: 🧪 working list (2026-12-30). From CALLERLAB's Plus Definitions, revi
 | Cut the Diamond (p. 5) | diamonds | 6 |
 | All 8 Spin the Top (p. 2) | thar and wrong way thar | 10 |
 | Ping Pong Circulate (p. 8) | 1/4 tags | 6 |
+| Relay the Deucey (p. 9) | parallel waves; facing couples step to one first | 20 |
+| Spin Chain the Gears (p. 11) | the same | 24 |
+| Spin Chain & Exchange the Gears (p. 10) | the same | 26 |
+| Teacup Chain (p. 11) | a squared set, by the heads or the sides | 32 |
 | (Anything) & Roll (p. 2) | after any call that somebody was turning at the end of | 2 |
 
-**To do (4):** Relay the Deucey, Spin Chain & Exchange the Gears, Spin Chain the Gears, Teacup Chain.
+**To do:** nothing on the list. Each call's other starts and by-only-some-of-them versions are under "Not here" in its journal, 99 to 108.
 
 Diamonds come from a Hinge by the four in the middle of two-faced lines.
