@@ -174,4 +174,12 @@ describe("the older calls", () => {
     for (const key of ["1b", "3b"] as const) expect(Math.abs((heads?.after[key].x ?? 0) + (heads?.after[key].y ?? 0))).toBe(1);
     expect(formationOf(heads?.after ?? SQUARED_SET)).toBe("lh-quarter-tag");
   });
+  it("Wrong Way Thar is hinted wherever an Allemande Thar starts, to dancers who know it", () => {
+    for (const from of [SQUARED_SET, dance(SQUARED_SET, { call: "circle-left", who: "all", count: 4 })?.after ?? SQUARED_SET]) {
+      const has = (beyond: "mainstream" | "older" | "plus") => callsNow(from, undefined, beyond).some(({ call }) => call.call === "wrong-way-thar");
+      expect([has("mainstream"), has("older"), has("plus")]).toEqual([false, true, true]);
+    }
+    const thar = dance(SQUARED_SET, { call: "wrong-way-thar", who: "all" });
+    expect(thar && callsNow(thar.after, undefined, "older").some(({ call }) => call.call === "wrong-way-thar")).toBe(false);
+  });
 });
