@@ -6,6 +6,8 @@ _Last updated: 2026-12-30_
 
 **Standards:** last compliance review 2026-12-26: mostly compliant, 3 gaps (stance review 55 days old, template ADRs 1026–1035 not taken, a stale next step and OSV local command), all three closed by #67 ([note](compliance/2026-12-26.md), [journal 42](journal/2026-12-26-1-compliance-and-stance-review-42.md)). Stance review [2026-12-26](reviews/2026-12-26-stance-review.md), next due 2027-01-25. fast-check 5 fixed on #57 (no default import; every `fc.assert` awaited; journal 43), merged. `pnpm-workspace.yaml` uses `audit.ignore` now (pnpm 13 drops `auditConfig`); the `project-conventions` line that names the key follows the template.
 
+**▶ 2026-12-30 (31): ALL 28 PLUS CALLS, RELEASED AS `0.25.0`** ([journal 109](journal/2026-12-30-31-released-as-0-25-109.md)): the last four, from (30). **Next:** the less common versions, which are on [the list](spec/plus.md).
+
 **▶ 2026-12-30 (30): ALL OF PLUS** ([journal 108](journal/2026-12-30-30-the-last-four-plus-calls-108.md)), on branch `legal-starts`: the last four of 28. Not released: v0.24.0 has the 24 before them. **Next:** Ryan's pick. What each call doesn't do yet is under "Not here" in journals 99 to 108.
 
 **▶ 2026-12-30 (29): 24 PLUS CALLS, RELEASED AS `0.24.0`** ([journal 107](journal/2026-12-30-29-released-as-0-24-107.md)): everything in (20) to (28). **Next:** the four long ones left on [the list](spec/plus.md).
