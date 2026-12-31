@@ -6,7 +6,7 @@ _Last updated: 2026-12-30_
 
 **Standards:** last compliance review 2026-12-26: mostly compliant, 3 gaps (stance review 55 days old, template ADRs 1026–1035 not taken, a stale next step and OSV local command), all three closed by #67 ([note](compliance/2026-12-26.md), [journal 42](journal/2026-12-26-1-compliance-and-stance-review-42.md)). Stance review [2026-12-26](reviews/2026-12-26-stance-review.md), next due 2027-01-25. fast-check 5 fixed on #57 (no default import; every `fc.assert` awaited; journal 43), merged. `pnpm-workspace.yaml` uses `audit.ignore` now (pnpm 13 drops `auditConfig`); the `project-conventions` line that names the key follows the template.
 
-**▶ 2026-12-30 (32): & ROLL AND & SPREAD FOR HINTS, AND WRONG WAY THAR** ([journal 110](journal/2026-12-30-32-roll-in-hints-110.md)), on branch `legal-starts`. Not released. **Next:** Ryan's pick; and whether a Wrong Way Thar should take 12 beats.
+**▶ 2026-12-30 (32): & ROLL AND & SPREAD FOR HINTS, AND WRONG WAY THAR** ([journal 110](journal/2026-12-30-32-roll-in-hints-110.md)), on branch `legal-starts`. Not released. **Next:** Ryan's pick. **Settled (Ryan, 2026-12-30):** a thar has no length of its own. Once they're in it, the star keeps going until the caller stops it with the next call. It's drawn that way already, for both thars; the 12 beats here are only for getting into one.
 
 **▶ 2026-12-30 (31): ALL 28 PLUS CALLS, RELEASED AS `0.25.0`** ([journal 109](journal/2026-12-30-31-released-as-0-25-109.md)): the last four, from (30). **Next:** the less common versions, which are on [the list](spec/plus.md).
 
