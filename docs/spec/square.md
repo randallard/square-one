@@ -24,6 +24,7 @@ fewest calls that get everybody home.
 | Call | From | Notes |
 |---|---|---|
 | Pass Thru, Dosado | anyone face to face | heads, sides, centers, outsides or everyone |
+| Dosado on the Grand circle | whoever they're facing: partners after an Allemande Left, corners after an Allemande Right | everyone |
 | Star Thru | a boy facing a girl | |
 | Square Thru 1–4 | normal couples facing | each four turns in to its own middle |
 | Right and Left Thru | normal couples facing; right-hand waves, boys on the ends | from a wave, as if they had stepped back to face (Ocean Wave Rule) |

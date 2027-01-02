@@ -1,10 +1,18 @@
 # Progress & Status
 
-_Last updated: 2026-12-30_
+_Last updated: 2027-01-01_
 
 ## Status / next
 
-**Standards:** last compliance review 2026-12-26: mostly compliant, 3 gaps (stance review 55 days old, template ADRs 1026–1035 not taken, a stale next step and OSV local command), all three closed by #67 ([note](compliance/2026-12-26.md), [journal 42](journal/2026-12-26-1-compliance-and-stance-review-42.md)). Stance review [2026-12-26](reviews/2026-12-26-stance-review.md), next due 2027-01-25. fast-check 5 fixed on #57 (no default import; every `fc.assert` awaited; journal 43), merged. `pnpm-workspace.yaml` uses `audit.ignore` now (pnpm 13 drops `auditConfig`); the `project-conventions` line that names the key follows the template.
+**Standards:** last compliance review 2026-12-31: mostly compliant, 2 small gaps (few properties on the square of eight, two Renovate PRs) ([note](compliance/2026-12-31.md)). Stance review [2026-12-26](reviews/2026-12-26-stance-review.md), next due 2027-01-25.
+
+**Before that:** last compliance review 2026-12-26: mostly compliant, 3 gaps (stance review 55 days old, template ADRs 1026–1035 not taken, a stale next step and OSV local command), all three closed by #67 ([note](compliance/2026-12-26.md), [journal 42](journal/2026-12-26-1-compliance-and-stance-review-42.md)). Stance review [2026-12-26](reviews/2026-12-26-stance-review.md), next due 2027-01-25. fast-check 5 fixed on #57 (no default import; every `fc.assert` awaited; journal 43), merged. `pnpm-workspace.yaml` uses `audit.ignore` now (pnpm 13 drops `auditConfig`); the `project-conventions` line that names the key follows the template.
+
+**▶ 2027-01-01 (2): RELEASED AS `0.27.0`** ([journal 114](journal/2027-01-01-2-released-as-0-27-114.md)): a Dosado with the corner, and the README and reviews. **Next:** Ryan's pick; what's open is in (33).
+
+**▶ 2027-01-01: A DOSADO WITH THE CORNER** ([journal 113](journal/2027-01-01-1-dosado-your-corner-113.md)), on branch `corner-dosado`, on top of the docs branch `docs-2026-12-31`. Not released: the-lot's lessons need it, so it goes out (as `0.27.0`) before they do. **Next:** Ryan's pick.
+
+**▶ 2026-12-31 (34): THE README SAYS WHAT'S HERE, AND A REVIEW** ([journal 112](journal/2026-12-31-34-docs-and-review-112.md)). No code changed. `v0.26.0` is on townage.app. **Next:** Ryan's pick; what's open is in (33).
 
 **▶ 2026-12-30 (33): RELEASED AS `0.26.0`** ([journal 111](journal/2026-12-30-33-released-as-0-26-111.md)): & Roll, & Spread and Wrong Way Thar for the hints. **Next:** a way to allow an Ends Trade facing in and a Cross Run from facing lines (journal 110 says what stops them).
 
