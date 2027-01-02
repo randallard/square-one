@@ -26,16 +26,18 @@ animated. The complete model: [`docs/spec/call-model.md`](docs/spec/call-model.m
 
 ## Status
 
-The engine core exists:
-- the block catalog;
-- the two-dancer calls (Dosado, Pass Thru, Allemande Left, Partner Trade, California Twirl),
-  sized to the bodies dancing them;
-- couples and sequences with waits.
+`v0.27.0`. A square of eight is danced from the head and side couples at home, one call after another:
 
-🧪 Since 2026-10-28, the first formation of four, **facing couples**, and its first call,
-**Right and Left Thru** (S2 begun). 🧪 Since 2026-10-29 (uncommitted), **Star Thru**, the first
-call that changes formation: a facing pair walks into a couple (`applyStarThru`). See
-[`docs/PROGRESS.md`](docs/PROGRESS.md).
+- **CALLERLAB's 2026 Mainstream** and **all of Plus**, from the starts on their lists: [`docs/spec/mainstream.md`](docs/spec/mainstream.md)
+  and [`docs/spec/plus.md`](docs/spec/plus.md). Some less common versions aren't there yet; those lists say which.
+- **What can be called from here** (`legalNow`), the way to an Allemande Left and home, and FASR: formation, arrangement,
+  sequence and relationship ([`docs/spec/fasr.md`](docs/spec/fasr.md)).
+- **What each dancer does** in each step: how they turn, with whom, which hands, and how they're moving.
+- **Flow and variety** of a run of calls ([`docs/spec/flow-and-variety.md`](docs/spec/flow-and-variety.md)).
+- **Two dancers and four:** Dosado, Pass Thru, Allemande Left, Partner Trade, California Twirl and Star Thru as paths, sized to the
+  bodies dancing them.
+
+It's consumed as a pinned git tag, and isn't on npm. What's next is in [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Development
 

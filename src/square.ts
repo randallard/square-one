@@ -1597,6 +1597,13 @@ function drafts(set: SquareSet, { call, who, count = call === "eight-chain-thru"
     return [{ figure: "circulate", pairs: pairs.map(([a, b]) => (onLeftOf(set, a, b) ? [a, b] : [b, a])), ...(who === "couples" ? {} : { alone: keys }), beats: 4, after }];
   }
 
+  if (call === "dosado" && formation === "rlg-circle") {
+    // With whoever they're facing on the circle: their partner, or their corner with the boys going clockwise, as an Allemande Right leaves them.
+    const corners = who === "all" ? onCircle(set, -1) : null;
+    const pairs = corners && pairsBy(DANCERS, (key) => bySlot(corners, corners[key] + (isBoy(key) ? -1 : 1)));
+    if (pairs) return [{ figure: "dosado", pairs, beats: 6, after: set }];
+  }
+
   // Everything else starts with somebody face to face. In a square, that's across the set, and only for the four who were called; and nobody's face to face with somebody on the far side of a wave.
   if (TAGS.has(formation)) return null;
   if (inSquare && who === "all") return null;

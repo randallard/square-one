@@ -1171,9 +1171,21 @@ describe("🧪 the square of eight (2026-12-28)", () => {
       expect(isAllemande(right.after)).toBe(true);
       sameAs(after(right.after, all("allemande-left")), circle);
       // What goes from a circle with the boys clockwise.
-      expect(callsNow(right.after).map((d) => d.call.call)).toEqual(["allemande-left", "alamo-style", "wrong-way-grand", "swing", "swing"]);
+      expect(callsNow(right.after).map((d) => d.call.call)).toEqual(["dosado", "allemande-left", "alamo-style", "wrong-way-grand", "swing", "swing"]);
       expect([...REACHED.values()].flatMap(({ set, now }) => (now.some((d) => d.call.call === "allemande-right") ? [formationOf(set)] : [])).filter((f, i, l) => l.indexOf(f) === i).sort()).toEqual(["alamo-ring", "eight-chain-thru", "rh-parallel-waves", "rlg-circle"]);
       expect(dance(SQUARED_SET, all("allemande-right"))).toBeNull();
+    });
+    it("dosados whoever they're facing on the Grand circle, and leaves everybody where they were", () => {
+      const partners = end(go(all("allemande-left")));
+      const corners = after(partners, all("allemande-right"));
+      const girlFor = (set: SquareSet, call: SquareCall) => need(dance(set, call)).steps[0]?.pairs.find((p) => p.includes("1b"))?.find((k) => k !== "1b");
+      for (const call of [all("dosado"), { call: "dosado", who: "all", way: "left" }] as const) {
+        for (const set of [partners, corners]) { const d = need(dance(set, call)); expect([d.beats, d.steps[0]?.pairs.length, d.formation]).toEqual([6, 4, "rlg-circle"]); sameAs(d.after, set); }
+        expect([girlFor(partners, call), girlFor(corners, call)]).toEqual(["1g", "4g"]);
+      }
+      // Ryan's way of teaching them: each Allemande leaves them facing the other one, with a Dosado in between.
+      sameAs(after(SQUARED_SET, all("allemande-left"), all("dosado"), all("allemande-right"), all("dosado"), all("allemande-left"), all("dosado"), all("promenade")), SQUARED_SET);
+      expect(dance(corners, { call: "dosado", who: "boys" })).toBeNull();
     });
     it("circles two half round to the left and steps them to a wave, wherever they're facing", () => {
       const ends = new Set<string>();
